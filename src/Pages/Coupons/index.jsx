@@ -223,7 +223,7 @@ const CouponsPage = () => {
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const userRole = localStorage.getItem("userRole") || context?.userData?.role || "";
-  const isSellerCoupon = GO_MARKET_SHOP_SELLERS.includes(userRole) || userRole === "RESTAURANT_SELLER";
+  const isSellerCoupon = GO_MARKET_SHOP_SELLERS.includes(userRole) || userRole === "RESTAURANT_SELLER" || userRole === "MARKET_SELLER";
   const endpointBase = isSellerCoupon ? "/api/coupon/seller" : "/api/coupon/admin";
 
   const fetchCoupons = () => {

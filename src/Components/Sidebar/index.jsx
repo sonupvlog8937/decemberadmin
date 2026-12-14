@@ -10,12 +10,13 @@ import { MdOutlineRateReview, MdOutlineViewCarousel, MdOutlinePermMedia, MdOutli
 import { MyContext } from "../../App";
 import { fetchDataFromApi } from "../../utils/api";
 
-const SELLER_ROLES = ["SELLER", "GROCERY_SELLER", "RESTAURANT_SELLER", "FASHION_SELLER", "ELECTRONICS_SELLER", "MEDICAL_SELLER", "BEAUTY_SELLER", "HOME_KITCHEN_SELLER", "GIFTS_TOYS_SELLER", "BOOKS_STATIONERY_SELLER", "JEWELLERY_SELLER", "HARDWARE_SELLER", "AUTOMOBILE_SELLER"];
+const SELLER_ROLES = ["SELLER", "MARKET_SELLER", "GROCERY_SELLER", "RESTAURANT_SELLER", "FASHION_SELLER", "ELECTRONICS_SELLER", "MEDICAL_SELLER", "BEAUTY_SELLER", "HOME_KITCHEN_SELLER", "GIFTS_TOYS_SELLER", "BOOKS_STATIONERY_SELLER", "JEWELLERY_SELLER", "HARDWARE_SELLER", "AUTOMOBILE_SELLER"];
 const isSellerRole = (role) => SELLER_ROLES.includes(role);
 const roleLabels = {
   ADMIN: "🛡️ Admin Panel",
   VICE_ADMIN: "👔 Vice Admin Panel",
   SELLER: "🏪 Seller Panel",
+  MARKET_SELLER: "🏬 Market Seller Panel",
   GROCERY_SELLER: "🛒 Grocery Seller Panel",
   RESTAURANT_SELLER: "🍽️ Restaurant Seller Panel",
   FASHION_SELLER: "👕 Fashion Seller Panel",
@@ -204,6 +205,7 @@ const Sidebar = () => {
   const isRestaurantSeller = userRole === "RESTAURANT_SELLER";
   const isDeliveryRider = userRole === "DELIVERY_RIDER";
   const isGoMarketSeller = GO_MARKET_SHOP_SELLERS.includes(userRole) || isRestaurantSeller;
+  const isMarketSeller = userRole === "MARKET_SELLER";
 
   const isMobile = context?.windowWidth < MOBILE_BREAKPOINT;
   const isOpen = context?.isSidebarOpen === true;
@@ -330,10 +332,10 @@ const Sidebar = () => {
           <ul className="sb-nav">
             <GroupLabel label="Main" />
             {nav("/", RxDashboard, "Dashboard", K.blue)}
-            {(isAdmin || isSeller) &&
+            {(isAdmin || (isSeller && !isMarketSeller)) &&
               nav("/products", RiProductHuntLine,
                 isGrocerySeller ? "My Grocery Products" : isRestaurantSeller ? "My Menu Items" : isSeller ? "My Products" : "Products", K.orange)}
-            {(isAdmin || isViceAdmin || isSeller) && nav("/orders", IoBagCheckOutline, isSeller ? "My Orders" : "All Orders", K.green)}
+            {(isAdmin || isViceAdmin || isSeller) && nav("/orders", IoBagCheckOutline, isMarketSeller ? "Market Orders" : isSeller ? "My Orders" : "All Orders", K.green)}
             {isAdmin && nav("/reviews", MdOutlineRateReview, "All Reviews", K.amber)}
             {isSeller && nav("/reviews", MdOutlineRateReview, "My Reviews", K.amber)}
 
@@ -391,7 +393,13 @@ const Sidebar = () => {
 
             {isSeller && (
               <>
-                <GroupLabel label={isGoMarketSeller ? "Quick Commerce" : "My Store"} />
+                <GroupLabel label={isGoMarketSeller ? "Quick Commerce" : isMarketSeller ? "My Market" : "My Store"} />
+                {isMarketSeller && (
+                  <>
+                    {nav("/coupons", MdLocalOffer, "Coupons & Discounts", K.pink)}
+                    {nav("/riders", FiUsers, "Delivery Riders", K.cyan)}
+                  </>
+                )}
                 {isGoMarketSeller && (
                   <>
                     {nav("/seller/store-ops", IoStorefrontOutline, isRestaurantSeller ? "Kitchen Operations" : "Store Operations", K.orange)}
@@ -400,7 +408,7 @@ const Sidebar = () => {
                     {nav("/coupons", MdLocalOffer, "Coupons & Offers", K.pink)}
                   </>
                 )}
-                {!isGoMarketSeller && nav("/seller/store-profile", IoStorefrontOutline, "Store Profile", K.orange)}
+                {!isGoMarketSeller && !isMarketSeller && nav("/seller/store-profile", IoStorefrontOutline, "Store Profile", K.orange)}
                 {nav("/wallet/transactions", IoWalletOutline, "Wallet & Transactions", K.emerald)}
               </>
             )}

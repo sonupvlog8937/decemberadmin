@@ -16,7 +16,7 @@ import Products from "../Products";
 import QuickCommerceDashboard from "../QuickCommerce/QuickCommerceDashboard";
 import { Link, useNavigate } from "react-router-dom";
 
-const SELLER_ROLES = ['SELLER', 'GROCERY_SELLER', 'RESTAURANT_SELLER', 'FASHION_SELLER', 'ELECTRONICS_SELLER', 'MEDICAL_SELLER', 'BEAUTY_SELLER', 'HOME_KITCHEN_SELLER', 'GIFTS_TOYS_SELLER', 'BOOKS_STATIONERY_SELLER', 'JEWELLERY_SELLER', 'HARDWARE_SELLER', 'AUTOMOBILE_SELLER'];
+const SELLER_ROLES = ['SELLER', 'MARKET_SELLER', 'GROCERY_SELLER', 'RESTAURANT_SELLER', 'FASHION_SELLER', 'ELECTRONICS_SELLER', 'MEDICAL_SELLER', 'BEAUTY_SELLER', 'HOME_KITCHEN_SELLER', 'GIFTS_TOYS_SELLER', 'BOOKS_STATIONERY_SELLER', 'JEWELLERY_SELLER', 'HARDWARE_SELLER', 'AUTOMOBILE_SELLER'];
 const isSellerRole = (role) => SELLER_ROLES.includes(role);
 
 // GoMarket shop sellers - all shop types (grocery, fashion, electronics, etc.)
@@ -664,8 +664,30 @@ const SellerDashboard = ({ context }) => {
     setGreeting(h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening");
   }, []);
 
+  const isMarketSeller = context?.userData?.role === "MARKET_SELLER";
+
   const fetchStats = () => {
     setLoading(true); setError(null);
+    // MARKET_SELLER: dedicated endpoint returns whole-market stats
+    if (isMarketSeller) {
+      fetchDataFromApi("/api/order/seller/dashboard-stats").then((res) => {
+        if (res?.success || res?.error === false) {
+          setStats({
+            totalProducts: res.totalProducts || 0,
+            totalOrders: res.totalOrders || 0,
+            pendingOrders: res.pendingOrders || 0,
+            confirmedOrders: res.confirmedOrders || 0,
+            shippedOrders: res.shippedOrders || 0,
+            deliveredOrders: res.deliveredOrders || 0,
+            cancelledOrders: res.cancelledOrders || 0,
+            totalEarning: res.totalEarning || 0,
+            pendingEarning: res.pendingEarning || 0,
+          });
+          setLastSync(new Date());
+        }
+      }).catch(() => setError("Network error — check connection")).finally(() => setLoading(false));
+      return;
+    }
     Promise.all([
       fetchDataFromApi("/api/order/seller/orders?page=1&limit=10000"),
       fetchDataFromApi("/api/product/seller/products"),
@@ -747,7 +769,7 @@ const SellerDashboard = ({ context }) => {
         <div className="sdb-hero__left">
           <p className="sdb-hero__tag">Seller Dashboard</p>
           <h1 className="sdb-hero__name">{greeting}, {context?.userData?.name?.split(" ")[0]} 👋</h1>
-          <p className="sdb-hero__sub">{context?.userData?.storeProfile?.storeName ? `${context.userData.storeProfile.storeName} — live store analytics` : "Your real-time store performance at a glance"}</p>
+          <p className="sdb-hero__sub">{context?.userData?.storeProfile?.storeName ? `${context.userData.storeProfile.storeName} — live store analytics` : context?.userData?.sellerMarketId?.name ? `${context.userData.sellerMarketId.name} — market overview` : "Your real-time store performance at a glance"}</p>
           <div className="sdb-hero__live"><span className="sdb-dot" />Live · Auto-refresh 60s</div>
         </div>
         <div className="sdb-hero__right">
@@ -823,8 +845,12 @@ const SellerDashboard = ({ context }) => {
         )}
       </div>
 
-      <div className="sdb-toolbar"><div className="sdb-section-lbl" style={{ flex: 1 }}>Your Products</div></div>
-      <Products />
+      {!isMarketSeller && (
+        <>
+          <div className="sdb-toolbar"><div className="sdb-section-lbl" style={{ flex: 1 }}>Your Products</div></div>
+          <Products />
+        </>
+      )}
     </div>
   );
 };

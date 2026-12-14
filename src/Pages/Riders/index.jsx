@@ -1,10 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { fetchDataFromApi, postData } from '../../utils/api';
 import toast from 'react-hot-toast';
+import { MyContext } from '../../App';
 
 export default function RidersPage() {
   const [riders, setRiders] = useState([]);
   const [amounts, setAmounts] = useState({});
+  const context = useContext(MyContext);
+  const isAdmin = ["ADMIN", "VICE_ADMIN"].includes(context?.userData?.role);
 
   const load = () => fetchDataFromApi('/api/order/delivery-riders').then((res) => setRiders(res?.riders || res?.data || []));
   useEffect(() => { load(); }, []);
@@ -27,7 +30,7 @@ export default function RidersPage() {
         <p className="text-sm text-gray-500 mb-5">Manage rider wallets, market assignment and delivery earnings.</p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50"><tr><th className="p-3 text-left">Rider</th><th className="p-3 text-left">Market</th><th className="p-3 text-left">Delivered</th><th className="p-3 text-left">Wallet</th><th className="p-3 text-left">Payout</th></tr></thead>
+            <thead className="bg-gray-50"><tr><th className="p-3 text-left">Rider</th><th className="p-3 text-left">Market</th><th className="p-3 text-left">Delivered</th><th className="p-3 text-left">Wallet</th>{isAdmin && <th className="p-3 text-left">Payout</th>}</tr></thead>
             <tbody>
               {riders.map((r) => (
                 <tr key={r._id} className="border-t">
@@ -35,12 +38,14 @@ export default function RidersPage() {
                   <td className="p-3">{r.riderProfile?.marketId?.name || 'Not set'}</td>
                   <td className="p-3">{r.riderProfile?.totalDelivered || 0}</td>
                   <td className="p-3 font-bold">₹{Number(r.wallet?.availableBalance || 0).toFixed(2)}</td>
+                  {isAdmin && (
                   <td className="p-3">
                     <div className="flex gap-2"><input className="border rounded px-2 py-1 w-24" type="number" placeholder="₹" value={amounts[r._id] || ''} onChange={(e) => setAmounts((p) => ({ ...p, [r._id]: e.target.value }))} /><button className="bg-black text-white rounded px-3 py-1" onClick={() => pay(r._id)}>Pay</button></div>
                   </td>
+                  )}
                 </tr>
               ))}
-              {riders.length === 0 && <tr><td className="p-6 text-center text-gray-500" colSpan="5">No delivery riders found.</td></tr>}
+              {riders.length === 0 && <tr><td className="p-6 text-center text-gray-500" colSpan={isAdmin ? "5" : "4"}>No delivery riders found.</td></tr>}
             </tbody>
           </table>
         </div>

@@ -315,11 +315,14 @@ const ReceiptModal = ({ order, onClose }) => {
   const sc = getStatusStyle(order?.order_status);
 
   // Filter products for seller view - only show products that belong to this seller
+  // MARKET_SELLER manages the whole market — sees all products & full order totals
   const isSellerView = SELLER_ROLES.includes(context?.userData?.role);
+  const isMarketSellerView = isMarketSellerRole(context?.userData?.role);
+  const ownProductsOnly = isSellerView && !isMarketSellerView;
   const isDeliveryRider = context?.userData?.role === "DELIVERY_RIDER";
   const currentSellerId = context?.userData?._id || context?.userData?.id;
 
-  const products = isSellerView && currentSellerId
+  const products = ownProductsOnly && currentSellerId
     ? allProducts.filter((p) => {
       // Handle different sellerId structures
       const productSellerId = p.sellerId?._id || p.sellerId;
@@ -363,7 +366,7 @@ const ReceiptModal = ({ order, onClose }) => {
 
   // For sellers: show their product subtotal + full order fees
   // For admin: show full order total
-  const total = isSellerView
+  const total = ownProductsOnly
     ? (subtotal + shippingFee + deliveryFee)
     : (order?.totalAmt || (subtotal - discount + shippingFee + deliveryFee));
 
@@ -662,7 +665,7 @@ const ReceiptModal = ({ order, onClose }) => {
               <div style={{ padding: "40px 20px", textAlign: "center", color: "#9ca3af" }}>
                 <div style={{ fontSize: "32px", marginBottom: "8px" }}>📦</div>
                 <div style={{ fontSize: "13px", fontWeight: "600", color: "#6b7280" }}>
-                  {isSellerView ? "No products from your store in this order" : "No products found"}
+                  {ownProductsOnly ? "No products from your store in this order" : "No products found"}
                 </div>
               </div>
             ) : (
@@ -759,7 +762,7 @@ const ReceiptModal = ({ order, onClose }) => {
                         </tr>
 
                         {/* Seller info row - for delivery riders and admin */}
-                        {!isSellerView && seller && storeName && storeName !== 'N/A' && (
+                        {!ownProductsOnly && seller && storeName && storeName !== 'N/A' && (
                           <tr>
                             <td colSpan="3" style={{ paddingLeft: 14, paddingRight: 14, paddingTop: 4, paddingBottom: 10, background: "#fffbeb", borderBottom: "1px solid #fef3c7" }}>
                               <div style={{
@@ -957,7 +960,7 @@ const ReceiptModal = ({ order, onClose }) => {
               <span style={{ fontWeight: 500 }}>Subtotal</span>
               <span style={{ fontWeight: 600 }}>{fmt(subtotal)}</span>
             </div>
-            {!isSellerView && discount > 0 && (
+            {!ownProductsOnly && discount > 0 && (
               <div className="ao-rcpt-total-row sub">
                 <span style={{ fontWeight: 500, color: "#16a34a" }}>Discount</span>
                 <span style={{ fontWeight: 600, color: "#16a34a" }}>-{fmt(discount)}</span>
@@ -986,7 +989,7 @@ const ReceiptModal = ({ order, onClose }) => {
               </div>
             )}
             <div className="ao-rcpt-total-row grand">
-              <span className="ao-rcpt-total-lbl">{isSellerView ? "Your Total (with fees)" : "Grand Total"}</span>
+              <span className="ao-rcpt-total-lbl">{ownProductsOnly ? "Your Total (with fees)" : "Grand Total"}</span>
               <span className="ao-rcpt-total-val">{fmt(total)}</span>
             </div>
           </div>
@@ -1040,8 +1043,9 @@ const ReceiptModal = ({ order, onClose }) => {
    MAIN ORDERS COMPONENT
 ═══════════════════════════════════════════════════════ */
 const GO_MARKET_SHOP_SELLERS = ["GROCERY_SELLER", "FASHION_SELLER", "ELECTRONICS_SELLER", "MEDICAL_SELLER", "BEAUTY_SELLER", "HOME_KITCHEN_SELLER", "GIFTS_TOYS_SELLER", "BOOKS_STATIONERY_SELLER", "JEWELLERY_SELLER", "HARDWARE_SELLER", "AUTOMOBILE_SELLER"];
-const SELLER_ROLES = ["SELLER", "GROCERY_SELLER", "RESTAURANT_SELLER", "FASHION_SELLER", "ELECTRONICS_SELLER", "MEDICAL_SELLER", "BEAUTY_SELLER", "HOME_KITCHEN_SELLER", "GIFTS_TOYS_SELLER", "BOOKS_STATIONERY_SELLER", "JEWELLERY_SELLER", "HARDWARE_SELLER", "AUTOMOBILE_SELLER"];
+const SELLER_ROLES = ["SELLER", "MARKET_SELLER", "GROCERY_SELLER", "RESTAURANT_SELLER", "FASHION_SELLER", "ELECTRONICS_SELLER", "MEDICAL_SELLER", "BEAUTY_SELLER", "HOME_KITCHEN_SELLER", "GIFTS_TOYS_SELLER", "BOOKS_STATIONERY_SELLER", "JEWELLERY_SELLER", "HARDWARE_SELLER", "AUTOMOBILE_SELLER"];
 const isSellerRole = (role) => SELLER_ROLES.includes(role);
+const isMarketSellerRole = (role) => role === "MARKET_SELLER";
 
 const Orders = () => {
   const [openOrderId, setOpenOrderId] = useState(null);
@@ -1066,6 +1070,9 @@ const Orders = () => {
 
   const context = useContext(MyContext);
   const isSellerView = isSellerRole(context?.userData?.role);
+  const isMarketSellerView = isMarketSellerRole(context?.userData?.role);
+  // MARKET_SELLER sees every product & the full order total (whole-market view)
+  const ownProductsOnly = isSellerView && !isMarketSellerView;
   const isDeliveryRider = context?.userData?.role === "DELIVERY_RIDER";
   const isGoMarketShopSeller = GO_MARKET_SHOP_SELLERS.includes(context?.userData?.role);
   const isRestaurantSeller = context?.userData?.role === "RESTAURANT_SELLER";
@@ -1078,7 +1085,7 @@ const Orders = () => {
     ? riderFilter === "available"
       ? "Available Orders"
       : "My Assigned Orders"
-    : isGoMarketShopSeller ? "Live Shop Orders" : isRestaurantSeller ? "Live Kitchen Orders" : isSellerView ? "Store Orders" : "Orders";
+    : isGoMarketShopSeller ? "Live Shop Orders" : isRestaurantSeller ? "Live Kitchen Orders" : isMarketSellerView ? "Market Orders" : isSellerView ? "Store Orders" : "Orders";
   const ordersSubtitle = isDeliveryRider
     ? riderFilter === "available"
       ? "Browse open rider orders in your market"
@@ -1087,9 +1094,11 @@ const Orders = () => {
       ? "Accept, pack, and dispatch quick-commerce orders"
       : isRestaurantSeller
         ? "Accept and prepare orders for minutes delivery"
-        : isSellerView
-          ? "Track orders for your own products"
-          : "Manage and track all customer orders";
+        : isMarketSellerView
+          ? "All orders in your assigned market"
+          : isSellerView
+            ? "Track orders for your own products"
+            : "Manage and track all customer orders";
 
   /* track viewport for mobile card layout */
   useEffect(() => {
@@ -1142,10 +1151,10 @@ const Orders = () => {
   };
 
   useEffect(() => {
-    if (isGoMarketShopSeller || isRestaurantSeller || context?.userData?.role === "ADMIN" || context?.userData?.role === "VICE_ADMIN") {
+    if (isGoMarketShopSeller || isRestaurantSeller || isMarketSellerView || context?.userData?.role === "ADMIN" || context?.userData?.role === "VICE_ADMIN") {
       fetchDataFromApi('/api/order/delivery-riders').then((res) => setRiders(res?.riders || res?.data || []));
     }
-  }, [isGoMarketShopSeller, isRestaurantSeller, context?.userData?.role]);
+  }, [isGoMarketShopSeller, isRestaurantSeller, isMarketSellerView, context?.userData?.role]);
 
   const assignRider = (orderId, riderId) => {
     if (!riderId) return;
@@ -1603,7 +1612,7 @@ const Orders = () => {
                   // Calculate seller-specific total
                   const currentSellerId = context?.userData?._id || context?.userData?.id;
                   const allProducts = order?.products || [];
-                  const sellerProducts = isSellerView && currentSellerId
+                  const sellerProducts = ownProductsOnly && currentSellerId
                     ? allProducts.filter((p) => {
                       const productSellerId = p.sellerId?._id || p.sellerId;
                       return String(productSellerId) === String(currentSellerId);
@@ -1613,8 +1622,8 @@ const Orders = () => {
                   // Calculate subtotal for seller's products only
                   const sellerSubtotal = sellerProducts.reduce((s, p) => s + (p.price || 0) * (p.quantity || 1), 0);
 
-                  // For sellers, show only their product total; for admin, show full order total
-                  const displayAmount = isSellerView ? sellerSubtotal : (order?.totalAmt || 0);
+                  // Store sellers see only their product total; market seller & admin see full order total
+                  const displayAmount = ownProductsOnly ? sellerSubtotal : (order?.totalAmt || 0);
 
                   return (
                     <React.Fragment key={order._id}>
@@ -1828,9 +1837,9 @@ const Orders = () => {
                             >
                               🧾 Receipt
                             </button>
-                            {(isGoMarketShopSeller || isRestaurantSeller || context?.userData?.role === "ADMIN" || context?.userData?.role === "VICE_ADMIN") && order?.order_status !== "delivered" && (
+                            {(isGoMarketShopSeller || isRestaurantSeller || isMarketSellerView || context?.userData?.role === "ADMIN" || context?.userData?.role === "VICE_ADMIN") && order?.order_status !== "delivered" && (
                               <>
-                                {(isGoMarketShopSeller || isRestaurantSeller || context?.userData?.role === "ADMIN" || context?.userData?.role === "VICE_ADMIN") && (
+                                {(isGoMarketShopSeller || isRestaurantSeller || isMarketSellerView || context?.userData?.role === "ADMIN" || context?.userData?.role === "VICE_ADMIN") && (
                                   <button className="ao-receipt-btn" onClick={() => broadcastOrder(order._id)} disabled={assigningOrderId === order._id || order?.deliveryAssignment?.status === 'broadcast'}>
                                     {assigningOrderId === order._id ? (
                                       <>
@@ -1840,7 +1849,7 @@ const Orders = () => {
                                     ) : order?.deliveryAssignment?.status === 'broadcast' ? 'Broadcasted to riders' : 'Broadcast to market riders'}
                                   </button>
                                 )}
-                                {(context?.userData?.role === "ADMIN" || context?.userData?.role === "VICE_ADMIN") && (
+                                {(context?.userData?.role === "ADMIN" || context?.userData?.role === "VICE_ADMIN" || isMarketSellerView) && (
                                   <Select size="small" displayEmpty value={order?.deliveryAssignment?.riderId?._id || order?.deliveryAssignment?.riderId || ""} onChange={(e) => assignRider(order._id, e.target.value)} disabled={assigningOrderId === order._id} sx={{ minWidth: 150, fontSize: 11, background: '#eef2ff', borderRadius: '8px' }}>
                                     <MenuItem value="" disabled>{order?.deliveryAssignment?.riderId ? 'Assigned rider' : 'Assign rider'}</MenuItem>
                                     {riders.map((r) => <MenuItem key={r._id} value={r._id}>{r.name}</MenuItem>)}
@@ -1927,7 +1936,7 @@ const Orders = () => {
                               {(() => {
                                 // Filter products for seller view - only show products that belong to this seller
                                 const currentSellerId = context?.userData?._id || context?.userData?.id;
-                                const productsToShow = isSellerView && currentSellerId
+                                const productsToShow = ownProductsOnly && currentSellerId
                                   ? (order?.products || []).filter((p) => {
                                     const productSellerId = p.sellerId?._id || p.sellerId;
                                     return String(productSellerId) === String(currentSellerId);

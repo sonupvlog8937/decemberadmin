@@ -8,7 +8,7 @@ import { MdLocalPhone, MdOutlineMarkEmailRead, MdRefresh, MdClose } from 'react-
 import { FaWhatsapp } from 'react-icons/fa';
 import { SlCalender } from 'react-icons/sl';
 import { FaCheckDouble, FaUserShield, FaStore, FaUsers, FaUserPlus, FaTruckFast } from 'react-icons/fa6';
-import { MdDeleteOutline, MdPersonOff, MdWarning } from 'react-icons/md';
+import { MdDeleteOutline, MdPersonOff, MdWarning, MdOutlineEdit } from 'react-icons/md';
 import { HiOutlineEye, HiOutlineEyeOff } from 'react-icons/hi';
 import SearchBox from '../../Components/SearchBox';
 import { MyContext } from '../../App';
@@ -31,6 +31,7 @@ const initialSellerForm = { name: '', email: '', password: '', mobile: '', role:
 const ROLE_OPTIONS = [
     { value: 'USER', label: 'USER' },
     { value: 'SELLER', label: 'SELLER' },
+    { value: 'MARKET_SELLER', label: 'MARKET SELLER' },
     { value: 'GROCERY_SELLER', label: 'GROCERY SELLER' },
     { value: 'RESTAURANT_SELLER', label: 'RESTAURANT SELLER' },
     { value: 'FASHION_SELLER', label: 'FASHION SELLER' },
@@ -47,7 +48,7 @@ const ROLE_OPTIONS = [
     { value: 'ADMIN', label: 'ADMIN' },
     { value: 'VICE_ADMIN', label: 'VICE ADMIN' },
 ];
-const SELLER_ROLES = ['SELLER', 'GROCERY_SELLER', 'RESTAURANT_SELLER', 'FASHION_SELLER', 'ELECTRONICS_SELLER', 'MEDICAL_SELLER', 'BEAUTY_SELLER', 'HOME_KITCHEN_SELLER', 'GIFTS_TOYS_SELLER', 'BOOKS_STATIONERY_SELLER', 'JEWELLERY_SELLER', 'HARDWARE_SELLER', 'AUTOMOBILE_SELLER'];
+const SELLER_ROLES = ['SELLER', 'MARKET_SELLER', 'GROCERY_SELLER', 'RESTAURANT_SELLER', 'FASHION_SELLER', 'ELECTRONICS_SELLER', 'MEDICAL_SELLER', 'BEAUTY_SELLER', 'HOME_KITCHEN_SELLER', 'GIFTS_TOYS_SELLER', 'BOOKS_STATIONERY_SELLER', 'JEWELLERY_SELLER', 'HARDWARE_SELLER', 'AUTOMOBILE_SELLER'];
 const isSellerRole = (role) => SELLER_ROLES.includes(role);
 const GO_MARKET_SELLER_ROLES = SELLER_ROLES.filter((r) => r !== 'SELLER');
 
@@ -55,6 +56,7 @@ const roleConfig = {
     ADMIN: { color: '#7c3aed', bg: '#ede9fe', icon: <FaUserShield size={11} /> },
     VICE_ADMIN: { color: '#4f46e5', bg: '#e0e7ff', icon: <FaUserShield size={11} /> },
     SELLER: { color: '#0369a1', bg: '#e0f2fe', icon: <FaStore size={11} /> },
+    MARKET_SELLER: { color: '#0d9488', bg: '#ccfbf1', icon: <FaStore size={11} /> },
     GROCERY_SELLER: { color: '#047857', bg: '#d1fae5', icon: <FaStore size={11} /> },
     RESTAURANT_SELLER: { color: '#c2410c', bg: '#ffedd5', icon: <FaStore size={11} /> },
     FASHION_SELLER: { color: '#ec4899', bg: '#fce7f3', icon: <FaStore size={11} /> },
@@ -245,8 +247,19 @@ export const Users = () => {
     const [deleteTarget, setDeleteTarget] = useState(null); // { id, name, multiple }
     const [formErrors, setFormErrors] = useState({});
     const [markets, setMarkets] = useState([]);
+    const [marketDialog, setMarketDialog] = useState({ open: false, user: null, marketId: '' });
 
     const isGoMarketRole = GO_MARKET_SELLER_ROLES.includes(sellerForm.role);
+    const isMarketSellerRole = sellerForm.role === 'MARKET_SELLER';
+    const needsMarket = isGoMarketRole || isMarketSellerRole;
+
+    const loadMarkets = () => {
+        if (markets.length === 0) {
+            fetchDataFromApi('/api/go-market/markets').then((res) => {
+                if (res?.data) setMarkets(res.data);
+            });
+        }
+    };
 
     const context = useContext(MyContext);
 
@@ -344,6 +357,24 @@ export const Users = () => {
             });
     };
 
+    const openMarketDialog = (user) => {
+        loadMarkets();
+        setMarketDialog({
+            open: true,
+            user,
+            marketId: user?.sellerMarketId?._id || user?.sellerMarketId || '',
+        });
+    };
+
+    const saveMarketAssignment = () => {
+        if (!marketDialog.marketId) {
+            context.alertBox('error', 'Please select a market');
+            return;
+        }
+        updateUserAccess(marketDialog.user._id, { marketId: marketDialog.marketId });
+        setMarketDialog({ open: false, user: null, marketId: '' });
+    };
+
     const validateSellerForm = () => {
         const errors = {};
         if (!sellerForm.name.trim()) errors.name = 'Name is required';
@@ -351,7 +382,7 @@ export const Users = () => {
         else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sellerForm.email)) errors.email = 'Invalid email';
         if (!sellerForm.password) errors.password = 'Password is required';
         else if (sellerForm.password.length < 6) errors.password = 'Min 6 characters';
-        if (isGoMarketRole && !sellerForm.marketId) errors.marketId = 'Please select a market';
+        if (needsMarket && !sellerForm.marketId) errors.marketId = 'Please select a market';
         setFormErrors(errors);
         return Object.keys(errors).length === 0;
     };
@@ -560,6 +591,11 @@ export const Users = () => {
                                                             <MdOutlineMarkEmailRead size={12} />
                                                             {user?.email}
                                                         </div>
+                                                        {user?.role === 'MARKET_SELLER' && (
+                                                            <div className="us-mail" style={{ color: '#0d9488', fontWeight: 600 }}>
+                                                                🏬 {user?.sellerMarketId?.name || 'No market assigned'}
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 </div>
                                             </TableCell>
@@ -684,6 +720,20 @@ export const Users = () => {
 
                                             {/* Action */}
                                             <TableCell data-label="Action">
+                                                {!isReadOnly && user?.role === 'MARKET_SELLER' && (
+                                                    <Tooltip title="Assign market" arrow>
+                                                        <IconButton
+                                                            size="small"
+                                                            onClick={() => openMarketDialog(user)}
+                                                            sx={{
+                                                                color: '#0d9488', background: '#f0fdfa', borderRadius: '9px', width: 30, height: 30, mr: 0.5,
+                                                                '&:hover': { background: '#ccfbf1' },
+                                                            }}
+                                                        >
+                                                            <MdOutlineEdit size={16} />
+                                                        </IconButton>
+                                                    </Tooltip>
+                                                )}
                                                 {!isReadOnly && (
                                                     <Tooltip title="Delete user" arrow>
                                                         <IconButton
@@ -778,22 +828,19 @@ export const Users = () => {
                     </Select>
 
                     {isGoMarketRole && (
+                        <TextField size="small" label="Store Name" sx={fieldSx} value={sellerForm.storeName}
+                            onChange={(e) => setSellerForm((prev) => ({ ...prev, storeName: e.target.value }))}
+                            placeholder={sellerForm.name || 'Enter store name'} fullWidth />
+                    )}
+
+                    {needsMarket && (
                         <>
-                            <TextField size="small" label="Store Name" sx={fieldSx} value={sellerForm.storeName}
-                                onChange={(e) => setSellerForm((prev) => ({ ...prev, storeName: e.target.value }))}
-                                placeholder={sellerForm.name || 'Enter store name'} fullWidth />
                             <Select
                                 size="small" sx={{ ...fieldSx, fontSize: 12.5 }}
                                 value={sellerForm.marketId}
                                 onChange={(e) => setSellerForm((prev) => ({ ...prev, marketId: e.target.value }))}
                                 displayEmpty fullWidth error={!!formErrors.marketId}
-                                onOpen={() => {
-                                    if (markets.length === 0) {
-                                        fetchDataFromApi('/api/go-market/markets').then((res) => {
-                                            if (res?.data) setMarkets(res.data);
-                                        });
-                                    }
-                                }}
+                                onOpen={loadMarkets}
                             >
                                 <MenuItem value="" disabled sx={menuItemSx}><em>Select Market</em></MenuItem>
                                 {markets.map((m) => (
@@ -821,6 +868,47 @@ export const Users = () => {
                             '&:hover': { boxShadow: '0 8px 18px rgba(236,72,153,.4)', transform: 'translateY(-1px)' },
                         }}>
                         Create Seller
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
+            {/* ── Assign Market Dialog (MARKET_SELLER) ── */}
+            <Dialog
+                open={marketDialog.open}
+                onClose={() => setMarketDialog({ open: false, user: null, marketId: '' })}
+                maxWidth="xs"
+                fullWidth
+                PaperProps={{ sx: { borderRadius: '18px', m: { xs: 1.5, sm: 4 } } }}
+            >
+                <DialogTitle sx={{ fontFamily: 'Sora,sans-serif', fontSize: 14.5, fontWeight: 800, color: '#fff', background: 'linear-gradient(120deg,#0d9488,#14b8a6,#6366f1)', py: 1.6 }}>
+                    Assign Market — {marketDialog.user?.name}
+                </DialogTitle>
+                <DialogContent sx={{ pt: '18px !important' }}>
+                    <Select
+                        size="small" sx={{ ...fieldSx, fontSize: 12.5 }}
+                        value={marketDialog.marketId}
+                        onChange={(e) => setMarketDialog((p) => ({ ...p, marketId: e.target.value }))}
+                        displayEmpty fullWidth
+                    >
+                        <MenuItem value="" disabled sx={menuItemSx}><em>Select Market</em></MenuItem>
+                        {markets.map((m) => (
+                            <MenuItem key={m._id} value={m._id} sx={menuItemSx}>
+                                {m.name} — {m.city}, {m.state}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                    <p style={{ fontSize: 11, color: '#6b7280', marginTop: 10, lineHeight: 1.5 }}>
+                        This seller will see only this market's orders, riders, coupons and reviews.
+                    </p>
+                </DialogContent>
+                <DialogActions sx={{ px: 3, pb: 2.2, gap: 1 }}>
+                    <Button variant="outlined" onClick={() => setMarketDialog({ open: false, user: null, marketId: '' })}
+                        sx={{ textTransform: 'none', borderRadius: '10px', fontWeight: 700, fontSize: 12.5, borderColor: '#c7d2fe', color: '#4f46e5' }}>
+                        Cancel
+                    </Button>
+                    <Button variant="contained" onClick={saveMarketAssignment}
+                        sx={{ textTransform: 'none', borderRadius: '10px', fontWeight: 700, fontSize: 12.5, boxShadow: 'none', background: 'linear-gradient(135deg,#0d9488,#14b8a6)' }}>
+                        Save Market
                     </Button>
                 </DialogActions>
             </Dialog>
