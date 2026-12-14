@@ -50,7 +50,7 @@ const ROLE_OPTIONS = [
 ];
 const SELLER_ROLES = ['SELLER', 'MARKET_SELLER', 'GROCERY_SELLER', 'RESTAURANT_SELLER', 'FASHION_SELLER', 'ELECTRONICS_SELLER', 'MEDICAL_SELLER', 'BEAUTY_SELLER', 'HOME_KITCHEN_SELLER', 'GIFTS_TOYS_SELLER', 'BOOKS_STATIONERY_SELLER', 'JEWELLERY_SELLER', 'HARDWARE_SELLER', 'AUTOMOBILE_SELLER'];
 const isSellerRole = (role) => SELLER_ROLES.includes(role);
-const GO_MARKET_SELLER_ROLES = SELLER_ROLES.filter((r) => r !== 'SELLER');
+const GO_MARKET_SELLER_ROLES = SELLER_ROLES.filter((r) => !['SELLER', 'MARKET_SELLER'].includes(r));
 
 const roleConfig = {
     ADMIN: { color: '#7c3aed', bg: '#ede9fe', icon: <FaUserShield size={11} /> },
@@ -382,7 +382,8 @@ export const Users = () => {
         else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sellerForm.email)) errors.email = 'Invalid email';
         if (!sellerForm.password) errors.password = 'Password is required';
         else if (sellerForm.password.length < 6) errors.password = 'Min 6 characters';
-        if (needsMarket && !sellerForm.marketId) errors.marketId = 'Please select a market';
+        // Market is mandatory only for GoMarket shop sellers; MARKET_SELLER can be assigned later
+        if (isGoMarketRole && !sellerForm.marketId) errors.marketId = 'Please select a market';
         setFormErrors(errors);
         return Object.keys(errors).length === 0;
     };
@@ -611,7 +612,18 @@ export const Users = () => {
                                                     <Select
                                                         size="small"
                                                         value={user?.role || 'USER'}
-                                                        onChange={(e) => updateUserAccess(user._id, { role: e.target.value })}
+                                                        onChange={(e) => {
+                                                            const newRole = e.target.value;
+                                                            updateUserAccess(user._id, { role: newRole });
+                                                            if (newRole === 'MARKET_SELLER') {
+                                                                loadMarkets();
+                                                                setMarketDialog({
+                                                                    open: true,
+                                                                    user: { ...user, role: newRole },
+                                                                    marketId: user?.sellerMarketId?._id || user?.sellerMarketId || '',
+                                                                });
+                                                            }
+                                                        }}
                                                         sx={{
                                                             fontSize: 11, fontWeight: 700, minWidth: 100,
                                                             background: rc.bg, color: rc.color, borderRadius: '20px',

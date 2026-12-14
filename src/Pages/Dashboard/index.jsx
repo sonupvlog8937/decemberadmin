@@ -767,7 +767,7 @@ const SellerDashboard = ({ context }) => {
       <div className="sdb-hero">
         <div className="sdb-hero__dots" />
         <div className="sdb-hero__left">
-          <p className="sdb-hero__tag">Seller Dashboard</p>
+          <p className="sdb-hero__tag">{isMarketSeller ? "Market Seller Panel" : "Seller Dashboard"}</p>
           <h1 className="sdb-hero__name">{greeting}, {context?.userData?.name?.split(" ")[0]} 👋</h1>
           <p className="sdb-hero__sub">{context?.userData?.storeProfile?.storeName ? `${context.userData.storeProfile.storeName} — live store analytics` : context?.userData?.sellerMarketId?.name ? `${context.userData.sellerMarketId.name} — market overview` : "Your real-time store performance at a glance"}</p>
           <div className="sdb-hero__live"><span className="sdb-dot" />Live · Auto-refresh 60s</div>
@@ -792,7 +792,7 @@ const SellerDashboard = ({ context }) => {
       )}
 
       <div className="sdb-toolbar">
-        <div className="sdb-section-lbl" style={{ flex: 1 }}>Store Overview</div>
+        <div className="sdb-section-lbl" style={{ flex: 1 }}>{isMarketSeller ? "Market Overview" : "Store Overview"}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           {lastSync && <span className="sdb-sync">Updated {lastSync.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span>}
           <button className="sdb-refresh" onClick={() => { fetchStats(); fetchWallet(); }} disabled={loading}>
