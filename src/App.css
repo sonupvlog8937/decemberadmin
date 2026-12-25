@@ -8,7 +8,7 @@ body{font-family: "Montserrat", serif; background: #f1f1f1;}
   ::-webkit-scrollbar{width: 10px !important; height: 10px !important;}
   ::-webkit-scrollbar-thumb{background: #ccc !important;}
 
-  table td{padding: 8px 17px !important; font-size: 13px !important;}
+  table td{padding: 8px 14px; font-size: 13px;}
 
   .btn{ padding: 8px 20px !important;}
   .btn svg{font-size: 20px;}
@@ -333,7 +333,7 @@ input[type=number]::-webkit-outer-spin-button {
 /* ═════════════════════════════════════════════════════════ */
 @keyframes zdRouteEnter {
   from { opacity: 0; transform: translateY(10px) scale(0.994); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes zdSpin {
   to { transform: rotate(360deg); }
@@ -349,8 +349,7 @@ input[type=number]::-webkit-outer-spin-button {
 }
 
 .zd-route-stage {
-  animation: zdRouteEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: opacity, transform;
+  animation: zdRouteEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .zd-route-overlay {

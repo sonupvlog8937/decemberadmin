@@ -259,14 +259,34 @@ export const MARKETPLACE_FORM_CSS = `
   .ep-aside { position: static; }
 }
 @media (max-width: 640px) {
-  .ep-head { padding: 10px 12px 8px; }
-  .ep-layout { padding: 10px 12px 0; }
+  .ep-head { padding: 8px 10px 7px; }
+  .ep-hero-bar { padding: 11px 12px; gap: 8px; border-radius: 5px; }
+  .ep-title { font-size: 16px; }
+  .ep-sub { font-size: 11px; }
+  .ep-prog { min-width: 100%; padding: 7px 10px; }
+  .ep-layout { padding: 10px 10px 80px; gap: 12px; }
+  .ep-sec { scroll-margin-top: 88px; margin-bottom: 11px; }
+  .ep-sec-head { padding: 11px 12px 9px; flex-wrap: wrap; gap: 8px; }
+  .ep-sec-body { padding: 0 12px 12px; }
+  .ep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ep-imgs { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+  .ep-tile-frame { height: 90px; }
   .ep-row3 { grid-template-columns: 1fr; }
   .ep-row3 .ep-del { width: 100%; }
-  .ep-prog { min-width: 100%; }
   .ep-arrows { display: flex; }
   .ep-makecover { opacity: 1; }
-  .ep-sec-head { padding: 12px 13px 10px; } .ep-sec-body { padding: 0 13px 13px; }
+  .ep-bar { position: sticky; bottom: 0; padding: 9px 11px calc(9px + env(safe-area-inset-bottom)); gap: 8px; }
+  .ep-submit { height: 40px; font-size: 13px; }
+  .ep-discard { height: 40px; padding: 0 11px; font-size: 11.5px; }
+  .ep .pf-qchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .ep .pf-qchips::-webkit-scrollbar { display: none; }
+  .ep .pf-qchip { flex-shrink: 0; white-space: nowrap; }
+}
+@media (max-width: 500px) {
+  .ep-grid { grid-template-columns: 1fr; }
+  .ep-url-add { flex-direction: column; align-items: stretch; }
+  .ep-url-add input { min-width: 0; width: 100%; }
+  .ep-url-btn { justify-content: center; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .ep, .ep * { animation: none !important; transition: none !important; } }
 `;

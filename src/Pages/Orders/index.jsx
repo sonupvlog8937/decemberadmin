@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import SearchBox from '../../Components/SearchBox';
 import { deleteData, editData, fetchDataFromApi, postData } from '../../utils/api';
@@ -43,11 +44,16 @@ const getStatusStyle = (s = "") => STATUS_COLORS[s.toLowerCase()] || { bg: "#f0f
    PRODUCT DETAIL MODAL sonu
 ═══════════════════════════════════════════════════════ */
 const ProductModal = ({ item, onClose }) => {
-  // close on Escape key
+  // close on Escape key + lock background scroll
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handler = (e) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
+    return () => {
+      document.body.style.overflow = prevOverflow === "hidden" ? "" : prevOverflow;
+      document.removeEventListener("keydown", handler);
+    };
   }, []);
 
   if (!item) return null;
@@ -65,7 +71,7 @@ const ProductModal = ({ item, onClose }) => {
   // Add selected options to attrs if they exist (but we'll show them separately below)
   const hasSelectedOptions = item.selectedOptions && typeof item.selectedOptions === 'object' && Object.keys(item.selectedOptions).length > 0;
 
-  return (
+  return createPortal(
     <div className="ao-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="ao-modal" role="dialog" aria-modal="true">
         {/* Image */}
@@ -228,7 +234,8 @@ const ProductModal = ({ item, onClose }) => {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
@@ -289,9 +296,14 @@ const ReceiptModal = ({ order, onClose }) => {
   const context = useContext(MyContext);
 
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handler = (e) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
+    return () => {
+      document.body.style.overflow = prevOverflow === "hidden" ? "" : prevOverflow;
+      document.removeEventListener("keydown", handler);
+    };
   }, []);
 
   // Fetch commerce settings for fallback pricing
@@ -384,7 +396,7 @@ const ReceiptModal = ({ order, onClose }) => {
     el.classList.remove("ao-rcpt-printable");
   };
 
-  return (
+  return createPortal(
     <div className="ao-rcpt-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="ao-rcpt-sheet" ref={printRef} role="dialog" aria-modal="true">
 
@@ -1036,7 +1048,8 @@ const ReceiptModal = ({ order, onClose }) => {
         </div>
 
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
@@ -1823,8 +1836,8 @@ const Orders = () => {
                         </td>
 
                         {/* Date */}
-                        <td data-label="Date" style={{ whiteSpace: "nowrap", fontSize: 12, color: "#6b7280", fontWeight: 500 }}>
-                          📅 {fmtDate(order?.createdAt)}
+                        <td data-label="Date" style={{ whiteSpace: mobileView ? "normal" : "nowrap", fontSize: 12, color: "#6b7280", fontWeight: 500 }}>
+                          <span>📅 {fmtDate(order?.createdAt)}</span>
                           {(order?.returnRequest?.requested || order?.refund?.status === "processed") && (
                             <div style={{ marginTop: 4, fontSize: 10 }}>
                               ↩ {order?.returnRequest?.status || "requested"} • 💸 {order?.refund?.status || "none"}
@@ -1867,7 +1880,7 @@ const Orders = () => {
                                 Rider: {order.deliveryAssignment.status}
                               </span>
                             )}
-                            {isDeliveryRider && (
+                            {isDeliveryRider && ["broadcast", "assigned", "confirmed", "otp_sent"].includes(order?.deliveryAssignment?.status) && (
                               <div className="ao-rider-actions">
                                 {order?.deliveryAssignment?.status === "broadcast" && (
                                   <button className="ao-receipt-btn" onClick={() => confirmAssignedOrder(order._id)} disabled={isProcessingAction(order._id, 'confirm')}>

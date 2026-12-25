@@ -204,9 +204,9 @@ html, body, #root, .main, .contentMain {
     padding: 58px 8px calc(74px + env(safe-area-inset-bottom)) !important;
   }
 
-  table td {
-    padding: 7px 9px !important;
-    font-size: 11.5px !important;
+  table:not(.ao-tbl):not(.pl-table) td {
+    padding: 7px 9px;
+    font-size: 11.5px;
   }
   .MuiSelect-select,
   .MuiInputBase-input {
