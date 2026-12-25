@@ -1,54 +1,23 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import MenuItem from '@mui/material/MenuItem';
 import {
-  FaLeaf, FaStore, FaImage, FaRupeeSign, FaBoxes, FaTag, FaSave, FaExclamationCircle, FaUndo,
+  FaStore, FaImage, FaRupeeSign, FaBoxes, FaTag, FaSave, FaExclamationCircle, FaUndo,
 } from 'react-icons/fa';
 import { MdCategory, MdInfo, MdSearch } from 'react-icons/md';
 import { MyContext } from '../../App';
 import { editData, fetchDataFromApi } from '../../utils/api';
+import {
+  getGoMarketVertical, mergeVerticalUnits, calcDiscountPercent, generateAutoSeo,
+} from '../../utils/goMarketVerticals';
 import ProductSpecsEditor from '../../Components/ProductSpecsEditor';
 import ProductOptionsEditor, { normalizeProductOptionsForSubmit } from '../../Components/ProductOptionsEditor';
 import {
-  FormShell, Card, Field, Input, TextArea, Pick, ShopBanner, SeoFields, seoFilled, CategoryFields,
-  PhotoGrid, PreviewCard, ActionBar, FormSkeleton, EmptyState,
+  FormShell, SectionNav, Card, Field, Input, TextArea, Pick, ShopBanner, SeoFields, seoFilled,
+  CategoryFields, PhotoGrid, PreviewCard, ActionBar, FormSkeleton, EmptyState,
+  QuickDiscountBar, StockQuickBar, AutoSeoButton,
 } from '../../Components/ProductFormKit';
 
-const ROLE_CATEGORY_TYPE = {
-  GROCERY_SELLER: 'grocery',
-  FASHION_SELLER: 'fashion',
-  ELECTRONICS_SELLER: 'electronics',
-  MEDICAL_SELLER: 'medical',
-  BEAUTY_SELLER: 'beauty',
-  HOME_KITCHEN_SELLER: 'home-kitchen',
-  GIFTS_TOYS_SELLER: 'gifts-toys',
-  BOOKS_STATIONERY_SELLER: 'books-stationery',
-  JEWELLERY_SELLER: 'jewellery',
-  HARDWARE_SELLER: 'hardware',
-  AUTOMOBILE_SELLER: 'automobile',
-};
-const getSellerCategoryType = (role) => ROLE_CATEGORY_TYPE[role] || 'grocery';
-const getSellerCategoryLabel = (role) => getSellerCategoryType(role).replace(/-/g, ' ');
-
-const UNITS = [
-  { value: 'piece', label: 'Per Piece' },
-  { value: 'kg', label: 'Per Kg' },
-  { value: 'g', label: 'Per Gram' },
-  { value: 'L', label: 'Per Litre' },
-  { value: 'ml', label: 'Per ml' },
-  { value: 'dozen', label: 'Per Dozen' },
-  { value: 'pack', label: 'Per Pack' },
-  { value: 'bundle', label: 'Per Bundle' },
-];
-
 const DESCRIPTION_LIMIT = 500;
-
-const SEO_PH = {
-  searchKeywords: 'tomato, fresh tomato, red tomato (comma separated)',
-  tags: 'organic, fresh, local',
-  keywords: 'grocery, vegetables, fresh produce',
-  seoDescription: 'Short description for search engines (150-160 characters)',
-  attributes: 'brand: Amul, origin: India, storage: refrigerated',
-};
 
 const emptyForm = {
   name: '', title: '', description: '', price: '', oldPrice: '', countInStock: '', unit: 'piece',
@@ -57,9 +26,9 @@ const emptyForm = {
 
 const GroceryEditProduct = () => {
   const context = useContext(MyContext);
-  const userRole = context?.userData?.role || localStorage.getItem('userRole') || '';
-  const categoryType = getSellerCategoryType(userRole);
-  const categoryLabel = getSellerCategoryLabel(userRole);
+  const userRole = context?.userData?.role || localStorage.getItem('userRole') || 'GROCERY_SELLER';
+  const vertical = useMemo(() => getGoMarketVertical(userRole), [userRole]);
+  const units = useMemo(() => mergeVerticalUnits(vertical), [vertical]);
   const productId = context?.isOpenFullScreenPanel?.id;
 
   const [shop, setShop] = useState(null);
@@ -88,9 +57,10 @@ const GroceryEditProduct = () => {
   /* ---------- load ---------- */
   useEffect(() => {
     if (!productId) return;
+    setLoadingMeta(true);
     Promise.all([
       fetchDataFromApi('/api/go-market/seller/grocery-shop'),
-      fetchDataFromApi(`/api/go-market/categories?type=${categoryType}&limit=100&status=active`),
+      fetchDataFromApi(`/api/go-market/categories?type=${vertical.categoryType}&limit=100&status=active`),
       fetchDataFromApi(`/api/go-market/products/${productId}`).catch(() => fetchDataFromApi(`/api/product/${productId}`)),
     ]).then(([shopRes, catRes, prodRes]) => {
       setShop(shopRes?.shop || null);
@@ -109,7 +79,7 @@ const GroceryEditProduct = () => {
         const unitSpec = specs.find((s) => s.key === 'Unit');
         let unitValue = 'piece';
         if (unitSpec) {
-          const found = UNITS.find((u) => u.label.includes(unitSpec.value) || u.value === unitSpec.value);
+          const found = units.find((u) => u.label.includes(unitSpec.value) || u.value === unitSpec.value);
           if (found) unitValue = found.value;
         }
 
@@ -117,13 +87,13 @@ const GroceryEditProduct = () => {
           name: p.name || '',
           title: p.title || '',
           description: p.description || '',
-          price: String(p.price || p.discountPrice || ''),
-          oldPrice: String(p.oldPrice || p.price || p.discountPrice || ''),
+          price: String(p.price ?? p.discountPrice ?? ''),
+          oldPrice: String(p.oldPrice ?? p.discountPrice ?? p.price ?? ''),
           countInStock: String(p.countInStock ?? p.stock ?? 0),
           unit: unitValue,
           isFeatured: p.isFeatured ? 'yes' : 'no',
-          keywords: p.keywords || '',
-          tags: p.tags || '',
+          keywords: Array.isArray(p.keywords) ? p.keywords.join(', ') : (p.keywords || ''),
+          tags: Array.isArray(p.tags) ? p.tags.join(', ') : (p.tags || ''),
           searchKeywords: p.searchKeywords || '',
           seoDescription: p.seoDescription || '',
           attributes: p.attributes || '',
@@ -161,8 +131,6 @@ const GroceryEditProduct = () => {
           form: nextForm, specifications: nextSpecs, productOptions: nextOptions, previews: imgs,
           categoryId: nCat, subCategoryId: nSub, subSubCategoryId: nSubSub,
         });
-      } else {
-        console.error('Grocery Edit - invalid product data:', prodRes);
       }
       setLoadingMeta(false);
     }).catch((err) => {
@@ -171,19 +139,21 @@ const GroceryEditProduct = () => {
       setLoadingMeta(false);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [productId]);
+  }, [productId, vertical.categoryType]);
 
   useEffect(() => {
     if (!categoryId) {
       setSubCategories([]); setSubCategoryId(''); setSubSubCategories([]); setSubSubCategoryId('');
       return;
     }
-    fetchDataFromApi(`/api/go-market/subcategories?parentId=${categoryId}&limit=100&status=active`).then((res) => setSubCategories(res?.data || []));
+    fetchDataFromApi(`/api/go-market/subcategories?parentId=${categoryId}&limit=100&status=active`)
+      .then((res) => setSubCategories(res?.data || []));
   }, [categoryId]);
 
   useEffect(() => {
     if (!subCategoryId) { setSubSubCategories([]); setSubSubCategoryId(''); return; }
-    fetchDataFromApi(`/api/go-market/subcategories?parentId=${subCategoryId}&limit=100&status=active`).then((res) => setSubSubCategories(res?.data || []));
+    fetchDataFromApi(`/api/go-market/subcategories?parentId=${subCategoryId}&limit=100&status=active`)
+      .then((res) => setSubSubCategories(res?.data || []));
   }, [subCategoryId]);
 
   /* ---------- dirty tracking ---------- */
@@ -217,41 +187,73 @@ const GroceryEditProduct = () => {
   };
 
   /* ---------- derived ---------- */
-  const unitLabel = UNITS.find((u) => u.value === form.unit)?.label?.replace('Per ', '') || form.unit;
-
-  const discountPercent = useMemo(() => {
-    const mrp = Number(form.price);
-    const sell = Number(form.oldPrice);
-    if (!mrp || !sell || sell >= mrp) return 0;
-    return Math.round(((mrp - sell) / mrp) * 100);
-  }, [form.price, form.oldPrice]);
+  const unitLabel = units.find((u) => u.value === form.unit)?.label?.replace('Per ', '') || form.unit;
+  const categoryName = categories.find((c) => c._id === categoryId)?.name || '';
+  const hasStock = form.countInStock !== '' && form.countInStock !== null && form.countInStock !== undefined;
+  const stockNum = hasStock ? Number(form.countInStock) : 0;
+  const discountPercent = useMemo(() => calcDiscountPercent(form.price, form.oldPrice), [form.price, form.oldPrice]);
 
   const checklist = useMemo(() => ([
-    { label: 'Product name', done: !!form.name.trim() },
-    { label: 'Description', done: !!form.description.trim() },
-    { label: categoryId ? (categories.find((c) => c._id === categoryId)?.name || 'Category selected') : 'Select category', done: !!categoryId },
-    { label: form.price ? 'Price set' : 'Set price', done: !!form.price },
-    { label: form.countInStock ? 'Stock set' : 'Set stock', done: !!form.countInStock },
-    { label: previews.length ? 'Photo added' : 'Add photo', done: previews.length > 0 },
-  ]), [form, categoryId, categories, previews]);
+    { key: 'name', label: 'Product name', done: !!form.name.trim() },
+    { key: 'description', label: 'Description', done: !!form.description.trim() },
+    { key: 'category', label: categoryName || 'Select category', done: !!categoryId },
+    { key: 'price', label: form.price ? 'MRP & price set' : 'Set MRP price', done: !!form.price && Number(form.price) > 0 },
+    { key: 'countInStock', label: hasStock ? `Stock: ${stockNum}` : 'Set stock qty', done: hasStock && stockNum >= 0 },
+    { key: 'images', label: previews.length ? `${previews.length} photo${previews.length > 1 ? 's' : ''} added` : 'Add photo', done: previews.length > 0 },
+  ]), [form.name, form.description, form.price, categoryId, categoryName, hasStock, stockNum, previews.length]);
 
   const percent = Math.round((checklist.filter((c) => c.done).length / checklist.length) * 100);
   const seoCount = seoFilled(form);
-  const scrollTo = (k) => refs.current[k]?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
 
-  /* ---------- submit ---------- */
+  const sectionNav = useMemo(() => ([
+    { id: 'sec-details', label: 'Details', done: !!form.name.trim() && !!form.description.trim() },
+    { id: 'sec-seo', label: 'SEO', done: seoCount >= 2 },
+    { id: 'sec-category', label: 'Category', done: !!categoryId },
+    { id: 'sec-price', label: 'Price & Stock', done: !!form.price && hasStock },
+    { id: 'sec-photos', label: 'Photos', done: previews.length > 0 },
+  ]), [form.name, form.description, form.price, seoCount, categoryId, hasStock, previews.length]);
+
+  const scrollTo = (k) => refs.current[k]?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  const jumpToSection = (id) => document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+
+  const handleAutoSeo = () => {
+    if (!form.name.trim()) {
+      context.alertBox('error', 'Enter a product name first to auto-fill SEO.');
+      scrollTo('name');
+      return;
+    }
+    const generated = generateAutoSeo({
+      name: form.name,
+      description: form.description,
+      categoryName,
+      productType: form.productType,
+      verticalLabel: vertical.label,
+    });
+    setForm((prev) => ({
+      ...prev,
+      title: prev.title.trim() ? prev.title : generated.title,
+      searchKeywords: generated.searchKeywords,
+      tags: generated.tags,
+      keywords: generated.keywords,
+      seoDescription: generated.seoDescription,
+    }));
+    setSeoOpen(true);
+    context.alertBox('success', 'SEO fields auto-generated!');
+  };
+
+  /* ---------- submit (dual endpoint fallback preserved) ---------- */
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!shop) {
-      context.alertBox('error', 'Your grocery shop is not set up. Please contact support or complete registration.');
+      context.alertBox('error', `Your ${vertical.label} shop is not set up. Please contact support or complete registration.`);
       return;
     }
     const next = {};
     if (!form.name.trim()) next.name = 'Enter product name';
     if (!form.description.trim()) next.description = 'Enter product description';
     if (!categoryId) next.category = 'Select a category';
-    if (!form.price) next.price = 'Enter MRP / price';
-    if (!form.countInStock) next.countInStock = 'Enter stock quantity';
+    if (!form.price || Number(form.price) <= 0) next.price = 'Enter valid MRP / price';
+    if (!hasStock || stockNum < 0) next.countInStock = 'Enter stock quantity (0 or more)';
     if (previews.length === 0) next.images = 'Upload at least one product image';
     if (Object.keys(next).length > 0) {
       setErrors(next);
@@ -323,98 +325,133 @@ const GroceryEditProduct = () => {
 
   return (
     <FormShell
-      theme="green"
-      badgeIcon={<FaLeaf size={10} />}
-      badge="Grocery seller"
-      title="Edit grocery product"
-      subtitle="Update details. Changes reflect in your Go Market grocery shop."
+      theme={vertical.theme}
+      accent={vertical.accent}
+      accent2={vertical.accent2}
+      heroGradient={vertical.heroGradient}
+      badgeIcon={<FaStore size={10} />}
+      badge={vertical.badge}
+      title={vertical.editTitle}
+      subtitle={vertical.editSub}
       percent={showForm ? percent : undefined}
       extra={isDirty && (
         <>
           <span className="pf-dirty"><i /> Unsaved changes</span>
           <div style={{ marginTop: 8 }}>
-            <button type="button" className="pf-btn-ghost sm danger" onClick={discardChanges} disabled={isLoading}><FaUndo size={10} /> Discard changes</button>
+            <button type="button" className="pf-btn-ghost sm danger" onClick={discardChanges} disabled={isLoading}>
+              <FaUndo size={10} /> Discard changes
+            </button>
           </div>
         </>
       )}
     >
       {loadingMeta ? <FormSkeleton /> : !shop ? (
-        <EmptyState icon={<FaExclamationCircle size={38} />} title="Grocery shop not found" text="Complete seller registration with a market to create your shop first." />
+        <EmptyState
+          icon={<FaExclamationCircle size={38} />}
+          title={`${vertical.shopFallback} not found`}
+          text="Complete seller registration with a market to create your shop first."
+        />
       ) : (
         <div className="pf-layout">
           <form className="pf-main" onSubmit={handleSubmit} noValidate>
-            <ShopBanner icon={<FaStore />} eyebrow="Updating product in" name={shop.shopName || 'My Grocery Shop'} address={shop.address || 'Go Market store'} />
+            <ShopBanner
+              icon={<FaStore />}
+              eyebrow="Updating product in"
+              name={shop.shopName || vertical.shopFallback}
+              address={shop.address || `Go Market ${vertical.label} store`}
+            />
 
-            <Card icon={<MdInfo size={17} />} title="Product details" sub="Name, description & unit">
+            <SectionNav sections={sectionNav} onJump={jumpToSection} />
+
+            <Card id="sec-details" icon={<MdInfo size={17} />} title="Product details" sub={`Name, description, unit & ${vertical.label} specs`}>
               <div className="pf-row2" style={{ marginBottom: 14 }}>
                 <Field label="Product name *" error={errors.name} innerRef={reg('name')}>
-                  <Input name="name" value={form.name} onChange={onChange} error={errors.name} placeholder="e.g. Fresh Tomatoes, Amul Milk 1L" />
+                  <Input name="name" value={form.name} onChange={onChange} error={errors.name} placeholder={vertical.namePlaceholder} />
                 </Field>
                 <Field label="Display title" hint="Blank = product name">
                   <Input name="title" value={form.title} onChange={onChange} placeholder="Shown on product page" />
                 </Field>
               </div>
               <Field label="Description *" error={errors.description} count={form.description.length} limit={DESCRIPTION_LIMIT} innerRef={reg('description')}>
-                <TextArea name="description" value={form.description} onChange={onChange} error={errors.description} placeholder="Freshness, origin, storage tips…" />
+                <TextArea name="description" value={form.description} onChange={onChange} error={errors.description} maxLength={DESCRIPTION_LIMIT} placeholder={vertical.descPlaceholder} />
               </Field>
               <div className="pf-row3" style={{ marginBottom: 14 }}>
                 <Field label="Sold as *">
                   <Pick name="unit" value={form.unit} onChange={onChange}>
-                    {UNITS.map((u) => <MenuItem key={u.value} value={u.value}>{u.label}</MenuItem>)}
+                    {units.map((u) => <MenuItem key={u.value} value={u.value}>{u.label}</MenuItem>)}
                   </Pick>
                 </Field>
                 <Field label="Featured">
                   <Pick name="isFeatured" value={form.isFeatured} onChange={onChange}>
                     <MenuItem value="no">No</MenuItem>
-                    <MenuItem value="yes">Yes</MenuItem>
+                    <MenuItem value="yes">Yes — Highlight</MenuItem>
                   </Pick>
                 </Field>
                 <Field label="Product type">
-                  <Input name="productType" value={form.productType} onChange={onChange} placeholder="Organic, Premium…" />
+                  <Input name="productType" value={form.productType} onChange={onChange} placeholder={vertical.typePlaceholder} />
                 </Field>
               </div>
-              <ProductSpecsEditor value={specifications} onChange={setSpecifications} accent="#059669" />
+              <ProductSpecsEditor value={specifications} onChange={setSpecifications} accent={vertical.accent} />
               <div style={{ marginTop: 16 }}>
-                <ProductOptionsEditor value={productOptions} onChange={setProductOptions} accent="#059669" />
+                <ProductOptionsEditor value={productOptions} onChange={setProductOptions} accent={vertical.accent} />
               </div>
             </Card>
 
             <Card
-              icon={<MdSearch size={18} />} title="SEO & search" sub="Help customers find your product"
+              id="sec-seo"
+              icon={<MdSearch size={18} />} title="SEO & search" sub="Help customers discover your product faster"
               collapsible open={seoOpen} onToggle={() => setSeoOpen((v) => !v)}
-              right={seoCount > 0 && <span className="pf-pill">{seoCount}/5 filled</span>}
+              right={(
+                <>
+                  <AutoSeoButton onClick={handleAutoSeo} disabled={!form.name.trim()} />
+                  {seoCount > 0 && <span className="pf-pill">{seoCount}/5</span>}
+                </>
+              )}
             >
-              <SeoFields form={form} onChange={onChange} ph={SEO_PH} />
+              <SeoFields form={form} onChange={onChange} ph={vertical.seoPh} />
             </Card>
 
-            <Card icon={<MdCategory size={18} />} title="Category" sub={`Go Market ${categoryLabel} categories`} error={errors.category}>
+            <Card id="sec-category" icon={<MdCategory size={18} />} title="Category" sub={`Go Market ${vertical.label} categories`} error={errors.category}>
               <CategoryFields
                 categories={categories} subCategories={subCategories} subSubCategories={subSubCategories}
                 categoryId={categoryId} subCategoryId={subCategoryId} subSubCategoryId={subSubCategoryId}
                 onCategory={(v) => { setCategoryId(v); setSubCategoryId(''); setSubSubCategoryId(''); if (errors.category) setErrors((p) => ({ ...p, category: undefined })); }}
                 onSub={setSubCategoryId} onSubSub={setSubSubCategoryId}
                 error={errors.category} innerRef={reg('category')}
-                emptyText={<>No categories yet. Please ask the <strong>admin</strong> to add {categoryLabel} categories.</>}
+                emptyText={<>No categories yet for <strong>{vertical.label}</strong>. Ask the <strong>admin</strong> to add {vertical.label} categories.</>}
               />
             </Card>
 
-            <Card icon={<FaRupeeSign size={15} />} title="Price & stock" sub="MRP, selling price and availability">
+            <Card id="sec-price" icon={<FaRupeeSign size={15} />} title="Price & stock" sub="MRP, selling price, quick discounts and availability">
               <div className="pf-row3">
                 <Field label="MRP (₹) *" error={errors.price} innerRef={reg('price')}>
                   <Input type="number" min="0" name="price" value={form.price} onChange={onChange} error={errors.price} placeholder="100" />
                 </Field>
-                <Field label="Selling price (₹)">
+                <Field label="Selling price (₹)" hint="Blank = same as MRP">
                   <Input type="number" min="0" name="oldPrice" value={form.oldPrice} onChange={onChange} placeholder="Same as MRP" />
                 </Field>
                 <Field label="Stock qty *" error={errors.countInStock} innerRef={reg('countInStock')}>
                   <Input type="number" min="0" name="countInStock" value={form.countInStock} onChange={onChange} error={errors.countInStock} placeholder="50" />
                 </Field>
               </div>
+              <QuickDiscountBar
+                mrp={form.price}
+                selling={form.oldPrice}
+                onApplySelling={(val) => setForm((p) => ({ ...p, oldPrice: String(val) }))}
+              />
+              <StockQuickBar
+                value={form.countInStock}
+                onChange={(val) => {
+                  setForm((p) => ({ ...p, countInStock: String(val) }));
+                  if (errors.countInStock) setErrors((p) => ({ ...p, countInStock: undefined }));
+                }}
+              />
               {discountPercent > 0 && <div className="pf-discount"><FaTag size={11} /> {discountPercent}% off for customers</div>}
             </Card>
 
             <Card
-              icon={<FaImage size={15} />} title="Product photos *" sub="Drag tiles or use arrows to reorder"
+              id="sec-photos"
+              icon={<FaImage size={15} />} title="Product photos *" sub="Upload or paste image URL • Drag tiles to reorder"
               error={errors.images} innerRef={reg('images')}
               right={previews.length > 0 && <span className="pf-pill">{previews.length} added</span>}
             >
@@ -424,19 +461,26 @@ const GroceryEditProduct = () => {
               />
             </Card>
 
-            <ActionBar percent={percent} saving={isLoading} saved={justSaved} label="Save changes" icon={<FaSave size={15} />} />
+            <ActionBar
+              percent={percent} saving={isLoading} saved={justSaved} label="Save changes" icon={<FaSave size={15} />}
+              onCancel={isDirty ? discardChanges : undefined} cancelIcon={<FaUndo size={11} />}
+            />
           </form>
 
           <PreviewCard
             image={previews[0]} fallbackIcon={<FaBoxes />}
+            categoryName={categoryName}
+            discountPercent={discountPercent}
+            featured={form.isFeatured === 'yes'}
             title={form.name || 'Product name'}
-            desc={form.description ? form.description.slice(0, 80) + (form.description.length > 80 ? '…' : '') : 'Description appears here'}
+            desc={form.description ? form.description.slice(0, 88) + (form.description.length > 88 ? '…' : '') : 'Description appears here'}
             price={`₹${form.oldPrice || form.price || '—'}`}
             strike={form.oldPrice && form.price && Number(form.oldPrice) < Number(form.price) ? `₹${form.price}` : null}
             unit={`/ ${unitLabel || 'unit'}`}
-            footer={form.countInStock ? `${form.countInStock} in stock` : 'Out of stock'}
-            footerOk={Number(form.countInStock) > 0}
+            footer={!hasStock ? 'Stock not set' : stockNum > 0 ? `${stockNum} in stock` : 'Out of stock'}
+            footerOk={hasStock && stockNum > 0}
             checklist={checklist}
+            onChecklistClick={scrollTo}
           />
         </div>
       )}

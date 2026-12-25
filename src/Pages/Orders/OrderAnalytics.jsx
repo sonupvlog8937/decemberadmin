@@ -30,7 +30,7 @@ const STYLES = `
   background: rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 20px;
+  border-radius: 5px;
   padding: 28px 32px;
   margin-bottom: 24px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
@@ -76,7 +76,7 @@ const STYLES = `
   align-items: center;
   gap: 8px;
   padding: 12px 24px;
-  border-radius: 12px;
+  border-radius: 4px;
   font-size: 14px;
   font-weight: 700;
   border: none;
@@ -160,7 +160,7 @@ const STYLES = `
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
-  border-radius: 10px;
+  border-radius: 5px;
   color: #fff;
   font-size: 14px;
   font-weight: 500;
@@ -193,7 +193,7 @@ const STYLES = `
 
 .oa-stat-card {
   background: #fff;
-  border-radius: 16px;
+  border-radius: 5px;
   padding: 24px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
@@ -214,7 +214,7 @@ const STYLES = `
 .oa-stat-icon {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -263,7 +263,7 @@ const STYLES = `
 
 .oa-chart-card {
   background: #fff;
-  border-radius: 16px;
+  border-radius: 5px;
   padding: 24px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
@@ -283,13 +283,13 @@ const STYLES = `
   background: rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 4px;
 }
 
 .oa-view-btn {
   padding: 8px 18px;
-  border-radius: 8px;
+  border-radius: 5px;
   border: none;
   background: transparent;
   color: rgba(255, 255, 255, 0.7);
@@ -315,7 +315,7 @@ const STYLES = `
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: #fff;
   padding: 24px;
-  border-radius: 16px 16px 0 0;
+  border-radius: 5px 6px 0 0;
   margin-bottom: 0;
 }
 
@@ -337,7 +337,7 @@ const STYLES = `
 .oa-shop-section {
   background: #fff;
   border: 1px solid #e5e7eb;
-  border-radius: 16px;
+  border-radius: 5px;
   overflow: hidden;
   margin-bottom: 24px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
@@ -387,7 +387,7 @@ const STYLES = `
   background: linear-gradient(135deg, #10b981, #059669);
   color: #fff;
   padding: 10px 20px;
-  border-radius: 12px;
+  border-radius: 4px;
   font-size: 18px;
   font-weight: 900;
   box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
@@ -416,7 +416,7 @@ const STYLES = `
   background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
   color: #fff;
   padding: 32px;
-  border-radius: 16px;
+  border-radius: 5px;
   margin-bottom: 24px;
   box-shadow: 0 10px 40px rgba(99, 102, 241, 0.3);
 }
@@ -539,7 +539,7 @@ const STYLES = `
 /* ─── Detailed Orders Table ─────────────────────────────────────────────── */
 .oa-orders-card {
   background: #fff;
-  border-radius: 16px;
+  border-radius: 5px;
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   margin-bottom: 24px;
@@ -575,7 +575,7 @@ const STYLES = `
   color: #667eea;
   background: #eff6ff;
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: 5px;
 }
 
 .oa-order-date {
@@ -652,7 +652,7 @@ const STYLES = `
 
 .oa-products-list {
   background: #f9fafb;
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 12px;
   margin-top: 12px;
 }
@@ -672,7 +672,7 @@ const STYLES = `
   gap: 12px;
   padding: 10px;
   background: #fff;
-  border-radius: 8px;
+  border-radius: 5px;
   margin-bottom: 8px;
   border: 1px solid #e5e7eb;
 }
@@ -684,7 +684,7 @@ const STYLES = `
 .oa-product-img {
   width: 48px;
   height: 48px;
-  border-radius: 8px;
+  border-radius: 5px;
   object-fit: cover;
   border: 1px solid #e5e7eb;
   flex-shrink: 0;
@@ -693,7 +693,7 @@ const STYLES = `
 .oa-product-noimg {
   width: 48px;
   height: 48px;
-  border-radius: 8px;
+  border-radius: 5px;
   background: #f3f4f6;
   display: flex;
   align-items: center;
@@ -756,7 +756,7 @@ const STYLES = `
 .oa-expand-btn {
   background: #f3f4f6;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: 5px;
   padding: 8px 16px;
   font-size: 12px;
   font-weight: 600;
@@ -809,7 +809,7 @@ const STYLES = `
 }
 .oa-table-card {
   background: #fff;
-  border-radius: 16px;
+  border-radius: 5px;
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   margin-bottom: 24px;
@@ -897,7 +897,7 @@ const STYLES = `
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  border-radius: 20px;
+  border-radius: 5px;
   font-size: 11px;
   font-weight: 700;
 }
@@ -951,7 +951,7 @@ const STYLES = `
   padding: 60px 20px;
   gap: 12px;
   background: #fff;
-  border-radius: 16px;
+  border-radius: 5px;
 }
 
 .oa-empty-icon {
@@ -1027,7 +1027,7 @@ const STYLES = `
   .oa-print-stat {
     background: #f9fafb;
     padding: 16px;
-    border-radius: 8px;
+    border-radius: 5px;
     border: 1px solid #e5e7eb;
   }
   
@@ -1288,7 +1288,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
       {/* ALL SHOPS OVERVIEW - Quick Summary Table */}
       <div style={{
         background: '#fff',
-        borderRadius: 16,
+        borderRadius: 5,
         overflow: 'hidden',
         marginBottom: 24,
         boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
@@ -1338,7 +1338,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                     ? 'linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)'
                     : 'linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)',
                   border: hasOrders ? '2px solid #86efac' : '2px solid #fca5a5',
-                  borderRadius: 12,
+                  borderRadius: 4,
                   padding: 16,
                   transition: 'all 0.3s ease',
                   position: 'relative',
@@ -1354,7 +1354,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                       : '#ef4444',
                     color: '#fff',
                     padding: '4px 10px',
-                    borderRadius: 20,
+                    borderRadius: 5,
                     fontSize: 11,
                     fontWeight: 900,
                     boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
@@ -1373,7 +1373,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                     <div style={{
                       width: 48,
                       height: 48,
-                      borderRadius: 12,
+                      borderRadius: 4,
                       background: hasOrders 
                         ? 'linear-gradient(135deg, #10b981, #059669)'
                         : 'linear-gradient(135deg, #ef4444, #dc2626)',
@@ -1421,7 +1421,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                         <div style={{
                           background: '#fff',
                           padding: '8px 10px',
-                          borderRadius: 8,
+                          borderRadius: 5,
                           border: '1px solid #d1fae5'
                         }}>
                           <div style={{
@@ -1446,7 +1446,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                         <div style={{
                           background: '#fff',
                           padding: '8px 10px',
-                          borderRadius: 8,
+                          borderRadius: 5,
                           border: '1px solid #d1fae5'
                         }}>
                           <div style={{
@@ -1471,7 +1471,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                         <div style={{
                           background: '#fff',
                           padding: '8px 10px',
-                          borderRadius: 8,
+                          borderRadius: 5,
                           border: '1px solid #d1fae5'
                         }}>
                           <div style={{
@@ -1496,7 +1496,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                         <div style={{
                           background: '#fff',
                           padding: '8px 10px',
-                          borderRadius: 8,
+                          borderRadius: 5,
                           border: '1px solid #d1fae5'
                         }}>
                           <div style={{
@@ -1524,7 +1524,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                         <div style={{
                           background: '#fff',
                           padding: '10px',
-                          borderRadius: 8,
+                          borderRadius: 5,
                           border: '1px solid #d1fae5'
                         }}>
                           <div style={{
@@ -1561,7 +1561,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                     <div style={{
                       background: '#fff',
                       padding: '20px',
-                      borderRadius: 8,
+                      borderRadius: 5,
                       border: '1px solid #fca5a5',
                       textAlign: 'center'
                     }}>
@@ -1612,7 +1612,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
             color: '#059669',
             background: '#d1fae5',
             padding: '6px 14px',
-            borderRadius: 8,
+            borderRadius: 5,
             border: '1px solid #a7f3d0'
           }}>
             Total: {fmt(monthTotals.totalRevenue)}
@@ -1640,7 +1640,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                       background: '#fee2e2',
                       color: '#991b1b',
                       padding: '4px 10px',
-                      borderRadius: 20,
+                      borderRadius: 5,
                       marginLeft: 8
                     }}>
                       No Sales
@@ -1729,7 +1729,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                       <div style={{
                         background: '#eff6ff',
                         padding: '10px 14px',
-                        borderRadius: 10,
+                        borderRadius: 5,
                         border: '1px solid #dbeafe',
                         textAlign: 'center'
                       }}>
@@ -1743,7 +1743,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                       <div style={{
                         background: '#f0fdf4',
                         padding: '10px 14px',
-                        borderRadius: 10,
+                        borderRadius: 5,
                         border: '1px solid #dcfce7',
                         textAlign: 'center'
                       }}>
@@ -1757,7 +1757,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                       <div style={{
                         background: '#fef3c7',
                         padding: '10px 14px',
-                        borderRadius: 10,
+                        borderRadius: 5,
                         border: '1px solid #fde68a',
                         textAlign: 'center'
                       }}>
@@ -1781,7 +1781,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                       <div key={idx} style={{
                         background: '#fff',
                         border: '2px solid #e5e7eb',
-                        borderRadius: 14,
+                        borderRadius: 4,
                         padding: 16,
                         display: 'flex',
                         flexDirection: 'column',
@@ -1820,7 +1820,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                               style={{
                                 width: 80,
                                 height: 80,
-                                borderRadius: 12,
+                                borderRadius: 4,
                                 objectFit: 'cover',
                                 border: '2px solid #f3f4f6',
                                 flexShrink: 0,
@@ -1831,7 +1831,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                             <div style={{
                               width: 80,
                               height: 80,
-                              borderRadius: 12,
+                              borderRadius: 4,
                               background: 'linear-gradient(135deg, #f3f4f6, #e5e7eb)',
                               display: 'flex',
                               alignItems: 'center',
@@ -1878,7 +1878,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                           <div style={{
                             background: 'linear-gradient(135deg, #eff6ff, #dbeafe)',
                             padding: '10px 12px',
-                            borderRadius: 10,
+                            borderRadius: 5,
                             border: '1px solid #bfdbfe'
                           }}>
                             <div style={{
@@ -1912,7 +1912,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                           <div style={{
                             background: 'linear-gradient(135deg, #f0fdf4, #dcfce7)',
                             padding: '10px 12px',
-                            borderRadius: 10,
+                            borderRadius: 5,
                             border: '1px solid #bbf7d0'
                           }}>
                             <div style={{
@@ -1948,7 +1948,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                         <div style={{
                           background: 'linear-gradient(135deg, #10b981, #059669)',
                           padding: '12px',
-                          borderRadius: 10,
+                          borderRadius: 5,
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
@@ -2015,7 +2015,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                     marginTop: 20,
                     padding: '16px 20px',
                     background: 'linear-gradient(135deg, #f9fafb, #f3f4f6)',
-                    borderRadius: 12,
+                    borderRadius: 4,
                     border: '1px solid #e5e7eb',
                     display: 'flex',
                     alignItems: 'center',
@@ -2039,7 +2039,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                       color: '#059669',
                       padding: '6px 14px',
                       background: '#d1fae5',
-                      borderRadius: 8,
+                      borderRadius: 5,
                       border: '1px solid #a7f3d0'
                     }}>
                       Shop Total: {fmt(shop.totalRevenue)}
@@ -2110,7 +2110,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                       marginBottom: 16,
                       padding: 16,
                       background: '#f9fafb',
-                      borderRadius: 10
+                      borderRadius: 5
                     }}>
                       <div>
                         <div style={{ fontSize: 10, fontWeight: 700, color: '#9ca3af', marginBottom: 4 }}>
@@ -2172,7 +2172,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                             padding: 10,
                             background: '#fff',
                             border: '1px solid #e5e7eb',
-                            borderRadius: 8
+                            borderRadius: 5
                           }}>
                             {item.image ? (
                               <img 
@@ -2181,7 +2181,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                                 style={{
                                   width: 48,
                                   height: 48,
-                                  borderRadius: 8,
+                                  borderRadius: 5,
                                   objectFit: 'cover',
                                   border: '1px solid #e5e7eb',
                                   flexShrink: 0
@@ -2191,7 +2191,7 @@ const MonthlyReport = ({ orders, selectedMonth, fmt, allShops }) => {
                               <div style={{
                                 width: 48,
                                 height: 48,
-                                borderRadius: 8,
+                                borderRadius: 5,
                                 background: '#f3f4f6',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -3203,7 +3203,7 @@ const OrderAnalytics = () => {
                         marginTop: '4px',
                         background: '#fff',
                         border: '1px solid rgba(255,255,255,0.2)',
-                        borderRadius: '12px',
+                        borderRadius: '4px',
                         boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
                         minWidth: '220px',
                         zIndex: 1000,
@@ -3492,7 +3492,7 @@ const OrderAnalytics = () => {
                         />
                         <YAxis tick={{ fontSize: 11, fill: '#6b7280' }} />
                         <Tooltip
-                          contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb' }}
+                          contentStyle={{ borderRadius: '5px', border: '1px solid #e5e7eb' }}
                           formatter={(value, name) => {
                             if (name === 'revenue') return [fmt(value), 'Revenue'];
                             return [value, 'Orders'];

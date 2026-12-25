@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Zeedaddy">
+  <defs>
+    <linearGradient id="zdRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="50%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="zdStar" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0a0a0f" stroke="url(#zdRing)" stroke-width="3"/>
+  <path d="M18 20H46V26.2L27.6 44H46V50H18V43.8L36.4 26H18V20Z" fill="#ffffff"/>
+  <path d="M47 9.5L48.7 14.3L53.5 16L48.7 17.7L47 22.5L45.3 17.7L40.5 16L45.3 14.3L47 9.5Z" fill="url(#zdStar)"/>
+</svg>

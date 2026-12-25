@@ -105,7 +105,7 @@ const CSS = `
 
 /* header */
 .us-head{position:relative; overflow:hidden; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
-  padding:16px 20px; margin-bottom:14px; border-radius:20px; border:1px solid var(--line);
+  padding:16px 20px; margin-bottom:14px; border-radius: 5px; border:1px solid var(--line);
   background:linear-gradient(120deg,#eef2ff 0%,#fdf2f8 50%,#fff7ed 100%); box-shadow:0 10px 30px -14px rgba(99,102,241,.3);
   animation:usIn .5s var(--ease) both}
 .us-head::before{content:''; position:absolute; left:0; top:0; right:0; height:3px;
@@ -118,30 +118,30 @@ const CSS = `
 .us-sub{margin:3px 0 0; font-size:11.5px; color:var(--mut)}
 .us-ro{display:inline-flex; align-items:center; gap:6px; margin-top:8px; padding:3px 10px; background:#fef3c7; border:1px solid #fde68a; border-radius:99px; font-size:10.5px; color:#92400e; font-weight:600}
 .us-actions{display:flex; align-items:center; gap:8px}
-.us-btn{display:inline-flex; align-items:center; gap:7px; height:34px; padding:0 14px; border:none; border-radius:10px; cursor:pointer;
+.us-btn{display:inline-flex; align-items:center; gap:7px; height:34px; padding:0 14px; border:none; border-radius:5px; cursor:pointer;
   font:inherit; font-size:12px; font-weight:700; color:#fff; position:relative; overflow:hidden;
   background:linear-gradient(135deg,#6366f1,#ec4899); box-shadow:0 8px 18px -8px rgba(236,72,153,.6); transition:transform .2s var(--spring), box-shadow .2s}
 .us-btn:hover{transform:translateY(-2px); box-shadow:0 12px 22px -8px rgba(236,72,153,.7)}
 .us-btn:active{transform:scale(.97)}
-.us-refresh{width:34px; height:34px; display:grid; place-items:center; border:1px solid #c7d2fe; border-radius:10px; background:#fff; color:#4f46e5; cursor:pointer; transition:all .25s var(--spring)}
+.us-refresh{width:34px; height:34px; display:grid; place-items:center; border:1px solid #c7d2fe; border-radius:5px; background:#fff; color:#4f46e5; cursor:pointer; transition:all .25s var(--spring)}
 .us-refresh:hover{background:#eef2ff; transform:rotate(180deg)}
 
 /* stats */
 .us-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:14px}
 .us-stat{--c:#6366f1; --bg:#eef2ff; position:relative; overflow:hidden; display:flex; align-items:center; gap:12px; padding:13px 15px;
-  background:#fff; border:1px solid var(--line); border-radius:16px; min-width:0; animation:usIn .5s var(--ease) both;
+  background:#fff; border:1px solid var(--line); border-radius: 5px; min-width:0; animation:usIn .5s var(--ease) both;
   transition:transform .3s var(--spring), box-shadow .3s, border-color .3s}
 .us-stat::before{content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--c)}
 .us-stat::after{content:''; position:absolute; right:-26px; bottom:-26px; width:80px; height:80px; border-radius:50%; background:var(--c); opacity:.08; transition:transform .5s var(--ease)}
 .us-stat:hover{transform:translateY(-3px); border-color:var(--c); box-shadow:0 14px 26px -12px var(--c)}
 .us-stat:hover::after{transform:scale(2)}
-.us-stat-ic{width:38px; height:38px; border-radius:11px; display:grid; place-items:center; flex-shrink:0; font-size:16px; color:var(--c); background:var(--bg); transition:transform .3s var(--spring)}
+.us-stat-ic{width:38px; height:38px; border-radius:5px; display:grid; place-items:center; flex-shrink:0; font-size:16px; color:var(--c); background:var(--bg); transition:transform .3s var(--spring)}
 .us-stat:hover .us-stat-ic{transform:rotate(-8deg) scale(1.1)}
 .us-stat-n{font-family:'Sora',sans-serif; font-size:20px; font-weight:800; line-height:1}
 .us-stat-l{font-size:11px; color:var(--mut); margin-top:4px; font-weight:600}
 
 /* main card */
-.us-card{background:#fff; border:1px solid var(--line); border-radius:20px; overflow:hidden; box-shadow:0 10px 30px -16px rgba(99,102,241,.25); animation:usIn .5s .1s var(--ease) both}
+.us-card{background:#fff; border:1px solid var(--line); border-radius: 5px; overflow:hidden; box-shadow:0 10px 30px -16px rgba(99,102,241,.25); animation:usIn .5s .1s var(--ease) both}
 .us-bar{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); background:linear-gradient(90deg,#fafaff,#fff)}
 .us-search{width:260px; max-width:100%}
 .us-sel{display:flex; align-items:center; gap:8px}
@@ -178,16 +178,16 @@ const CSS = `
 
 /* MOBILE: table rows become cards (uses data-label on cells) */
 @media(max-width:860px){
-  .us-head{padding:14px; border-radius:16px}
+  .us-head{padding:14px; border-radius: 5px}
   .us-actions{width:100%}
   .us-actions .us-btn{flex:1; justify-content:center}
   .us-bar{padding:10px 12px}
   .us-search{width:100%}
-  .us-card{border-radius:16px}
+  .us-card{border-radius: 5px}
   .us .MuiTableContainer-root{max-height:none !important; overflow:visible; padding:10px}
   .us .MuiTable-root,.us .MuiTableBody-root{display:block; width:100%}
   .us .MuiTableHead-root{display:none}
-  .us-row{display:block; position:relative; margin-bottom:12px; padding:8px 14px 10px; background:#fff; border:1px solid var(--line); border-left:4px solid var(--rc); border-radius:16px; box-shadow:0 4px 14px rgba(99,102,241,.08)}
+  .us-row{display:block; position:relative; margin-bottom:12px; padding:8px 14px 10px; background:#fff; border:1px solid var(--line); border-left:4px solid var(--rc); border-radius: 5px; box-shadow:0 4px 14px rgba(99,102,241,.08)}
   .us-row.sel{border-color:#c4b5fd; border-left-color:#7c3aed}
   .us-row > td{display:block; position:relative; border:none !important; padding:7px 0 7px 88px !important; min-height:30px}
   .us-row > td + td{border-top:1px dashed #eef0fb !important}
@@ -210,7 +210,7 @@ const CSS = `
 // shared small field style for dialogs
 const fieldSx = {
     '& .MuiOutlinedInput-root': {
-        borderRadius: '10px', fontSize: 12.5, background: '#fafaff', transition: 'box-shadow .2s, background .2s',
+        borderRadius: '5px', fontSize: 12.5, background: '#fafaff', transition: 'box-shadow .2s, background .2s',
         '& fieldset': { borderColor: '#e7e9f8' },
         '&:hover fieldset': { borderColor: '#a5b4fc' },
         '&.Mui-focused': { background: '#fff', boxShadow: '0 0 0 3px rgba(139,92,246,.15)' },
@@ -275,6 +275,12 @@ export const Users = () => {
 
     useEffect(() => {
         getUsers(page, rowsPerPage);
+    }, [page, rowsPerPage]);
+
+    useEffect(() => {
+        const onRefresh = () => getUsers(page, rowsPerPage);
+        window.addEventListener('zd:users-refresh', onRefresh);
+        return () => window.removeEventListener('zd:users-refresh', onRefresh);
     }, [page, rowsPerPage]);
 
     useEffect(() => {
@@ -423,7 +429,7 @@ export const Users = () => {
         return (
             <div className="us">
                 <style>{CSS}</style>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '56px 24px', background: '#fff', borderRadius: 20, border: '1px solid #e8eaf8', margin: '24px 0', textAlign: 'center', animation: 'usPop .4s both' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '56px 24px', background: '#fff', borderRadius: 5, border: '1px solid #e8eaf8', margin: '24px 0', textAlign: 'center', animation: 'usPop .4s both' }}>
                     <div style={{ width: 60, height: 60, borderRadius: '50%', background: 'linear-gradient(135deg,#fee2e2,#fce7f3)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16, fontSize: 26, color: '#e11d48' }}>
                         <MdPersonOff />
                     </div>
@@ -495,7 +501,7 @@ export const Users = () => {
                                         size="small"
                                         startIcon={<MdDeleteOutline size={15} />}
                                         onClick={() => confirmDelete(null, null, true)}
-                                        sx={{ textTransform: 'none', fontWeight: 700, fontSize: 11.5, borderRadius: '9px' }}
+                                        sx={{ textTransform: 'none', fontWeight: 700, fontSize: 11.5, borderRadius: '5px' }}
                                     >
                                         Delete Selected
                                     </Button>
@@ -582,7 +588,7 @@ export const Users = () => {
                                                     <Avatar
                                                         src={user?.avatar || '/user.jpg'}
                                                         alt={user?.name}
-                                                        sx={{ width: 34, height: 34, borderRadius: '10px', fontSize: 13, fontWeight: 700, background: avatarGrad(user?.name) }}
+                                                        sx={{ width: 34, height: 34, borderRadius: '5px', fontSize: 13, fontWeight: 700, background: avatarGrad(user?.name) }}
                                                     >
                                                         {user?.name?.[0]?.toUpperCase()}
                                                     </Avatar>
@@ -626,7 +632,7 @@ export const Users = () => {
                                                         }}
                                                         sx={{
                                                             fontSize: 11, fontWeight: 700, minWidth: 100,
-                                                            background: rc.bg, color: rc.color, borderRadius: '20px',
+                                                            background: rc.bg, color: rc.color, borderRadius: '5px',
                                                             transition: 'transform .2s, box-shadow .2s',
                                                             '&:hover': { boxShadow: `0 4px 12px ${rc.color}33` },
                                                             '& .MuiSelect-select': { py: '4px' },
@@ -655,7 +661,7 @@ export const Users = () => {
                                                         onChange={(e) => updateUserAccess(user._id, { status: e.target.value })}
                                                         sx={{
                                                             fontSize: 11, fontWeight: 700, minWidth: 110,
-                                                            background: sc.bg, color: sc.color, borderRadius: '20px',
+                                                            background: sc.bg, color: sc.color, borderRadius: '5px',
                                                             '&:hover': { boxShadow: `0 4px 12px ${sc.dot}33` },
                                                             '& .MuiSelect-select': { py: '4px' },
                                                             '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
@@ -738,7 +744,7 @@ export const Users = () => {
                                                             size="small"
                                                             onClick={() => openMarketDialog(user)}
                                                             sx={{
-                                                                color: '#0d9488', background: '#f0fdfa', borderRadius: '9px', width: 30, height: 30, mr: 0.5,
+                                                                color: '#0d9488', background: '#f0fdfa', borderRadius: '5px', width: 30, height: 30, mr: 0.5,
                                                                 '&:hover': { background: '#ccfbf1' },
                                                             }}
                                                         >
@@ -752,7 +758,7 @@ export const Users = () => {
                                                             size="small"
                                                             onClick={() => confirmDelete(user?._id, user?.name)}
                                                             sx={{
-                                                                color: '#e11d48', background: '#fff1f2', borderRadius: '9px', width: 30, height: 30,
+                                                                color: '#e11d48', background: '#fff1f2', borderRadius: '5px', width: 30, height: 30,
                                                                 transition: 'all .2s',
                                                                 '&:hover': { background: '#ffe4e6', transform: 'scale(1.1)', boxShadow: '0 6px 14px rgba(244,63,94,.25)' },
                                                             }}
@@ -790,7 +796,7 @@ export const Users = () => {
                 onClose={closeAddSeller}
                 maxWidth="xs"
                 fullWidth
-                PaperProps={{ sx: { borderRadius: '18px', m: { xs: 1.5, sm: 4 }, overflow: 'hidden' } }}
+                PaperProps={{ sx: { borderRadius: '5px', m: { xs: 1.5, sm: 4 }, overflow: 'hidden' } }}
             >
                 <DialogTitle
                     sx={{
@@ -869,12 +875,12 @@ export const Users = () => {
                 </DialogContent>
                 <DialogActions sx={{ px: 3, pb: 2.2, gap: 1 }}>
                     <Button variant="outlined" onClick={closeAddSeller}
-                        sx={{ textTransform: 'none', borderRadius: '10px', fontWeight: 700, fontSize: 12.5, borderColor: '#c7d2fe', color: '#4f46e5' }}>
+                        sx={{ textTransform: 'none', borderRadius: '5px', fontWeight: 700, fontSize: 12.5, borderColor: '#c7d2fe', color: '#4f46e5' }}>
                         Cancel
                     </Button>
                     <Button variant="contained" onClick={createSeller}
                         sx={{
-                            textTransform: 'none', borderRadius: '10px', fontWeight: 700, fontSize: 12.5, boxShadow: 'none',
+                            textTransform: 'none', borderRadius: '5px', fontWeight: 700, fontSize: 12.5, boxShadow: 'none',
                             background: 'linear-gradient(135deg,#6366f1,#ec4899)',
                             transition: 'transform .2s, box-shadow .2s',
                             '&:hover': { boxShadow: '0 8px 18px rgba(236,72,153,.4)', transform: 'translateY(-1px)' },
@@ -890,7 +896,7 @@ export const Users = () => {
                 onClose={() => setMarketDialog({ open: false, user: null, marketId: '' })}
                 maxWidth="xs"
                 fullWidth
-                PaperProps={{ sx: { borderRadius: '18px', m: { xs: 1.5, sm: 4 } } }}
+                PaperProps={{ sx: { borderRadius: '5px', m: { xs: 1.5, sm: 4 } } }}
             >
                 <DialogTitle sx={{ fontFamily: 'Sora,sans-serif', fontSize: 14.5, fontWeight: 800, color: '#fff', background: 'linear-gradient(120deg,#0d9488,#14b8a6,#6366f1)', py: 1.6 }}>
                     Assign Market — {marketDialog.user?.name}
@@ -915,11 +921,11 @@ export const Users = () => {
                 </DialogContent>
                 <DialogActions sx={{ px: 3, pb: 2.2, gap: 1 }}>
                     <Button variant="outlined" onClick={() => setMarketDialog({ open: false, user: null, marketId: '' })}
-                        sx={{ textTransform: 'none', borderRadius: '10px', fontWeight: 700, fontSize: 12.5, borderColor: '#c7d2fe', color: '#4f46e5' }}>
+                        sx={{ textTransform: 'none', borderRadius: '5px', fontWeight: 700, fontSize: 12.5, borderColor: '#c7d2fe', color: '#4f46e5' }}>
                         Cancel
                     </Button>
                     <Button variant="contained" onClick={saveMarketAssignment}
-                        sx={{ textTransform: 'none', borderRadius: '10px', fontWeight: 700, fontSize: 12.5, boxShadow: 'none', background: 'linear-gradient(135deg,#0d9488,#14b8a6)' }}>
+                        sx={{ textTransform: 'none', borderRadius: '5px', fontWeight: 700, fontSize: 12.5, boxShadow: 'none', background: 'linear-gradient(135deg,#0d9488,#14b8a6)' }}>
                         Save Market
                     </Button>
                 </DialogActions>
@@ -931,7 +937,7 @@ export const Users = () => {
                 onClose={() => setDeleteDialogOpen(false)}
                 maxWidth="xs"
                 fullWidth
-                PaperProps={{ sx: { borderRadius: '18px', m: { xs: 1.5, sm: 4 } } }}
+                PaperProps={{ sx: { borderRadius: '5px', m: { xs: 1.5, sm: 4 } } }}
             >
                 <DialogTitle sx={{ pb: 1 }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 9, fontFamily: 'Sora,sans-serif', fontSize: 14.5, fontWeight: 800 }}>
@@ -950,12 +956,12 @@ export const Users = () => {
                 </DialogContent>
                 <DialogActions sx={{ px: 3, pb: 2.2, gap: 1 }}>
                     <Button variant="outlined" onClick={() => setDeleteDialogOpen(false)}
-                        sx={{ textTransform: 'none', borderRadius: '10px', fontWeight: 700, fontSize: 12.5, borderColor: '#c7d2fe', color: '#4f46e5' }}>
+                        sx={{ textTransform: 'none', borderRadius: '5px', fontWeight: 700, fontSize: 12.5, borderColor: '#c7d2fe', color: '#4f46e5' }}>
                         Cancel
                     </Button>
                     <Button variant="contained" onClick={handleConfirmedDelete}
                         sx={{
-                            textTransform: 'none', borderRadius: '10px', fontWeight: 700, fontSize: 12.5, boxShadow: 'none',
+                            textTransform: 'none', borderRadius: '5px', fontWeight: 700, fontSize: 12.5, boxShadow: 'none',
                             background: 'linear-gradient(135deg,#f43f5e,#f97316)',
                             '&:hover': { boxShadow: '0 8px 18px rgba(244,63,94,.4)', transform: 'translateY(-1px)' },
                         }}>

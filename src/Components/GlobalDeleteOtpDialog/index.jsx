@@ -23,29 +23,34 @@ import { MyContext } from '../../App';
 
 const GlobalDeleteOtpDialog = () => {
     const [open, setOpen] = useState(false);
-    const [step, setStep] = useState('confirm'); // 'confirm' or 'otp'
+    const [step, setStep] = useState('confirm');
     const [otp, setOtp] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-    const [otpSent, setOtpSent] = useState(false);
-    const [deleteInfo, setDeleteInfo] = useState(null); // { itemName, itemCount, type }
+    const [cooldown, setCooldown] = useState(0);
+    const [deleteInfo, setDeleteInfo] = useState(null);
     
     const context = useContext(MyContext);
     const adminPhone = '8969737537';
 
     useEffect(() => {
-        // Listen for delete operations that require OTP
         const unsubscribe = onOtpRequired((data) => {
             setDeleteInfo(data);
             setOpen(true);
             setStep('confirm');
             setOtp('');
             setError('');
-            setOtpSent(false);
+            setCooldown(0);
         });
 
         return unsubscribe;
     }, []);
+
+    useEffect(() => {
+        if (cooldown <= 0) return undefined;
+        const t = window.setTimeout(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
+        return () => window.clearTimeout(t);
+    }, [cooldown]);
 
     const handleSendOtp = async () => {
         setLoading(true);
@@ -55,8 +60,8 @@ const GlobalDeleteOtpDialog = () => {
             const response = await sendDeleteOtp();
 
             if (response.error === false) {
-                setOtpSent(true);
                 setStep('otp');
+                setCooldown(30);
                 context?.alertBox('success', 'OTP sent successfully');
             } else {
                 setError(response.message || 'Failed to send OTP');
@@ -84,7 +89,6 @@ const GlobalDeleteOtpDialog = () => {
             const response = await verifyDeleteOtp(otp);
 
             if (response.error === false) {
-                // OTP verified, execute the pending delete operation
                 const result = await executePendingDelete();
                 
                 if (result) {
@@ -96,9 +100,8 @@ const GlobalDeleteOtpDialog = () => {
                 
                 handleClose();
                 
-                // Trigger page refresh if needed
                 if (window.location.pathname.includes('/users')) {
-                    window.location.reload();
+                    window.dispatchEvent(new CustomEvent('zd:users-refresh'));
                 }
             } else {
                 setError(response.message || 'Invalid OTP');
@@ -119,7 +122,7 @@ const GlobalDeleteOtpDialog = () => {
         setStep('confirm');
         setOtp('');
         setError('');
-        setOtpSent(false);
+        setCooldown(0);
         setDeleteInfo(null);
         setLoading(false);
     };
@@ -140,21 +143,28 @@ const GlobalDeleteOtpDialog = () => {
             fullWidth
             PaperProps={{
                 style: {
-                    borderRadius: 16,
-                    padding: '8px'
+                    borderRadius: 6,
+                    overflow: 'hidden',
+                    border: '1px solid #e2e8f0',
                 }
             }}
         >
+            <div style={{
+                height: 4,
+                background: step === 'confirm'
+                    ? 'linear-gradient(90deg, #ef4444, #f97316, #ec4899)'
+                    : 'linear-gradient(90deg, #4f46e5, #0ea5e9, #10b981)',
+            }} />
             {step === 'confirm' ? (
                 <>
-                    <DialogTitle>
+                    <DialogTitle sx={{ pb: 1 }}>
                         <Box display="flex" alignItems="center" gap={1.5}>
                             <span 
                                 style={{
-                                    width: 40,
-                                    height: 40,
-                                    borderRadius: '50%',
-                                    backgroundColor: '#fee2e2',
+                                    width: 36,
+                                    height: 36,
+                                    borderRadius: 5,
+                                    background: 'linear-gradient(135deg, #fee2e2, #fecaca)',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center'
@@ -162,7 +172,7 @@ const GlobalDeleteOtpDialog = () => {
                             >
                                 <MdWarning size={20} color="#dc2626" />
                             </span>
-                            <Typography variant="h6" fontWeight={600}>
+                            <Typography variant="h6" fontWeight={700} fontSize={17}>
                                 Confirm Delete
                             </Typography>
                         </Box>
@@ -174,16 +184,16 @@ const GlobalDeleteOtpDialog = () => {
                                 : `Are you sure you want to delete "${deleteInfo.itemName}"?`
                             }
                         </Typography>
-                        <Alert severity="warning" icon={<MdSecurity />}>
+                        <Alert severity="warning" icon={<MdSecurity />} sx={{ borderRadius: '5px' }}>
                             For security, an OTP will be sent to <strong>{adminPhone}</strong> for verification.
                         </Alert>
                     </DialogContent>
-                    <DialogActions sx={{ px: 3, pb: 2 }}>
+                    <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
                         <Button
                             variant="outlined"
                             onClick={handleClose}
                             disabled={loading}
-                            sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600 }}
+                            sx={{ textTransform: 'none', borderRadius: '4px', fontWeight: 700 }}
                         >
                             Cancel
                         </Button>
@@ -194,33 +204,34 @@ const GlobalDeleteOtpDialog = () => {
                             disabled={loading}
                             sx={{
                                 textTransform: 'none',
-                                borderRadius: 2,
-                                fontWeight: 600,
-                                minWidth: 120
+                                borderRadius: '4px',
+                                fontWeight: 700,
+                                minWidth: 120,
+                                background: 'linear-gradient(120deg, #dc2626, #ea580c)',
                             }}
                         >
-                            {loading ? <CircularProgress size={24} color="inherit" /> : 'Send OTP'}
+                            {loading ? <CircularProgress size={20} color="inherit" /> : 'Send OTP'}
                         </Button>
                     </DialogActions>
                 </>
             ) : (
                 <>
-                    <DialogTitle>
+                    <DialogTitle sx={{ pb: 1 }}>
                         <Box display="flex" alignItems="center" gap={1.5}>
                             <span 
                                 style={{
-                                    width: 40,
-                                    height: 40,
-                                    borderRadius: '50%',
-                                    backgroundColor: '#dbeafe',
+                                    width: 36,
+                                    height: 36,
+                                    borderRadius: 5,
+                                    background: 'linear-gradient(135deg, #dbeafe, #e0e7ff)',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center'
                                 }}
                             >
-                                <MdSecurity size={20} color="#2563eb" />
+                                <MdSecurity size={20} color="#4f46e5" />
                             </span>
-                            <Typography variant="h6" fontWeight={600}>
+                            <Typography variant="h6" fontWeight={700} fontSize={17}>
                                 Enter OTP
                             </Typography>
                         </Box>
@@ -238,10 +249,10 @@ const GlobalDeleteOtpDialog = () => {
                             inputProps={{
                                 maxLength: 6,
                                 style: {
-                                    fontSize: '24px',
+                                    fontSize: '22px',
                                     letterSpacing: '8px',
                                     textAlign: 'center',
-                                    fontWeight: 600
+                                    fontWeight: 700
                                 }
                             }}
                             error={!!error}
@@ -254,7 +265,7 @@ const GlobalDeleteOtpDialog = () => {
                             }}
                             sx={{
                                 '& .MuiOutlinedInput-root': {
-                                    borderRadius: 2
+                                    borderRadius: '4px'
                                 }
                             }}
                         />
@@ -265,19 +276,19 @@ const GlobalDeleteOtpDialog = () => {
                             <Button
                                 size="small"
                                 onClick={handleSendOtp}
-                                disabled={loading}
-                                sx={{ textTransform: 'none' }}
+                                disabled={loading || cooldown > 0}
+                                sx={{ textTransform: 'none', borderRadius: '4px', fontWeight: 700 }}
                             >
-                                Resend OTP
+                                {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend OTP'}
                             </Button>
                         </Box>
                     </DialogContent>
-                    <DialogActions sx={{ px: 3, pb: 2 }}>
+                    <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
                         <Button
                             variant="outlined"
                             onClick={handleClose}
                             disabled={loading}
-                            sx={{ textTransform: 'none', borderRadius: 2, fontWeight: 600 }}
+                            sx={{ textTransform: 'none', borderRadius: '4px', fontWeight: 700 }}
                         >
                             Cancel
                         </Button>
@@ -288,12 +299,13 @@ const GlobalDeleteOtpDialog = () => {
                             disabled={loading || otp.length !== 6}
                             sx={{
                                 textTransform: 'none',
-                                borderRadius: 2,
-                                fontWeight: 600,
-                                minWidth: 120
+                                borderRadius: '4px',
+                                fontWeight: 700,
+                                minWidth: 130,
+                                background: 'linear-gradient(120deg, #4f46e5, #0ea5e9)',
                             }}
                         >
-                            {loading ? <CircularProgress size={24} color="inherit" /> : 'Verify & Delete'}
+                            {loading ? <CircularProgress size={20} color="inherit" /> : 'Verify & Delete'}
                         </Button>
                     </DialogActions>
                 </>

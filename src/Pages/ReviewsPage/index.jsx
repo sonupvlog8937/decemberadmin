@@ -37,7 +37,7 @@ const STYLES = `
 /* Header */
 .rv-head{
   position:relative; overflow:hidden; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;
-  padding:18px 20px; margin-bottom:14px; border-radius:20px;
+  padding:16px 20px; margin-bottom:14px; border-radius:5px;
   background:linear-gradient(120deg,#eef2ff 0%,#fdf2f8 50%,#fff7ed 100%); border:1px solid var(--line);
   box-shadow:0 10px 30px -14px rgba(99,102,241,.3); animation:rvIn .5s var(--ease) both;
 }
@@ -46,7 +46,7 @@ const STYLES = `
 .rv-title{margin:0 0 3px; font-family:'Sora',sans-serif; font-size:17px; font-weight:800; letter-spacing:-.02em; background:linear-gradient(90deg,var(--indigo),var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent}
 .rv-sub{margin:0; font-size:11.5px; color:var(--muted)}
 .rv-chips{display:flex; flex-wrap:wrap; gap:7px; margin-top:10px}
-.rv-chip{display:inline-flex; align-items:center; gap:5px; padding:4px 11px; border-radius:99px; font-size:10.5px; font-weight:700; transition:transform .2s var(--spring)}
+.rv-chip{display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:6px; font-size:10.5px; font-weight:700; transition:transform .2s var(--spring)}
 .rv-chip:hover{transform:translateY(-2px) scale(1.04)}
 .rv-chip.a{color:#fff; background:linear-gradient(135deg,var(--indigo),var(--violet)); box-shadow:0 5px 12px rgba(99,102,241,.3)}
 .rv-chip.b{color:#9d174d; background:linear-gradient(135deg,#fce7f3,#fbcfe8)}
@@ -56,26 +56,31 @@ const STYLES = `
 .rv-sum{display:grid; grid-template-columns:minmax(150px,200px) 1fr; gap:12px; margin-bottom:14px}
 .rv-avg{
   position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:16px 14px;
-  border-radius:18px; color:#fff; text-align:center;
+  border-radius:5px; color:#fff; text-align:center;
   background:linear-gradient(135deg,#6366f1,#8b5cf6 50%,#ec4899); box-shadow:0 12px 26px -12px rgba(139,92,246,.7);
   animation:rvIn .5s .05s var(--ease) both;
 }
 .rv-avg::after{content:''; position:absolute; top:0; bottom:0; width:22%; background:rgba(255,255,255,.25); transform:translateX(-120%) skewX(-20deg); animation:rvShine 4s ease-in-out infinite 1s}
 .rv-avg b{font-family:'Sora',sans-serif; font-size:30px; font-weight:800; line-height:1}
 .rv-avg small{font-size:10.5px; font-weight:600; opacity:.9}
-.rv-dist{display:flex; flex-direction:column; justify-content:center; gap:6px; padding:12px 16px; background:#fff; border:1px solid var(--line); border-radius:18px; animation:rvIn .5s .1s var(--ease) both}
+.rv-dist{display:flex; flex-direction:column; justify-content:center; gap:6px; padding:12px 16px; background:#fff; border:1px solid var(--line); border-radius:5px; animation:rvIn .5s .1s var(--ease) both}
 .rv-bar-row{display:grid; grid-template-columns:22px 1fr 24px; align-items:center; gap:8px; font-size:10.5px; font-weight:700; color:#5b6086}
 .rv-bar{height:7px; border-radius:99px; background:#f1f2fb; overflow:hidden}
 .rv-bar span{display:block; height:100%; border-radius:99px; animation:rvGrow .9s var(--ease) both; transform-origin:left}
 .rv-bar-row em{font-style:normal; text-align:right; color:var(--muted)}
 
 /* Cards */
-.rv-wrap{padding:14px; background:#fff; border:1px solid var(--line); border-radius:20px; box-shadow:0 10px 30px -16px rgba(99,102,241,.25); animation:rvIn .5s .12s var(--ease) both}
+.rv-wrap{padding:14px; background:#fff; border:1px solid var(--line); border-radius:5px; box-shadow:0 10px 30px -16px rgba(99,102,241,.25); animation:rvIn .5s .12s var(--ease) both}
+.rv-tools{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid #f1f5f9}
+.rv-search{flex:1; min-width:190px; max-width:320px; height:34px; border:1px solid #cbd5e1; border-radius:6px; padding:0 11px; font:inherit; font-size:12px; outline:none}
+.rv-search:focus{border-color:var(--indigo); box-shadow:0 0 0 3px rgba(99,102,241,.14)}
+.rv-star-btn{padding:5px 10px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; font:inherit; font-size:11px; font-weight:700; color:#475569; cursor:pointer}
+.rv-star-btn.on{background:linear-gradient(120deg,var(--indigo),var(--pink)); border-color:transparent; color:#fff}
 .rv-list{display:grid; gap:12px}
 .rv-card{
   --ac:var(--indigo); --soft:#eef2ff;
-  position:relative; overflow:hidden; display:flex; gap:12px; padding:14px 16px;
-  background:#fff; border:1px solid var(--line); border-left:4px solid var(--ac); border-radius:16px;
+  position:relative; overflow:hidden; display:flex; gap:12px; padding:13px 15px;
+  background:#fff; border:1px solid var(--line); border-left:4px solid var(--ac); border-radius:5px;
   animation:rvIn .5s var(--ease) both; transition:transform .3s var(--spring), box-shadow .3s, border-color .2s;
 }
 .rv-card:nth-child(6n+1){--ac:var(--indigo); --soft:#eef2ff}
@@ -95,16 +100,16 @@ const STYLES = `
 .rv-top{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px}
 .rv-name{margin:0; font-family:'Sora',sans-serif; font-size:13px; font-weight:700}
 .rv-date{margin:2px 0 0; font-size:10.5px; color:var(--muted)}
-.rv-prod-chip{max-width:220px; padding:3px 10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border-radius:99px; font-size:10.5px; font-weight:700; color:var(--ac); background:var(--soft); border:1px solid var(--ac)}
+.rv-prod-chip{max-width:220px; padding:3px 10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border-radius:6px; font-size:10.5px; font-weight:700; color:var(--ac); background:var(--soft); border:1px solid var(--ac)}
 .rv-rating{display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:8px}
-.rv-score{padding:1px 9px; border-radius:99px; font-size:10px; font-weight:800; color:#fff}
-.rv-mood{padding:1px 9px; border-radius:99px; font-size:10px; font-weight:700}
+.rv-score{padding:1px 9px; border-radius:5px; font-size:10px; font-weight:800; color:#fff}
+.rv-mood{padding:1px 9px; border-radius:5px; font-size:10px; font-weight:700}
 .rv-text{margin:8px 0 0; font-size:12.5px; line-height:1.65; color:#3b3f63; word-break:break-word}
 .rv-text.clamp{display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
 .rv-more{margin-top:4px; padding:0; border:none; background:none; cursor:pointer; font:inherit; font-size:11px; font-weight:700; color:var(--ac); transition:transform .2s}
 .rv-more:hover{transform:translateX(3px)}
 .rv-foot{display:flex; align-items:center; gap:8px; margin-top:12px; padding-top:10px; border-top:1px dashed #e4e2f7; font-size:11px; font-weight:600; color:#5b6086}
-.rv-foot .MuiAvatar-root{width:28px; height:28px; border-radius:8px; flex-shrink:0}
+.rv-foot .MuiAvatar-root{width:28px; height:28px; border-radius:5px; flex-shrink:0}
 .rv-foot span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 
 .rv-empty{padding:44px 16px; text-align:center}
@@ -112,11 +117,11 @@ const STYLES = `
 .rv-empty p{margin:6px 0 0; font-size:12px; font-weight:600; color:var(--muted)}
 .rv-pager{display:flex; justify-content:flex-end; margin-top:16px}
 
-.rv .MuiPaginationItem-root{font-family:'DM Sans',sans-serif; font-size:11.5px; font-weight:700; border-radius:10px; transition:transform .2s var(--spring)}
+.rv .MuiPaginationItem-root{font-family:'DM Sans',sans-serif; font-size:11.5px; font-weight:700; border-radius:6px; transition:transform .2s var(--spring)}
 .rv .MuiPaginationItem-root:hover{transform:translateY(-2px)}
 .rv .MuiPaginationItem-root.Mui-selected{color:#fff; background:linear-gradient(135deg,var(--indigo),var(--pink)); box-shadow:0 5px 12px rgba(236,72,153,.3)}
 .rv .MuiSelect-select{font-size:11.5px !important; font-weight:700 !important; padding:5px 12px !important}
-.rv .rv-select .MuiOutlinedInput-root{border-radius:10px; background:#fff}
+.rv .rv-select .MuiOutlinedInput-root{border-radius:6px; background:#fff}
 .rv .rv-select fieldset{border-color:#d9dcf5}
 .rv .rv-select:hover fieldset{border-color:var(--indigo)}
 
@@ -128,9 +133,9 @@ const STYLES = `
 }
 /* Mobile */
 @media (max-width:600px){
-  .rv-head{padding:14px; border-radius:16px}
+  .rv-head{padding:14px; border-radius:5px}
   .rv-rows{width:100%; justify-content:space-between}
-  .rv-wrap{padding:10px; border-radius:16px}
+  .rv-wrap{padding:10px; border-radius:5px}
   .rv-card{padding:12px; gap:10px}
   .rv-top{flex-direction:column; align-items:flex-start; gap:6px}
   .rv-prod-chip{max-width:100%}
@@ -192,6 +197,8 @@ const ReviewsPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [search, setSearch] = useState("");
+  const [starFilter, setStarFilter] = useState("ALL");
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, totalPages: 0 });
 
   const isSeller = isSellerRole(context?.userData?.role);
@@ -228,6 +235,23 @@ const ReviewsPage = () => {
     });
     return { counts, avg: reviews.length ? sum / reviews.length : 0 };
   }, [reviews]);
+
+  const filteredReviews = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return reviews.filter((r) => {
+      const rating = Number(r?.rating || 0);
+      if (starFilter === "5" && Math.round(rating) !== 5) return false;
+      if (starFilter === "4" && Math.round(rating) !== 4) return false;
+      if (starFilter === "3" && Math.round(rating) !== 3) return false;
+      if (starFilter === "low" && rating > 2.5) return false;
+      if (!q) return true;
+      return (
+        String(r?.userName || "").toLowerCase().includes(q) ||
+        String(r?.productName || "").toLowerCase().includes(q) ||
+        String(r?.review || "").toLowerCase().includes(q)
+      );
+    });
+  }, [reviews, search, starFilter]);
 
   const title = isSeller ? "My Product Reviews" : "All Reviews";
 
@@ -297,20 +321,46 @@ const ReviewsPage = () => {
       )}
 
       <div className="rv-wrap">
+        <div className="rv-tools">
+          <input
+            type="text"
+            className="rv-search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search customer, product or comment…"
+          />
+          {[
+            { k: "ALL", lbl: "All" },
+            { k: "5", lbl: "5★" },
+            { k: "4", lbl: "4★" },
+            { k: "3", lbl: "3★" },
+            { k: "low", lbl: "≤2★" },
+          ].map((f) => (
+            <button
+              key={f.k}
+              type="button"
+              className={`rv-star-btn${starFilter === f.k ? " on" : ""}`}
+              onClick={() => setStarFilter(f.k)}
+            >
+              {f.lbl}
+            </button>
+          ))}
+        </div>
+
         {isLoading ? (
           <div className="rv-list">
             {[...Array(4)].map((_, idx) => (
-              <Skeleton key={idx} variant="rounded" height={110} animation="wave" sx={{ borderRadius: "16px" }} />
+              <Skeleton key={idx} variant="rounded" height={110} animation="wave" sx={{ borderRadius: "5px" }} />
             ))}
           </div>
-        ) : reviews?.length === 0 ? (
+        ) : filteredReviews?.length === 0 ? (
           <div className="rv-empty">
             <div className="rv-empty-ico">💭</div>
-            <p>No reviews found.</p>
+            <p>{search || starFilter !== "ALL" ? "No reviews match this filter." : "No reviews found."}</p>
           </div>
         ) : (
           <div className="rv-list">
-            {reviews.map((item, idx) => (
+            {filteredReviews.map((item, idx) => (
               <ReviewCard key={item?._id || idx} item={item} idx={idx} />
             ))}
           </div>

@@ -33,7 +33,7 @@ const FIELD_COLORS = [C.indigo, C.pink, C.sky, C.emerald, C.amber, C.violet, C.r
 
 const fieldSx = (color = C.violet) => ({
   "& .MuiOutlinedInput-root": {
-    minHeight: 44, borderRadius: "12px", fontSize: 13, background: "rgba(255,255,255,.75)",
+    minHeight: 44, borderRadius: "4px", fontSize: 13, background: "rgba(255,255,255,.75)",
     backdropFilter: "blur(4px)",
     transition: "box-shadow .25s ease, background .25s ease, transform .25s ease",
     "& fieldset": { borderColor: `${color}40`, transition: "border-color .25s" },
@@ -82,25 +82,25 @@ const CSS = `
 .cp-in{position:relative;z-index:1;width:min(100%,1360px);margin:0 auto;padding:24px clamp(14px,2vw,28px) 44px}
 
 /* ---------- banner ---------- */
-.cp-banner{border-radius:20px;padding:20px 22px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden;
+.cp-banner{border-radius: 5px;padding:20px 22px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden;
   background:linear-gradient(115deg,#6366F1,#8B5CF6,#EC4899,#F97316,#6366F1);background-size:300% 300%;
   animation:cpRise .6s both,cpShift 14s ease infinite;box-shadow:0 14px 34px rgba(139,92,246,.32)}
 .cp-banner::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.14);top:-80px;right:-40px;animation:cpFloat 10s ease-in-out infinite}
 .cp-banner::after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.1);bottom:-50px;right:26%;animation:cpFloat 13s ease-in-out infinite reverse}
 .cp-banner h1{font-size:16px;font-weight:700;display:flex;align-items:center;gap:9px;position:relative;margin:0;letter-spacing:.01em}
-.cp-banner h1 .cp-ico{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);animation:cpWiggle 3.5s ease-in-out infinite}
+.cp-banner h1 .cp-ico{display:grid;place-items:center;width:30px;height:30px;border-radius:5px;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);animation:cpWiggle 3.5s ease-in-out infinite}
 .cp-banner p{font-size:11.5px;opacity:.92;margin:6px 0 0;position:relative;max-width:620px;line-height:1.55}
 
 /* ---------- stats ---------- */
 .cp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
-.cp-stat{--c:#6366F1;position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-height:72px;padding:14px 16px;border-radius:16px;
+.cp-stat{--c:#6366F1;position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-height:72px;padding:14px 16px;border-radius: 5px;
   background:linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,white),rgba(255,255,255,.95) 60%);
   border:1px solid color-mix(in srgb,var(--c) 22%,white);
   animation:cpRise .55s cubic-bezier(.2,.8,.2,1) both;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s}
 .cp-stat::after{content:"";position:absolute;right:-22px;bottom:-22px;width:80px;height:80px;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,transparent);transition:transform .4s}
 .cp-stat:hover{transform:translateY(-4px);box-shadow:0 14px 28px color-mix(in srgb,var(--c) 26%,transparent);border-color:var(--c)}
 .cp-stat:hover::after{transform:scale(1.5)}
-.cp-stat i{position:relative;z-index:1;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;font-style:normal;
+.cp-stat i{position:relative;z-index:1;width:36px;height:36px;border-radius:5px;display:grid;place-items:center;color:#fff;font-style:normal;
   background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 60%,white));box-shadow:0 6px 14px color-mix(in srgb,var(--c) 40%,transparent);transition:transform .3s}
 .cp-stat:hover i{transform:rotate(-10deg) scale(1.1)}
 .cp-stat div{position:relative;z-index:1}
@@ -108,13 +108,13 @@ const CSS = `
 .cp-stat span{font-size:10.5px;color:var(--mut);font-weight:600}
 
 /* ---------- cards ---------- */
-.cp-card{position:relative;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);border-radius:18px;
+.cp-card{position:relative;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.9);border-radius: 5px;
   padding:clamp(15px,2vw,22px);margin-bottom:16px;box-shadow:0 8px 28px rgba(99,102,241,.09);
   animation:cpRise .55s .1s cubic-bezier(.2,.8,.2,1) both}
 .cp-card::before{content:"";position:absolute;left:18px;right:18px;top:0;height:3px;border-radius:0 0 4px 4px;
   background:linear-gradient(90deg,#6366F1,#EC4899,#F59E0B,#10B981,#0EA5E9,#6366F1);background-size:200% 100%;animation:cpShift 8s linear infinite}
 .cp-card h2{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:8px;margin:0}
-.cp-h-ico{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;color:#fff;background:linear-gradient(135deg,#EC4899,#8B5CF6)}
+.cp-h-ico{display:grid;place-items:center;width:26px;height:26px;border-radius:5px;color:#fff;background:linear-gradient(135deg,#EC4899,#8B5CF6)}
 .cp-sub{font-size:11px;color:var(--mut);margin:4px 0 16px}
 
 /* ---------- form ---------- */
@@ -127,13 +127,13 @@ const CSS = `
 .cp-form .MuiFormHelperText-root{max-width:100%}
 
 /* ---------- ticket preview ---------- */
-.cp-ticket{display:flex;max-width:440px;border-radius:16px;overflow:hidden;filter:drop-shadow(0 10px 18px rgba(99,102,241,.22));animation:cpPop .45s both;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.cp-ticket{display:flex;max-width:440px;border-radius: 5px;overflow:hidden;filter:drop-shadow(0 10px 18px rgba(99,102,241,.22));animation:cpPop .45s both;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .cp-ticket:hover{transform:rotate(-1.2deg) scale(1.025)}
 .cp-t-l{min-width:98px;padding:12px;color:#fff;display:grid;place-items:center;text-align:center;font-weight:800;font-size:18px;position:relative;overflow:hidden;
   background:linear-gradient(135deg,var(--a),var(--b));transition:background .4s}
 .cp-t-l::after{content:"";position:absolute;top:0;bottom:0;width:25%;background:rgba(255,255,255,.35);animation:cpShine 3.2s ease-in-out infinite}
 .cp-t-l small{display:block;font-size:9.5px;font-weight:600;opacity:.92}
-.cp-t-r{flex:1;padding:10px 14px;background:#fff;border:1.5px dashed color-mix(in srgb,var(--a) 45%,white);border-left:none;border-radius:0 16px 16px 0;min-width:0;position:relative}
+.cp-t-r{flex:1;padding:10px 14px;background:#fff;border:1.5px dashed color-mix(in srgb,var(--a) 45%,white);border-left:none;border-radius:0 6px 6px 0;min-width:0;position:relative}
 .cp-t-r::before{content:"";position:absolute;left:-7px;top:50%;width:13px;height:13px;margin-top:-6px;border-radius:50%;background:#F5F3FF}
 .cp-t-r code{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--a)}
 .cp-t-r p{font-size:11px;font-weight:600;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -161,12 +161,12 @@ const CSS = `
 .cp-table th{padding:6px 10px;text-align:left;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.05em;position:sticky;top:0;z-index:1;background:transparent}
 .cp-table td{padding:10px;background:#fff;border-top:1px solid #F1F2FB;border-bottom:1px solid #F1F2FB;vertical-align:middle;max-width:280px;transition:background .25s}
 .cp-table td:nth-child(2){min-width:170px}
-.cp-table td:first-child{border-left:4px solid var(--rc,#6366F1);border-radius:12px 0 0 12px}
-.cp-table td:last-child{border-right:1px solid #F1F2FB;border-radius:0 12px 12px 0}
+.cp-table td:first-child{border-left:4px solid var(--rc,#6366F1);border-radius: 4px 0 0 6px}
+.cp-table td:last-child{border-right:1px solid #F1F2FB;border-radius:0 6px 6px 0}
 .cp-table tbody tr{animation:cpRise .5s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s,filter .25s}
 .cp-table tbody tr:hover{transform:translateX(4px);filter:drop-shadow(0 8px 12px rgba(99,102,241,.16))}
 .cp-table tbody tr:hover td{background:linear-gradient(90deg,#F5F3FF,#FFF1F2)}
-.cp-code{display:inline-flex;align-items:center;gap:5px;font-family:ui-monospace,monospace;font-weight:800;font-size:11px;padding:4px 9px;border-radius:8px;letter-spacing:.05em;white-space:nowrap;
+.cp-code{display:inline-flex;align-items:center;gap:5px;font-family:ui-monospace,monospace;font-weight:800;font-size:11px;padding:4px 9px;border-radius:5px;letter-spacing:.05em;white-space:nowrap;
   color:var(--c,#4F46E5);background:color-mix(in srgb,var(--c,#4F46E5) 10%,white);border:1px dashed color-mix(in srgb,var(--c,#4F46E5) 50%,white);cursor:pointer;transition:transform .2s,box-shadow .2s}
 .cp-code:hover{transform:scale(1.06);box-shadow:0 6px 12px color-mix(in srgb,var(--c,#4F46E5) 25%,transparent)}
 .cp-code svg{font-size:12px!important;opacity:.6}
@@ -176,7 +176,7 @@ const CSS = `
   background-size:22px 22px;animation:cpBar 1.1s cubic-bezier(.2,.8,.2,1) both,cpStripe 1s linear infinite}
 .cp-empty{text-align:center;padding:38px 0;color:#A5A9D6}
 .cp-empty svg{animation:cpBob 3.5s ease-in-out infinite;color:#C4B5FD}
-.cp-note{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border-radius:14px;background:linear-gradient(90deg,#EEF2FF,#FDF2F8,#FFFBEB);border:1px solid #E0E7FF;animation:cpRise .55s both}
+.cp-note{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border-radius: 4px;background:linear-gradient(90deg,#EEF2FF,#FDF2F8,#FFFBEB);border:1px solid #E0E7FF;animation:cpRise .55s both}
 .cp-note p{font-size:11.5px;color:#4B5563;line-height:1.55;margin:0}
 
 .cp button:focus-visible,.cp a:focus-visible{outline:3px solid rgba(99,102,241,.35);outline-offset:2px}
@@ -184,12 +184,12 @@ const CSS = `
 @media(max-width:900px){.cp-in{padding-top:18px}.cp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){
   .cp-in{padding:14px 11px 30px}
-  .cp-banner{padding:16px;border-radius:15px}
+  .cp-banner{padding:16px;border-radius: 4px}
   .cp-banner h1{font-size:15px}
   .cp-stats{gap:8px}
   .cp-stat{padding:10px;gap:8px}
   .cp-stat b{font-size:17px}
-  .cp-card{padding:14px;border-radius:14px}
+  .cp-card{padding:14px;border-radius: 4px}
   .cp-form{grid-template-columns:1fr;gap:16px}
   .cp-ticket{max-width:none;width:100%}
   .cp-t-l{min-width:82px;padding:9px;font-size:15px}
@@ -200,7 +200,7 @@ const CSS = `
 `;
 
 const btnBase = {
-  textTransform: "none", fontWeight: 700, fontSize: 12, borderRadius: "11px",
+  textTransform: "none", fontWeight: 700, fontSize: 12, borderRadius: "5px",
   height: 38, px: 2.5, position: "relative", overflow: "hidden",
   transition: "transform .2s ease, box-shadow .25s ease",
   "&:hover": { transform: "translateY(-2px)" }, "&:active": { transform: "scale(.97)" },
@@ -420,7 +420,7 @@ const CouponsPage = () => {
               <InputLabel>Discount Type *</InputLabel>
               <Select value={form.type} label="Discount Type *"
                 onChange={(e) => setForm((p) => ({ ...p, type: e.target.value }))}
-                MenuProps={{ PaperProps: { sx: { borderRadius: "12px", mt: 0.5, boxShadow: "0 12px 30px rgba(99,102,241,.2)" } } }}>
+                MenuProps={{ PaperProps: { sx: { borderRadius: "4px", mt: 0.5, boxShadow: "0 12px 30px rgba(99,102,241,.2)" } } }}>
                 <MenuItem sx={{ fontSize: 12.5 }} value="percentage">Percentage (%)</MenuItem>
                 <MenuItem sx={{ fontSize: 12.5 }} value="fixed">Fixed Amount (₹)</MenuItem>
               </Select>
@@ -452,7 +452,7 @@ const CouponsPage = () => {
                 <InputLabel>Audience</InputLabel>
                 <Select value={form.audience} label="Audience"
                   onChange={(e) => setForm((p) => ({ ...p, audience: e.target.value }))}
-                  MenuProps={{ PaperProps: { sx: { borderRadius: "12px", mt: 0.5, boxShadow: "0 12px 30px rgba(99,102,241,.2)" } } }}>
+                  MenuProps={{ PaperProps: { sx: { borderRadius: "4px", mt: 0.5, boxShadow: "0 12px 30px rgba(99,102,241,.2)" } } }}>
                   <MenuItem sx={{ fontSize: 12.5 }} value="global">Global (All)</MenuItem>
                   <MenuItem sx={{ fontSize: 12.5 }} value="grocery">Grocery Only</MenuItem>
                   <MenuItem sx={{ fontSize: 12.5 }} value="restaurant">Restaurant Only</MenuItem>

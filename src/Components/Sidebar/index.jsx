@@ -1,17 +1,26 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { RxDashboard } from "react-icons/rx";
 import { RiProductHuntLine } from "react-icons/ri";
-import { TbCategory } from "react-icons/tb";
+import { TbCategory, TbAdjustments, TbChartLine } from "react-icons/tb";
 import { IoBagCheckOutline, IoStorefrontOutline, IoWalletOutline, IoImageOutline } from "react-icons/io5";
 import { IoMdLogOut } from "react-icons/io";
-import { FiUsers, FiChevronDown, FiX } from "react-icons/fi";
-import { MdOutlineRateReview, MdOutlineViewCarousel, MdOutlinePermMedia, MdOutlineArticle, MdLocalOffer } from "react-icons/md";
+import { FiUsers, FiChevronDown, FiX, FiSearch, FiPlus } from "react-icons/fi";
+import {
+  MdOutlineRateReview, MdOutlineViewCarousel, MdOutlinePermMedia,
+  MdOutlineArticle, MdLocalOffer, MdOutlinePercent,
+} from "react-icons/md";
 import { MyContext } from "../../App";
-import { fetchDataFromApi } from "../../utils/api";
+import { PwaInstallButton } from "../PwaInstallPrompt";
 
-const SELLER_ROLES = ["SELLER", "MARKET_SELLER", "GROCERY_SELLER", "RESTAURANT_SELLER", "FASHION_SELLER", "ELECTRONICS_SELLER", "MEDICAL_SELLER", "BEAUTY_SELLER", "HOME_KITCHEN_SELLER", "GIFTS_TOYS_SELLER", "BOOKS_STATIONERY_SELLER", "JEWELLERY_SELLER", "HARDWARE_SELLER", "AUTOMOBILE_SELLER"];
+const SELLER_ROLES = [
+  "SELLER", "MARKET_SELLER", "GROCERY_SELLER", "RESTAURANT_SELLER", "FASHION_SELLER",
+  "ELECTRONICS_SELLER", "MEDICAL_SELLER", "BEAUTY_SELLER", "HOME_KITCHEN_SELLER",
+  "GIFTS_TOYS_SELLER", "BOOKS_STATIONERY_SELLER", "JEWELLERY_SELLER",
+  "HARDWARE_SELLER", "AUTOMOBILE_SELLER",
+];
 const isSellerRole = (role) => SELLER_ROLES.includes(role);
+
 const roleLabels = {
   ADMIN: "🛡️ Admin Panel",
   VICE_ADMIN: "👔 Vice Admin Panel",
@@ -23,151 +32,203 @@ const roleLabels = {
   ELECTRONICS_SELLER: "📱 Electronics Seller Panel",
   MEDICAL_SELLER: "💊 Medical Seller Panel",
   BEAUTY_SELLER: "💄 Beauty Seller Panel",
-  HOME_KITCHEN_SELLER: "🏠 Home & Kitchen Seller Panel",
-  GIFTS_TOYS_SELLER: "🎁 Gifts & Toys Seller Panel",
-  BOOKS_STATIONERY_SELLER: "📚 Books & Stationery Seller Panel",
-  JEWELLERY_SELLER: "💎 Jewellery Seller Panel",
-  HARDWARE_SELLER: "🔧 Hardware Seller Panel",
-  AUTOMOBILE_SELLER: "🚗 Automobile Seller Panel",
+  HOME_KITCHEN_SELLER: "🏠 Home & Kitchen Panel",
+  GIFTS_TOYS_SELLER: "🎁 Gifts & Toys Panel",
+  BOOKS_STATIONERY_SELLER: "📚 Books & Stationery",
+  JEWELLERY_SELLER: "💎 Jewellery Panel",
+  HARDWARE_SELLER: "🔧 Hardware Panel",
+  AUTOMOBILE_SELLER: "🚗 Automobile Panel",
   DELIVERY_RIDER: "🚴 Delivery Rider Panel",
 };
 
-const GO_MARKET_SHOP_SELLERS = ["GROCERY_SELLER", "FASHION_SELLER", "ELECTRONICS_SELLER", "MEDICAL_SELLER", "BEAUTY_SELLER", "HOME_KITCHEN_SELLER", "GIFTS_TOYS_SELLER", "BOOKS_STATIONERY_SELLER", "JEWELLERY_SELLER", "HARDWARE_SELLER", "AUTOMOBILE_SELLER"];
+const ROLE_GRADIENTS = {
+  ADMIN: "linear-gradient(120deg, #4f46e5, #7c3aed, #ec4899, #f97316)",
+  VICE_ADMIN: "linear-gradient(120deg, #0284c7, #4f46e5, #8b5cf6)",
+  SELLER: "linear-gradient(120deg, #7c3aed, #db2777, #f97316)",
+  MARKET_SELLER: "linear-gradient(120deg, #0d9488, #0284c7, #6366f1)",
+  GROCERY_SELLER: "linear-gradient(120deg, #059669, #10b981, #0ea5e9)",
+  RESTAURANT_SELLER: "linear-gradient(120deg, #ea580c, #f43f5e, #f59e0b)",
+  DELIVERY_RIDER: "linear-gradient(120deg, #0891b2, #14b8a6, #10b981)",
+};
 
-// Jis route pe jo group khulna chahiye
+const GO_MARKET_SHOP_SELLERS = [
+  "GROCERY_SELLER", "FASHION_SELLER", "ELECTRONICS_SELLER", "MEDICAL_SELLER",
+  "BEAUTY_SELLER", "HOME_KITCHEN_SELLER", "GIFTS_TOYS_SELLER",
+  "BOOKS_STATIONERY_SELLER", "JEWELLERY_SELLER", "HARDWARE_SELLER", "AUTOMOBILE_SELLER",
+];
+
 const GROUP_ROUTES = {
+  attributes: ["/product/addRams", "/product/addSize", "/product/addWeight"],
   catalog: ["/category", "/subCategory"],
-  banners: ["/banners", "/bannerlist2"],
+  banners: ["/banners", "/bannerV1", "/bannerlist2"],
   media: ["/homeSlider", "/slider"],
   goMarket: ["/go-market", "/commerce-settings"],
 };
 
 const MOBILE_BREAKPOINT = 992;
 
-// ─── Colors ──────────────────────────────────────────────────────────────────
 const K = {
   blue: "#3B82F6", orange: "#FF6B2B", green: "#10B981", amber: "#F59E0B", violet: "#8B5CF6",
   cyan: "#06B6D4", pink: "#EC4899", indigo: "#6366F1", purple: "#A855F7", rose: "#F43F5E",
   teal: "#14B8A6", lime: "#65A30D", emerald: "#059669",
 };
 
-// ─── Styles ──────────────────────────────────────────────────────────────────
 const stagger = (sel, base, step) =>
   Array.from({ length: 24 }, (_, i) => `${sel}:nth-child(${i + 1}){animation-delay:${base + i * step}ms}`).join("");
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
 .sb, .sb * { box-sizing: border-box; font-family: 'Outfit', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
 
-/* ── Desktop: fixed sidebar, width collapse ── */
 .sb { position: fixed; top: 0; left: 0; z-index: 52; height: 100%; display: flex; flex-direction: column; overflow: hidden;
-  background: linear-gradient(180deg, #FFFFFF 0%, #FAF8FF 60%, #F4F9FF 100%); border-right: 1px solid #EEF0F6;
-  box-shadow: 4px 0 24px rgba(99,102,241,.06); transition: width .35s cubic-bezier(.65,0,.25,1); }
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF8FF 58%, #F4F9FF 100%); border-right: 1px solid #E2E8F0;
+  box-shadow: 4px 0 22px rgba(79,70,229,.06); transition: width .32s cubic-bezier(.65,0,.25,1); }
 .sb-inner { min-width: 200px; height: 100%; display: flex; flex-direction: column; }
 
-@keyframes sb-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes sb-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 @keyframes sb-grad { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 
-.sb-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #F1F5F9; flex-shrink: 0; }
-.sb-top img { width: 150px; max-width: 100%; transition: transform .3s; }
-.sb-top a:hover img { transform: scale(1.03); }
-.sb-close { display: none; width: 34px; height: 34px; border: 0; border-radius: 10px; background: #F1F5F9; color: #64748B; cursor: pointer;
-  place-items: center; flex-shrink: 0; transition: background .25s, color .25s, transform .35s; }
-.sb-close:hover { background: #FEE2E2; color: #EF4444; transform: rotate(90deg); }
+.sb-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 14px; border-bottom: 1px solid #E2E8F0; flex-shrink: 0; }
+.sb-top img { width: 145px; max-width: 100%; transition: transform .25s; }
+.sb-top a:hover img { transform: scale(1.02); }
+.sb-close { display: none; width: 32px; height: 32px; border: 0; border-radius: 6px; background: #F1F5F9; color: #64748B; cursor: pointer;
+  place-items: center; flex-shrink: 0; transition: background .2s, color .2s; }
+.sb-close:hover { background: #FEE2E2; color: #EF4444; }
 
-.sb-role { display: block; margin: 10px 12px 4px; padding: 10px 12px; border-radius: 14px; text-decoration: none; flex-shrink: 0; color: #fff;
-  background: linear-gradient(120deg, #6366F1, #8B5CF6, #EC4899, #FF6B2B); background-size: 250% 250%; animation: sb-grad 9s ease infinite;
-  box-shadow: 0 8px 18px rgba(139,92,246,.28); transition: transform .25s, box-shadow .25s; }
-.sb-role:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(139,92,246,.36); }
-.sb-role small { display: block; font-size: 9.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
-.sb-role b { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 700; }
+.sb-role { display: block; margin: 9px 11px 6px; padding: 9px 11px; border-radius: 5px; text-decoration: none; flex-shrink: 0; color: #fff;
+  background-size: 240% 240%; animation: sb-grad 10s ease infinite;
+  box-shadow: 0 8px 18px -10px rgba(79,70,229,.45); transition: transform .2s, filter .2s; }
+.sb-role:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.sb-role small { display: block; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .88; }
+.sb-role b { display: block; margin-top: 1px; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.sb-nav { flex: 1; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; list-style: none; margin: 0; padding: 4px 10px 8px; }
+/* Quick Action 3-button strip */
+.sb-qbar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 0 11px 7px; flex-shrink: 0; }
+.sb-qbtn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 6px 4px; border-radius: 6px; border: 1px solid #E2E8F0; background: #F8FAFC;
+  color: #334155; font-size: 9.5px; font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: all .16s;
+}
+.sb-qbtn:hover { background: var(--qc, #4f46e5); border-color: var(--qc, #4f46e5); color: #fff; transform: translateY(-1px); }
+
+/* Sidebar search filter */
+.sb-search { position: relative; margin: 0 11px 6px; flex-shrink: 0; }
+.sb-search-ico { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-size: 13px; pointer-events: none; }
+.sb-search input {
+  width: 100%; height: 31px; padding: 0 26px 0 28px; border-radius: 6px;
+  border: 1px solid #E2E8F0; background: #F8FAFC; color: #0F172A; font-size: 11.5px; font-weight: 500;
+  outline: none; transition: border-color .18s, background .18s, box-shadow .18s;
+}
+.sb-search input:focus { border-color: #6366F1; background: #fff; box-shadow: 0 0 0 2px rgba(99,102,241,.14); }
+.sb-search-clr {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 18px; height: 18px; border: 0; border-radius: 4px; background: #E2E8F0; color: #475569;
+  display: grid; place-items: center; cursor: pointer; font-size: 11px;
+}
+
+.sb-nav { flex: 1; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; list-style: none; margin: 0; padding: 2px 9px 8px; }
 .sb-nav::-webkit-scrollbar { width: 4px; }
-.sb-nav::-webkit-scrollbar-thumb { background: #DDD6FE; border-radius: 4px; }
-.sb-nav > li { animation: sb-in .45s cubic-bezier(.2,.8,.2,1) both; }
-${stagger(".sb-nav > li", 0, 22)}
+.sb-nav::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+.sb-nav > li { animation: sb-in .35s cubic-bezier(.2,.8,.2,1) both; }
+${stagger(".sb-nav > li", 0, 14)}
 
-.sb-label { padding: 14px 10px 4px; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #A1A1C0; user-select: none; }
+.sb-label-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 9px 3px; }
+.sb-label { padding: 11px 9px 3px; font-size: 9.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #94A3B8; user-select: none; }
+.sb-exp-btn {
+  border: 0; background: #EEF2FF; color: #4F46E5; font-size: 9px; font-weight: 700;
+  padding: 2px 6px; border-radius: 4px; cursor: pointer;
+}
+.sb-exp-btn:hover { background: #4F46E5; color: #fff; }
 
-.sb-item { --c: ${K.blue}; position: relative; display: flex; align-items: center; gap: 10px; margin: 2px 0; padding: 7px 10px; border-radius: 12px;
-  font-size: 12.5px; font-weight: 500; color: #475569; cursor: pointer; text-decoration: none;
-  transition: background .25s, color .25s, transform .25s, box-shadow .25s; }
-.sb-item:hover { background: color-mix(in srgb, var(--c) 9%, white); color: #1E293B; transform: translateX(3px); }
+.sb-item { --c: ${K.blue}; position: relative; display: flex; align-items: center; gap: 9px; margin: 2px 0; padding: 6.5px 9px; border-radius: 4px;
+  font-size: 12px; font-weight: 500; color: #334155; cursor: pointer; text-decoration: none;
+  transition: background .18s, color .18s, transform .18s, box-shadow .18s; }
+.sb-item:hover { background: color-mix(in srgb, var(--c) 9%, white); color: #0F172A; transform: translateX(2px); }
 .sb-item:active { transform: scale(.98); }
-.sb-chip { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0; font-size: 15px; color: var(--c);
-  background: color-mix(in srgb, var(--c) 14%, white); transition: transform .3s, background .3s, color .3s; }
-.sb-item:hover .sb-chip { transform: rotate(-8deg) scale(1.1); }
-.sb-item.on { color: #fff; transform: none; background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 60%, #EC4899));
-  box-shadow: 0 8px 16px color-mix(in srgb, var(--c) 32%, transparent); }
-.sb-item.on .sb-chip { background: rgba(255,255,255,.24); color: #fff; }
+.sb-chip { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; flex-shrink: 0; font-size: 14px; color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, white); transition: background .2s, color .2s; }
+.sb-item.on { color: #fff; transform: none; background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 62%, #EC4899));
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--c) 50%, transparent); font-weight: 600; }
+.sb-item.on .sb-chip { background: rgba(255,255,255,.22); color: #fff; }
 .sb-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sb-badge { background: #EF4444; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px; min-width: 18px; text-align: center; }
-.sb-pip { width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: .85; }
-.sb-chev { color: #A1A1C0; transition: transform .35s cubic-bezier(.65,0,.25,1); }
+.sb-pip { width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: .9; }
+.sb-chev { color: #94A3B8; transition: transform .28s cubic-bezier(.65,0,.25,1); }
 .sb-item.open .sb-chev { transform: rotate(180deg); }
-.sb-item.open { background: color-mix(in srgb, var(--c) 9%, white); }
+.sb-item.open { background: color-mix(in srgb, var(--c) 8%, white); font-weight: 600; }
 
-.sb-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s cubic-bezier(.65,0,.25,1); }
+.sb-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s cubic-bezier(.65,0,.25,1); }
 .sb-sub.open { grid-template-rows: 1fr; }
-.sb-sub > ul { overflow: hidden; list-style: none; margin: 0 0 0 18px; padding: 0 0 0 10px; border-left: 2px dashed #E0E7FF; }
+.sb-sub > ul { overflow: hidden; list-style: none; margin: 0 0 0 17px; padding: 0 0 0 9px; border-left: 1.5px dashed #CBD5E1; }
 .sb-sub.open > ul { margin-top: 2px; margin-bottom: 4px; }
-.sb-subitem { --c: ${K.blue}; display: flex; align-items: center; gap: 8px; margin: 1px 0; padding: 6px 10px; border-radius: 9px; font-size: 11.5px; font-weight: 500;
-  color: #64748B; text-decoration: none; transition: background .2s, color .2s, transform .2s; }
-.sb-subitem:hover { color: var(--c); background: color-mix(in srgb, var(--c) 8%, white); transform: translateX(3px); }
-.sb-subitem:active { transform: scale(.98); }
-.sb-subitem i { width: 6px; height: 6px; border-radius: 50%; background: #CBD5E1; flex-shrink: 0; transition: background .2s, transform .2s; }
-.sb-subitem:hover i { background: var(--c); transform: scale(1.3); }
-.sb-subitem.on { color: var(--c); background: color-mix(in srgb, var(--c) 12%, white); font-weight: 600; }
+.sb-subitem { --c: ${K.blue}; display: flex; align-items: center; gap: 7px; margin: 1px 0; padding: 5.5px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 500;
+  color: #475569; text-decoration: none; transition: background .16s, color .16s, transform .16s; }
+.sb-subitem:hover { color: var(--c); background: color-mix(in srgb, var(--c) 8%, white); transform: translateX(2px); }
+.sb-subitem i { width: 5px; height: 5px; border-radius: 50%; background: #CBD5E1; flex-shrink: 0; }
+.sb-subitem:hover i { background: var(--c); }
+.sb-subitem.on { color: var(--c); background: color-mix(in srgb, var(--c) 12%, white); font-weight: 700; }
 .sb-subitem.on i { background: var(--c); }
 
-.sb-foot { padding: 10px 12px; border-top: 1px solid #F1F5F9; flex-shrink: 0; }
-.sb-logout { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 12px; background: #FFF1F2;
-  color: #EF4444; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .25s, color .25s, transform .2s, box-shadow .25s; }
-.sb-logout:hover { background: linear-gradient(135deg, #F43F5E, #FF6B2B); color: #fff; box-shadow: 0 8px 16px rgba(244,63,94,.3); transform: translateY(-1px); }
-.sb-logout:active { transform: scale(.98); }
+.sb-no-match { padding: 18px 10px; text-align: center; font-size: 11.5px; color: #94A3B8; font-weight: 600; }
 
-/* Overlay: hamesha DOM mein, sirf opacity se fade hota hai */
+.sb-foot { padding: 9px 11px; border-top: 1px solid #E2E8F0; background: #FAF8FF; flex-shrink: 0; display: grid; gap: 7px; }
+.sb-user-card {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 4px;
+  border: 1px solid #E2E8F0; background: #fff; text-decoration: none; color: #0F172A;
+  transition: border-color .18s;
+}
+.sb-user-card:hover { border-color: #6366F1; }
+.sb-uav {
+  position: relative; width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0;
+  background: linear-gradient(135deg, #4f46e5, #ec4899); color: #fff;
+  display: grid; place-items: center; font-size: 11px; font-weight: 800;
+}
+.sb-uav img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.sb-udot { position: absolute; right: -2px; bottom: -2px; width: 8px; height: 8px; border-radius: 50%; background: #10b981; border: 1.5px solid #fff; }
+.sb-uname { font-size: 11.5px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-uemail { font-size: 9.5px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sb-logout { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 7.5px 10px; border: 1px solid #FECDD3; border-radius: 4px; background: #FFF1F2;
+  color: #E11D48; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+.sb-logout:hover { background: linear-gradient(135deg, #F43F5E, #FF6B2B); color: #fff; border-color: transparent; }
+
 .sb-overlay { position: fixed; inset: 0; z-index: 51; background: rgba(15,23,42,.45); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-  opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+  opacity: 0; pointer-events: none; transition: opacity .3s ease; }
 .sb-overlay.show { opacity: 1; pointer-events: auto; }
 
-/* ── Mobile / tablet: slide-in drawer ── */
-.sb.mobile { width: min(84vw, 300px); height: 100vh; height: 100dvh; border-right: 0; border-radius: 0 22px 22px 0;
+.sb.mobile { width: min(84vw, 300px); height: 100vh; height: 100dvh; border-right: 0; border-radius: 0 6px 6px 0;
   transform: translateX(-102%); visibility: hidden; box-shadow: none;
-  transition: transform .42s cubic-bezier(.32,.72,0,1), visibility 0s linear .42s, box-shadow .42s; }
-.sb.mobile.open { transform: translateX(0); visibility: visible; box-shadow: 14px 0 44px rgba(15,23,42,.28);
-  transition: transform .42s cubic-bezier(.32,.72,0,1), visibility 0s, box-shadow .42s; }
+  transition: transform .36s cubic-bezier(.32,.72,0,1), visibility 0s linear .36s, box-shadow .36s; }
+.sb.mobile.open { transform: translateX(0); visibility: visible; box-shadow: 12px 0 36px rgba(15,23,42,.26);
+  transition: transform .36s cubic-bezier(.32,.72,0,1), visibility 0s, box-shadow .36s; }
 .sb.mobile.drag { transition: none; }
 .sb.mobile .sb-inner { min-width: 0; }
 .sb.mobile .sb-close { display: grid; }
-.sb.mobile .sb-top { padding-top: calc(12px + env(safe-area-inset-top)); }
-.sb.mobile .sb-foot { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-.sb.mobile .sb-item { padding: 9px 10px; }
-.sb.mobile .sb-subitem { padding: 8px 10px; }
-
-/* Drawer khulte hi items dobara stagger se aate hain */
+.sb.mobile .sb-top { padding-top: calc(11px + env(safe-area-inset-top)); }
+.sb.mobile .sb-foot { padding-bottom: calc(9px + env(safe-area-inset-bottom)); }
 .sb.mobile:not(.open) .sb-nav > li, .sb.mobile:not(.open) .sb-role { animation: none; opacity: 0; }
-.sb.mobile.open .sb-nav > li { animation: sb-in .45s cubic-bezier(.2,.8,.2,1) both; }
-.sb.mobile.open .sb-role { animation: sb-in .45s cubic-bezier(.2,.8,.2,1) .08s both, sb-grad 9s ease infinite; }
-${stagger(".sb.mobile.open .sb-nav > li", 140, 24)}
 
 @media (hover: none) {
-  .sb-item:hover, .sb-subitem:hover, .sb-role:hover, .sb-logout:hover { transform: none; }
+  .sb-item:hover, .sb-subitem:hover, .sb-role:hover, .sb-qbtn:hover { transform: none; }
 }
-@media (prefers-reduced-motion: reduce) { .sb, .sb *, .sb-overlay { animation: none !important; transition: none !important; } .sb.mobile:not(.open) .sb-nav > li { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sb, .sb *, .sb-overlay { animation: none !important; transition: none !important; } }
 `;
 
-// ─── Small components (bahar define kiye, taaki har render pe remount na ho) ──
-const GroupLabel = ({ label }) => <li className="sb-label">{label}</li>;
+const GroupLabel = ({ label, right }) => (
+  right ? (
+    <li className="sb-label-row">
+      <span className="sb-label" style={{ padding: 0 }}>{label}</span>
+      {right}
+    </li>
+  ) : <li className="sb-label">{label}</li>
+);
 
-const NavItem = ({ to, icon: Icon, label, color = K.blue, badge, active, onNav }) => (
+const NavItem = ({ to, icon: Icon, label, color = K.blue, active, loading, onNav }) => (
   <li>
-    <Link to={to} onClick={onNav} className={`sb-item${active ? " on" : ""}`} style={{ "--c": color }}>
+    <Link to={to} onClick={() => onNav?.(to)} className={`sb-item${active ? " on" : ""}`} style={{ "--c": color }}>
       {Icon && <span className="sb-chip"><Icon /></span>}
       <span className="sb-txt">{label}</span>
-      {badge > 0 && <span className="sb-badge">{badge}</span>}
-      {active && <span className="sb-pip" />}
+      {loading ? <span className="zd-sb-spin" /> : active ? <span className="sb-pip" /> : null}
     </Link>
   </li>
 );
@@ -183,15 +244,21 @@ const CollapseGroup = ({ icon: Icon, label, color = K.indigo, open, onToggle, ch
   </li>
 );
 
-const SubItem = ({ to, label, color = K.blue, active, onNav }) => (
+const SubItem = ({ to, label, color = K.blue, active, loading, onNav }) => (
   <li>
-    <Link to={to} onClick={onNav} className={`sb-subitem${active ? " on" : ""}`} style={{ "--c": color }}>
+    <Link to={to} onClick={() => onNav?.(to)} className={`sb-subitem${active ? " on" : ""}`} style={{ "--c": color }}>
       <i />{label}
+      {loading && <span className="zd-sb-spin" style={{ width: 11, height: 11 }} />}
     </Link>
   </li>
 );
 
-// ─── Main ────────────────────────────────────────────────────────────────────
+const getInitials = (name) => {
+  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "ZD";
+  return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
+
 const Sidebar = () => {
   const context = useContext(MyContext);
   const navigate = useNavigate();
@@ -206,14 +273,38 @@ const Sidebar = () => {
   const isDeliveryRider = userRole === "DELIVERY_RIDER";
   const isGoMarketSeller = GO_MARKET_SHOP_SELLERS.includes(userRole) || isRestaurantSeller;
   const isMarketSeller = userRole === "MARKET_SELLER";
+  const canManageProducts = isAdmin || (isSeller && !isMarketSeller);
 
   const isMobile = context?.windowWidth < MOBILE_BREAKPOINT;
   const isOpen = context?.isSidebarOpen === true;
 
-  const [openGroups, setOpenGroups] = useState({ catalog: false, media: false, banners: false, goMarket: false });
-  const toggleGroup = (key) => setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  const [query, setQuery] = useState("");
+  const [navigatingTo, setNavigatingTo] = useState(null);
+  const [openGroups, setOpenGroups] = useState({
+    attributes: false, catalog: false, media: false, banners: false, goMarket: false,
+  });
 
-  // Current route wala group khud khul jaye
+  useEffect(() => {
+    setNavigatingTo(null);
+  }, [location.pathname]);
+
+  const handleNavClick = (to) => {
+    if (to && to !== location.pathname) {
+      setNavigatingTo(to);
+      window.setTimeout(() => setNavigatingTo((cur) => (cur === to ? null : cur)), 600);
+    }
+    closeSidebar();
+  };
+
+  const q = query.trim().toLowerCase();
+  const matchText = (label) => !q || String(label).toLowerCase().includes(q);
+  const toggleGroup = (key) => setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+  const allExpanded = Object.values(openGroups).every(Boolean);
+  const toggleAllGroups = () => {
+    const nextVal = !allExpanded;
+    setOpenGroups({ attributes: nextVal, catalog: nextVal, media: nextVal, banners: nextVal, goMarket: nextVal });
+  };
+
   useEffect(() => {
     setOpenGroups((prev) => {
       const next = { ...prev };
@@ -228,7 +319,6 @@ const Sidebar = () => {
     if (isMobile) context?.setisSidebarOpen(false);
   };
 
-  // Mobile pe drawer khula ho to page scroll lock + Esc se band
   useEffect(() => {
     if (!(isMobile && isOpen)) return;
     const prevOverflow = document.body.style.overflow;
@@ -239,9 +329,9 @@ const Sidebar = () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [isMobile, isOpen]);
+  }, [isMobile, isOpen, context]);
 
-  // Swipe-left se drawer band
+  // Swipe-left to close mobile drawer
   const touch = useRef({ x: 0, y: 0, active: false, locked: false });
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -259,7 +349,7 @@ const Sidebar = () => {
     const dy = t.clientY - s.y;
     if (!s.locked) {
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      if (Math.abs(dy) > Math.abs(dx)) { s.active = false; return; } // vertical scroll hai
+      if (Math.abs(dy) > Math.abs(dx)) { s.active = false; return; }
       s.locked = true;
       setDragging(true);
     }
@@ -275,34 +365,168 @@ const Sidebar = () => {
   };
 
   const logout = () => {
-    fetchDataFromApi(`/api/user/logout?token=${localStorage.getItem("accessToken")}`).then((res) => {
-      if (res?.error === false) {
-        context.setIsLogin(false);
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
-        navigate("/login");
-      }
-    });
+    closeSidebar();
+    context.logout(navigate);
+  };
+
+  const openAddProduct = () => {
+    closeSidebar();
+    context?.setIsOpenFullScreenPanel({ open: true, model: "Add Product" });
   };
 
   const isActive = (path) => (path === "/" ? location.pathname === "/" : location.pathname.startsWith(path));
-
-  // helpers: JSX return karte hain (component nahi), isliye remount nahi hota
-  const nav = (to, icon, label, color, extra = {}) => (
-    <NavItem key={to + label} to={to} icon={icon} label={label} color={color} active={isActive(to)} onNav={closeSidebar} {...extra} />
+  const nav = (to, icon, label, color) => (
+    matchText(label) ? <NavItem key={to + label} to={to} icon={icon} label={label} color={color} active={isActive(to)} loading={navigatingTo === to} onNav={handleNavClick} /> : null
   );
-  const sub = (to, label, color) => <SubItem key={to} to={to} label={label} color={color} active={isActive(to)} onNav={closeSidebar} />;
+  const renderGroup = (key, icon, label, color, items) => {
+    const visible = q ? items.filter((it) => matchText(it.label) || matchText(label)) : items;
+    if (!visible.length) return null;
+    const groupOpen = q ? true : openGroups[key];
+    return (
+      <CollapseGroup key={key} icon={icon} label={label} color={color} open={groupOpen} onToggle={() => toggleGroup(key)}>
+        {visible.map((it) => (
+          <SubItem key={it.to} to={it.to} label={it.label} color={it.color || color} active={isActive(it.to)} loading={navigatingTo === it.to} onNav={handleNavClick} />
+        ))}
+      </CollapseGroup>
+    );
+  };
 
+  const quickActions = useMemo(() => {
+    if (isAdmin) return [
+      { label: "Add Item", icon: FiPlus, color: "#4f46e5", onClick: openAddProduct },
+      { label: "Orders", icon: IoBagCheckOutline, color: "#10b981", to: "/orders" },
+      { label: "Analytics", icon: TbChartLine, color: "#ec4899", to: "/order-analytics" },
+    ];
+    if (canManageProducts) return [
+      { label: isRestaurantSeller ? "Add Dish" : "Add Item", icon: FiPlus, color: "#f97316", onClick: openAddProduct },
+      { label: "Orders", icon: IoBagCheckOutline, color: "#10b981", to: "/orders" },
+      { label: "Wallet", icon: IoWalletOutline, color: "#6366f1", to: "/wallet/transactions" },
+    ];
+    if (isMarketSeller) return [
+      { label: "Orders", icon: IoBagCheckOutline, color: "#10b981", to: "/orders" },
+      { label: "Coupons", icon: MdLocalOffer, color: "#ec4899", to: "/coupons" },
+      { label: "Riders", icon: FiUsers, color: "#0ea5e9", to: "/riders" },
+    ];
+    if (isViceAdmin) return [
+      { label: "Orders", icon: IoBagCheckOutline, color: "#10b981", to: "/orders" },
+      { label: "Users", icon: FiUsers, color: "#8b5cf6", to: "/users" },
+      { label: "Profile", icon: FiUsers, color: "#4f46e5", to: "/profile" },
+    ];
+    return [
+      { label: "Orders", icon: IoBagCheckOutline, color: "#10b981", to: "/orders" },
+      { label: "Wallet", icon: IoWalletOutline, color: "#059669", to: "/wallet/transactions" },
+      { label: "Profile", icon: FiUsers, color: "#6366f1", to: "/profile" },
+    ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, canManageProducts, isRestaurantSeller, isMarketSeller, isViceAdmin]);
+
+  const roleGrad = ROLE_GRADIENTS[userRole] || "linear-gradient(120deg, #6366F1, #8B5CF6, #EC4899)";
   const sidebarClass = `sb${isMobile ? " mobile" : ""}${isMobile && isOpen ? " open" : ""}${dragging ? " drag" : ""}`;
   const sidebarStyle = isMobile
     ? dragging ? { transform: `translateX(${dragX}px)` } : undefined
     : { width: isOpen ? "20%" : "0px" };
 
+  const attributeItems = [
+    { to: "/product/addRams", label: "Add / Manage RAM", color: K.violet },
+    { to: "/product/addSize", label: "Add / Manage Size", color: K.pink },
+    { to: "/product/addWeight", label: "Add / Manage Weight", color: K.cyan },
+  ];
+
+  const catalogItems = [
+    { to: "/category/list", label: "Categories", color: K.indigo },
+    { to: "/subCategory/list", label: "Sub Categories", color: K.blue },
+  ];
+
+  const bannerItems = [
+    { to: "/banners/management", label: "Banners Hub", color: K.teal },
+    { to: "/bannerV1/list", label: "Home Banners V1", color: K.cyan },
+    { to: "/bannerlist2/List", label: "Home Banners V2", color: K.indigo },
+  ];
+
+  const sliderItems = [
+    { to: "/homeSlider/list", label: "Home Slider", color: K.lime },
+  ];
+
+  const goMarketItems = [
+    { to: "/go-market/markets", label: "Manage Markets", color: K.orange },
+    { to: "/go-market/categories", label: "Categories", color: K.orange },
+    { to: "/go-market/subcategories", label: "Parent Categories", color: K.orange },
+    { to: "/go-market/subsubcategories", label: "Sub Sub Categories", color: K.orange },
+    { to: "/go-market/grocery-shops", label: "Grocery Shops", color: K.orange },
+    { to: "/go-market/restaurants", label: "Restaurants", color: K.orange },
+    { to: "/go-market/products", label: "Grocery Products", color: K.orange },
+    { to: "/go-market/menus", label: "Menus", color: K.orange },
+    { to: "/go-market/items", label: "Restaurant Items", color: K.orange },
+    { to: "/go-market/owners", label: "Shop Owners", color: K.orange },
+    { to: "/commerce-settings", label: "Fees & Collections", color: K.orange },
+  ];
+
+  const attrGroupEl = canManageProducts ? renderGroup("attributes", TbAdjustments, "Product Attributes", K.violet, attributeItems) : null;
+  const catalogGroupEl = isAdmin ? renderGroup("catalog", TbCategory, "Catalog", K.indigo, catalogItems) : null;
+  const bannerGroupEl = isAdmin ? renderGroup("banners", MdOutlinePermMedia, "Banners", K.teal, bannerItems) : null;
+  const sliderGroupEl = isAdmin ? renderGroup("media", MdOutlineViewCarousel, "Sliders", K.lime, sliderItems) : null;
+  const goMarketGroupEl = isAdmin ? renderGroup("goMarket", IoStorefrontOutline, "Go Market", K.orange, goMarketItems) : null;
+
+  const mainItems = [
+    nav("/", RxDashboard, "Dashboard", K.blue),
+    canManageProducts ? nav("/products", RiProductHuntLine,
+      isGrocerySeller ? "My Grocery Products" : isRestaurantSeller ? "My Menu Items" : isSeller ? "My Products" : "Products", K.orange) : null,
+    (isAdmin || isViceAdmin || isSeller) ? nav("/orders", IoBagCheckOutline, isMarketSeller ? "Market Orders" : isSeller ? "My Orders" : "All Orders", K.green) : null,
+    isAdmin ? nav("/order-analytics", TbChartLine, "Order Analytics", K.pink) : null,
+    isAdmin ? nav("/reviews", MdOutlineRateReview, "All Reviews", K.amber) : null,
+    isSeller ? nav("/reviews", MdOutlineRateReview, "My Reviews", K.amber) : null,
+  ].filter(Boolean);
+
+  const mgmtItems = isAdmin ? [
+    nav("/users", FiUsers, "Users & Sellers", K.violet),
+    nav("/riders", FiUsers, "Delivery Riders", K.cyan),
+    nav("/coupons", MdLocalOffer, "Coupons", K.pink),
+    catalogGroupEl,
+  ].filter(Boolean) : [];
+
+  const contentItems = isAdmin ? [
+    nav("/blog/list", MdOutlineArticle, "Blog Posts", K.purple),
+    nav("/manageLogo", IoImageOutline, "Manage Logo", K.rose),
+    bannerGroupEl,
+    sliderGroupEl,
+  ].filter(Boolean) : [];
+
+  const financeItems = isAdmin ? [
+    nav("/wallet/transactions", IoWalletOutline, "Wallet Requests", K.emerald),
+    nav("/commission-configuration", MdOutlinePercent, "Commission Config", K.indigo),
+  ].filter(Boolean) : [];
+
+  const sellerItems = isSeller ? [
+    isMarketSeller ? nav("/coupons", MdLocalOffer, "Coupons & Discounts", K.pink) : null,
+    isMarketSeller ? nav("/riders", FiUsers, "Delivery Riders", K.cyan) : null,
+    isGoMarketSeller ? nav("/seller/store-ops", IoStorefrontOutline, isRestaurantSeller ? "Kitchen Operations" : "Store Operations", K.orange) : null,
+    isGoMarketSeller ? nav(isRestaurantSeller ? "/seller/go-market/restaurant" : "/seller/go-market/shop", IoStorefrontOutline, isRestaurantSeller ? "Restaurant Profile" : "Shop Profile", K.violet) : null,
+    isGoMarketSeller ? nav("/coupons", MdLocalOffer, "Coupons & Offers", K.pink) : null,
+    (!isGoMarketSeller && !isMarketSeller) ? nav("/seller/store-profile", IoStorefrontOutline, "Store Profile", K.orange) : null,
+    nav("/wallet/transactions", IoWalletOutline, "Wallet & Transactions", K.emerald),
+  ].filter(Boolean) : [];
+
+  const riderItems = isDeliveryRider ? [
+    nav("/orders", IoBagCheckOutline, "Available Orders", K.green),
+    nav("/wallet/transactions", IoWalletOutline, "Earnings & Wallet", K.emerald),
+    nav("/profile", FiUsers, "My Profile", K.violet),
+  ].filter(Boolean) : [];
+
+  const viceItems = isViceAdmin ? [
+    nav("/users", FiUsers, "Users Info", K.violet),
+    nav("/profile", FiUsers, "My Profile", K.cyan),
+  ].filter(Boolean) : [];
+
+  const hasAnyResult = (
+    mainItems.length + (attrGroupEl ? 1 : 0) + mgmtItems.length +
+    contentItems.length + (goMarketGroupEl ? 1 : 0) + financeItems.length +
+    sellerItems.length + riderItems.length + viceItems.length
+  ) > 0;
+
   return (
     <>
       <style>{CSS}</style>
 
-      {/* Overlay sirf mobile pe; hamesha render hota hai taaki fade in/out smooth rahe */}
       {isMobile && <div className={`sb-overlay${isOpen ? " show" : ""}`} onClick={closeSidebar} aria-hidden="true" />}
 
       <aside
@@ -316,126 +540,150 @@ const Sidebar = () => {
       >
         <div className="sb-inner">
 
-          {/* Logo + close (mobile) */}
+          {/* Logo + close */}
           <div className="sb-top">
-            <Link to="/" onClick={closeSidebar}><img src={localStorage.getItem("logo")} className="md:min-w-[170px]" alt="logo" /></Link>
-            <button type="button" className="sb-close" onClick={closeSidebar} aria-label="Close menu"><FiX size={17} /></button>
+            <Link to="/" onClick={closeSidebar}>
+              <img src={localStorage.getItem("logo")} className="md:min-w-[160px]" alt="ZeeDaddy logo" />
+            </Link>
+            <button type="button" className="sb-close" onClick={closeSidebar} aria-label="Close menu"><FiX size={16} /></button>
           </div>
 
           {/* Role Badge */}
-          <Link to="/profile" className="sb-role" onClick={closeSidebar}>
-            <small>Signed in as</small>
+          <Link to="/profile" className="sb-role" style={{ backgroundImage: roleGrad }} onClick={closeSidebar}>
+            <small>Workspace</small>
             <b>{roleLabels[userRole] || "👤 Control Panel"}</b>
           </Link>
 
+          {/* Role-Aware Quick Actions */}
+          <div className="sb-qbar">
+            {quickActions.map((qa) => {
+              const Icon = qa.icon;
+              if (qa.onClick) {
+                return (
+                  <button key={qa.label} type="button" className="sb-qbtn" style={{ "--qc": qa.color }} onClick={qa.onClick}>
+                    <Icon size={13} />
+                    <span>{qa.label}</span>
+                  </button>
+                );
+              }
+              return (
+                <Link key={qa.label} to={qa.to} onClick={() => handleNavClick(qa.to)} className="sb-qbtn" style={{ "--qc": qa.color }}>
+                  {navigatingTo === qa.to ? <span className="zd-inline-spin" style={{ width: 13, height: 13 }} /> : <Icon size={13} />}
+                  <span>{qa.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Live Menu Search */}
+          <div className="sb-search">
+            <FiSearch className="sb-search-ico" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search menu, RAM, Size…"
+              aria-label="Filter sidebar menu"
+            />
+            {query && (
+              <button type="button" className="sb-search-clr" onClick={() => setQuery("")} aria-label="Clear filter">×</button>
+            )}
+          </div>
+
           {/* Navigation */}
           <ul className="sb-nav">
-            <GroupLabel label="Main" />
-            {nav("/", RxDashboard, "Dashboard", K.blue)}
-            {(isAdmin || (isSeller && !isMarketSeller)) &&
-              nav("/products", RiProductHuntLine,
-                isGrocerySeller ? "My Grocery Products" : isRestaurantSeller ? "My Menu Items" : isSeller ? "My Products" : "Products", K.orange)}
-            {(isAdmin || isViceAdmin || isSeller) && nav("/orders", IoBagCheckOutline, isMarketSeller ? "Market Orders" : isSeller ? "My Orders" : "All Orders", K.green)}
-            {isAdmin && nav("/reviews", MdOutlineRateReview, "All Reviews", K.amber)}
-            {isSeller && nav("/reviews", MdOutlineRateReview, "My Reviews", K.amber)}
+            {!hasAnyResult && <li className="sb-no-match">No menu item matches “{query}”</li>}
 
-            {isAdmin && (
+            {mainItems.length > 0 && (
+              <>
+                <GroupLabel
+                  label="Main"
+                  right={isAdmin && !q ? (
+                    <button type="button" className="sb-exp-btn" onClick={toggleAllGroups}>
+                      {allExpanded ? "Collapse" : "Expand"}
+                    </button>
+                  ) : null}
+                />
+                {mainItems}
+              </>
+            )}
+
+            {attrGroupEl && (
+              <>
+                <GroupLabel label="Product Attributes" />
+                {attrGroupEl}
+              </>
+            )}
+
+            {mgmtItems.length > 0 && (
               <>
                 <GroupLabel label="Management" />
-                {nav("/users", FiUsers, "Users & Sellers", K.violet)}
-                {nav("/riders", FiUsers, "Delivery Riders", K.cyan)}
-                {nav("/coupons", MdLocalOffer, "Coupons", K.pink)}
-
-                <CollapseGroup icon={TbCategory} label="Catalog" color={K.indigo} open={openGroups.catalog} onToggle={() => toggleGroup("catalog")}>
-                  {sub("/category/list", "Categories", K.indigo)}
-                  {sub("/subCategory/list", "Sub Categories", K.indigo)}
-                </CollapseGroup>
-
-                <GroupLabel label="Content" />
-                {nav("/blog/list", MdOutlineArticle, "Blog Posts", K.purple)}
-                {nav("/manageLogo", IoImageOutline, "Manage Logo", K.rose)}
-
-                <GroupLabel label="Banners & Sliders" />
-                <CollapseGroup icon={MdOutlinePermMedia} label="Banners" color={K.teal} open={openGroups.banners} onToggle={() => toggleGroup("banners")}>
-                  {sub("/banners/management", "Banners Management", K.teal)}
-                  {sub("/bannerlist2/List", "Home Banners V2", K.teal)}
-                  {sub("/banners/sidebar", "Sidebar Banners", K.teal)}
-                  {sub("/banners/category", "Category Banners", K.teal)}
-                  {sub("/banners/offer", "Offer Banners", K.teal)}
-                  {sub("/banners/footer", "Footer Banners", K.teal)}
-                </CollapseGroup>
-
-                <CollapseGroup icon={MdOutlineViewCarousel} label="Sliders" color={K.lime} open={openGroups.media} onToggle={() => toggleGroup("media")}>
-                  {sub("/homeSlider/list", "Home Slider", K.lime)}
-                  {sub("/slider/deals", "Deals Slider", K.lime)}
-                  {sub("/slider/featured", "Featured Slider", K.lime)}
-                </CollapseGroup>
-
-                <GroupLabel label="Go Market" />
-                <CollapseGroup icon={IoStorefrontOutline} label="Go Market" color={K.orange} open={openGroups.goMarket} onToggle={() => toggleGroup("goMarket")}>
-                  {sub("/go-market/markets", "Manage Markets", K.orange)}
-                  {sub("/go-market/categories", "Categories", K.orange)}
-                  {sub("/go-market/subcategories", "Parent Categories", K.orange)}
-                  {sub("/go-market/subsubcategories", "Sub Sub Categories", K.orange)}
-                  {sub("/go-market/grocery-shops", "Grocery Shops", K.orange)}
-                  {sub("/go-market/restaurants", "Restaurants", K.orange)}
-                  {sub("/go-market/products", "Grocery Products", K.orange)}
-                  {sub("/go-market/menus", "Menus", K.orange)}
-                  {sub("/go-market/items", "Restaurant Items", K.orange)}
-                  {sub("/go-market/owners", "Shop Owners", K.orange)}
-                  {sub("/commerce-settings", "Fees & Collections", K.orange)}
-                </CollapseGroup>
-
-                <GroupLabel label="Finance" />
-                {nav("/wallet/transactions", IoWalletOutline, "Wallet Requests", K.emerald)}
+                {mgmtItems}
               </>
             )}
 
-            {isSeller && (
+            {contentItems.length > 0 && (
+              <>
+                <GroupLabel label="Content & Media" />
+                {contentItems}
+              </>
+            )}
+
+            {goMarketGroupEl && (
+              <>
+                <GroupLabel label="Go Market" />
+                {goMarketGroupEl}
+              </>
+            )}
+
+            {financeItems.length > 0 && (
+              <>
+                <GroupLabel label="Finance" />
+                {financeItems}
+              </>
+            )}
+
+            {sellerItems.length > 0 && (
               <>
                 <GroupLabel label={isGoMarketSeller ? "Quick Commerce" : isMarketSeller ? "My Market" : "My Store"} />
-                {isMarketSeller && (
-                  <>
-                    {nav("/coupons", MdLocalOffer, "Coupons & Discounts", K.pink)}
-                    {nav("/riders", FiUsers, "Delivery Riders", K.cyan)}
-                  </>
-                )}
-                {isGoMarketSeller && (
-                  <>
-                    {nav("/seller/store-ops", IoStorefrontOutline, isRestaurantSeller ? "Kitchen Operations" : "Store Operations", K.orange)}
-                    {nav(isRestaurantSeller ? "/seller/go-market/restaurant" : "/seller/go-market/shop", IoStorefrontOutline,
-                      isRestaurantSeller ? "Restaurant Profile (GoMarket)" : "Shop Profile (GoMarket)", K.violet)}
-                    {nav("/coupons", MdLocalOffer, "Coupons & Offers", K.pink)}
-                  </>
-                )}
-                {!isGoMarketSeller && !isMarketSeller && nav("/seller/store-profile", IoStorefrontOutline, "Store Profile", K.orange)}
-                {nav("/wallet/transactions", IoWalletOutline, "Wallet & Transactions", K.emerald)}
+                {sellerItems}
               </>
             )}
 
-            {isDeliveryRider && (
+            {riderItems.length > 0 && (
               <>
                 <GroupLabel label="Delivery" />
-                {nav("/orders", IoBagCheckOutline, "Available Orders", K.green)}
-                {nav("/wallet/transactions", IoWalletOutline, "Earnings & Wallet", K.emerald)}
-                {nav("/profile", FiUsers, "My Profile", K.violet)}
+                {riderItems}
               </>
             )}
 
-            {isViceAdmin && (
+            {viceItems.length > 0 && (
               <>
-                <GroupLabel label="View Only" />
-                {nav("/users", FiUsers, "Users Info", K.violet)}
-                <GroupLabel label="Account" />
-                {nav("/profile", FiUsers, "My Profile", K.cyan)}
+                <GroupLabel label="Vice Admin" />
+                {viceItems}
               </>
             )}
           </ul>
 
-          {/* Logout */}
+          {/* Account card + Logout */}
           <div className="sb-foot">
+            {context?.userData && (
+              <Link to="/profile" onClick={closeSidebar} className="sb-user-card">
+                <div className="sb-uav">
+                  {context.userData.avatar ? (
+                    <img src={context.userData.avatar} alt="" />
+                  ) : getInitials(context.userData.name)}
+                  <span className="sb-udot" />
+                </div>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div className="sb-uname">{context.userData.name || "Account"}</div>
+                  <div className="sb-uemail">{context.userData.email || ""}</div>
+                </div>
+              </Link>
+            )}
+            <PwaInstallButton compact />
             <button onClick={logout} className="sb-logout">
-              <IoMdLogOut size={17} />
+              <IoMdLogOut size={16} />
               <span>Logout</span>
             </button>
           </div>

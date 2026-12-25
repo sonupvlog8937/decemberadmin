@@ -1,170 +1,145 @@
 import React, { useContext, useState } from 'react';
 import { FaRegImages } from "react-icons/fa6";
-import { uploadImage, uploadImages } from '../../utils/api.js';
+import { uploadImages } from '../../utils/api.js';
+import { compressImageFile } from '../../utils/compressImage.js';
 import { MyContext } from '../../App';
 import CircularProgress from '@mui/material/CircularProgress';
 
+const VALID_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/svg+xml",
+]);
 
 const UploadBox = (props) => {
-    const [previews, setPreviews] = useState([]);
-    const [uploading, setUploading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
+  const context = useContext(MyContext);
 
-    const context = useContext(MyContext);
+  const processFiles = async (fileList, apiEndPoint) => {
+    try {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
 
-    // Image compression function
-    const compressImage = (file, maxSizeKB = 300) => {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = (event) => {
-                const img = new Image();
-                img.src = event.target.result;
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    const ctx = canvas.getContext('2d');
+      setUploading(true);
+      const formdata = new FormData();
 
-                    // Calculate new dimensions while maintaining aspect ratio
-                    let width = img.width;
-                    let height = img.height;
-                    const MAX_WIDTH = 1920;
-                    const MAX_HEIGHT = 1920;
-
-                    if (width > height) {
-                        if (width > MAX_WIDTH) {
-                            height *= MAX_WIDTH / width;
-                            width = MAX_WIDTH;
-                        }
-                    } else {
-                        if (height > MAX_HEIGHT) {
-                            width *= MAX_HEIGHT / height;
-                            height = MAX_HEIGHT;
-                        }
-                    }
-
-                    canvas.width = width;
-                    canvas.height = height;
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    // Start with quality 0.8 and reduce until target size is met
-                    let quality = 0.8;
-                    const tryCompress = () => {
-                        canvas.toBlob(
-                            (blob) => {
-                                if (!blob) {
-                                    reject(new Error('Image compression failed'));
-                                    return;
-                                }
-
-                                const sizeKB = blob.size / 1024;
-                                console.log(`🖼️ Compressed size: ${sizeKB.toFixed(2)}KB at quality ${quality}`);
-
-                                // If size is acceptable or quality is too low, use this version
-                                if (sizeKB <= maxSizeKB || quality <= 0.3) {
-                                    const compressedFile = new File([blob], file.name, {
-                                        type: 'image/jpeg',
-                                        lastModified: Date.now(),
-                                    });
-                                    console.log(`✅ Final compressed size: ${(compressedFile.size / 1024).toFixed(2)}KB`);
-                                    resolve(compressedFile);
-                                } else {
-                                    // Reduce quality and try again
-                                    quality -= 0.1;
-                                    tryCompress();
-                                }
-                            },
-                            'image/jpeg',
-                            quality
-                        );
-                    };
-
-                    tryCompress();
-                };
-                img.onerror = () => reject(new Error('Failed to load image'));
-            };
-            reader.onerror = () => reject(new Error('Failed to read file'));
-        });
-    };
-
-    const onChangeFile = async (e, apiEndPoint) => {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (!file || !VALID_TYPES.has(file.type)) {
+          context?.alertBox?.("error", "Please select a valid JPG, PNG, WebP or SVG image file.");
+          setUploading(false);
+          return;
+        }
 
         try {
-            setPreviews([]);
-            const files = e.target.files;
-
-            setUploading(true);
-
-            const formdata = new FormData();
-
-            for (var i = 0; i < files.length; i++) {
-
-                if (files[i] && (files[i].type === "image/jpeg" || files[i].type === "image/jpg" ||
-                    files[i].type === "image/png" ||
-                    files[i].type === "image/webp" ||  files[i].type === "image/svg+xml")
-                ) {
-
-                    const file = files[i];
-                    const originalSizeKB = (file.size / 1024).toFixed(2);
-                    console.log(`📁 Original size: ${originalSizeKB}KB`);
-
-                    // Compress image before uploading
-                    try {
-                        const compressedFile = await compressImage(file, 300); // Target 300KB max
-                        formdata.append('images', compressedFile);
-                        console.log(`✅ Image ${i + 1} compressed and added to upload`);
-                    } catch (compressionError) {
-                        console.error('❌ Compression failed, using original:', compressionError);
-                        formdata.append('images', file); // Fallback to original if compression fails
-                    }
-
-
-                } else {
-                    context.alertBox("error", "Please select a valid JPG , PNG or webp image file.");
-                    setUploading(false);
-                    return false;
-                }
-            }
-
-            uploadImages(apiEndPoint, formdata).then((res) => {
-                setUploading(false);
-                props.setPreviewsFun(res?.data?.images);
-                // Reset file input
-                e.target.value = '';
-            })
-
-        } catch (error) {
-            console.log(error);
-            setUploading(false);
+          const compressedFile = await compressImageFile(file, { minKB: 100, maxKB: 200 });
+          formdata.append('images', compressedFile);
+        } catch (compressionError) {
+          console.error('Compression failed, using original:', compressionError);
+          formdata.append('images', file);
         }
+      }
+
+      const res = await uploadImages(apiEndPoint, formdata);
+      if (Array.isArray(res?.data?.images) && res.data.images.length) {
+        props.setPreviewsFun(res.data.images);
+      } else if (res?.data?.error || res?.error) {
+        context?.alertBox?.("error", res?.data?.message || res?.message || "Image upload failed.");
+      }
+    } catch (error) {
+      console.log(error);
+      context?.alertBox?.("error", "Image upload failed. Please try again.");
+    } finally {
+      setUploading(false);
     }
+  };
 
+  const onChangeFile = async (e, apiEndPoint) => {
+    await processFiles(e.target.files, apiEndPoint);
+    e.target.value = '';
+  };
 
-    return (
-        <div className='uploadBox p-3 rounded-md overflow-hidden border border-dashed border-[rgba(0,0,0,0.3)] h-[150px] w-[100%] bg-gray-100 cursor-pointer hover:bg-gray-200 flex items-center justify-center flex-col relative'>
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!uploading) setIsDragOver(true);
+  };
 
-            {
-                uploading === true ? <>
-                <CircularProgress />
-                <h4 className="text-center">Uploading...</h4>
-                </> :
-                    <>
-                        <FaRegImages className='text-[40px] opacity-35 pointer-events-none' />
-                        <h4 className='text-[14px] pointer-events-none'>Image Upload</h4>
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+  };
 
-                        <input type="file" accept='image/*' multiple={props.multiple !== undefined ? props.multiple : false} className='absolute top-0 left-0 w-full h-full z-50 opacity-0'
-                            onChange={(e) =>
-                                onChangeFile(e, props?.url)
-                            }
-                            name={props?.name}
-                        />
+  const handleDrop = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+    if (uploading) return;
+    await processFiles(e.dataTransfer?.files, props?.url);
+  };
 
-                    </>
-
-            }
-
-
-        </div>
-    )
-}
-
+  return (
+    <div
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      className="uploadBox p-3 overflow-hidden h-[150px] w-full cursor-pointer flex items-center justify-center flex-col relative transition-all"
+      style={{
+        borderRadius: 5,
+        border: isDragOver ? '1.5px dashed #ec4899' : '1.5px dashed #94a3b8',
+        background: isDragOver
+          ? 'linear-gradient(135deg, #eef2ff 0%, #fdf2f8 100%)'
+          : 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)',
+        boxShadow: isDragOver ? '0 0 0 3px rgba(236,72,153,0.14)' : 'none',
+      }}
+    >
+      {uploading ? (
+        <>
+          <CircularProgress size={26} style={{ color: '#4f46e5' }} />
+          <h4 className="text-center text-[11.5px] font-[700] text-indigo-700 mt-2">
+            Compressing &amp; Uploading...
+          </h4>
+        </>
+      ) : (
+        <>
+          <div
+            className="pointer-events-none flex items-center justify-center mb-1.5"
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 4,
+              background: isDragOver
+                ? 'linear-gradient(135deg, #6366f1, #ec4899)'
+                : '#eef2ff',
+              color: isDragOver ? '#fff' : '#4f46e5',
+            }}
+          >
+            <FaRegImages className="text-[19px]" />
+          </div>
+          <h4 className="text-[12.5px] font-[700] text-slate-800 pointer-events-none text-center">
+            {isDragOver ? 'Drop image here' : props.label || "Image Upload"}
+          </h4>
+          {props.subLabel !== false && (
+            <span className="text-[10px] text-slate-500 pointer-events-none text-center mt-0.5 leading-tight">
+              {props.subLabel || "Drag & drop or click • Auto 100–200 KB"}
+            </span>
+          )}
+          <input
+            type="file"
+            accept="image/*"
+            multiple={props.multiple !== undefined ? props.multiple : false}
+            className="absolute top-0 left-0 w-full h-full z-50 opacity-0 cursor-pointer"
+            onChange={(e) => onChangeFile(e, props?.url)}
+            name={props?.name}
+          />
+        </>
+      )}
+    </div>
+  );
+};
 
 export default UploadBox;

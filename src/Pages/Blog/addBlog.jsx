@@ -1,182 +1,224 @@
-import React, { useContext } from 'react'
-import UploadBox from '../../Components/UploadBox';
-import { IoMdClose } from "react-icons/io";
-import { Button } from '@mui/material';
-import { FaCloudUploadAlt } from "react-icons/fa";
-import { useState } from 'react';
-import { deleteImages, postData } from '../../utils/api';
-import { MyContext } from '../../App';
-import CircularProgress from '@mui/material/CircularProgress';
+import React, { useContext, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Editor from 'react-simple-wysiwyg';
+import { FiBookOpen, FiClock, FiFileText, FiImage } from 'react-icons/fi';
+import { deleteImages, postData } from '../../utils/api';
+import { MyContext } from '../../App';
+import {
+  ModalField,
+  ModalFormShell,
+  ModalMediaManager,
+  crispInputStyle,
+} from '../../Components/AdminModalKit';
+
+const stripHtml = (html = '') =>
+  String(html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
 const AddBlog = () => {
+  const [title, setTitle] = useState('');
+  const [html, setHtml] = useState('');
+  const [previews, setPreviews] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
 
-    const [formFields, setFormFields] = useState({
-        title: "",
-        images: [],
-        description: ""
-    })
+  const navigate = useNavigate();
+  const context = useContext(MyContext);
 
-    const [previews, setPreviews] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const [html, setHtml] = useState('');
+  const plainText = useMemo(() => stripHtml(html), [html]);
+  const wordCount = useMemo(
+    () => (plainText ? plainText.split(/\s+/).filter(Boolean).length : 0),
+    [plainText]
+  );
+  const readingMinutes = Math.max(1, Math.ceil(wordCount / 200));
 
-    const history = useNavigate();
+  const handleClose = () => {
+    context?.setIsOpenFullScreenPanel?.({ open: false });
+  };
 
-    const context = useContext(MyContext);
+  const handleReset = () => {
+    setTitle('');
+    setHtml('');
+    setPreviews([]);
+  };
 
-    const onChangeInput = (e) => {
-        const { name, value } = e.target;
-        setFormFields(() => {
-            return {
-                ...formFields,
-                [name]: value
-            }
-        })
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const cleanTitle = title.trim();
+
+    if (!cleanTitle) {
+      context?.alertBox?.('error', 'Please enter blog title');
+      return;
+    }
+    if (!plainText) {
+      context?.alertBox?.('error', 'Please write blog content description');
+      return;
+    }
+    if (previews.length === 0) {
+      context?.alertBox?.('error', 'Please upload at least one blog cover image');
+      return;
     }
 
-    const setPreviewsFun = (previewsArr) => {
-        const imgArr = previews;
-        for (let i = 0; i < previewsArr.length; i++) {
-            imgArr.push(previewsArr[i])
-        }
+    setIsLoading(true);
+    try {
+      const res = await postData('/api/blog/add', {
+        title: cleanTitle,
+        description: html,
+        images: previews,
+      });
 
-        setPreviews([])
-        setTimeout(() => {
-            setPreviews(imgArr)
-            formFields.images = imgArr
-        }, 10);
+      if (res?.error === true) {
+        context?.alertBox?.('error', res?.message || 'Failed to publish blog');
+        return;
+      }
+
+      context?.alertBox?.('success', res?.message || 'Blog published successfully');
+      context?.getCat?.();
+      handleClose();
+      navigate('/blog/list');
+    } catch (err) {
+      console.error('Create blog error:', err);
+      context?.alertBox?.('error', 'Unable to publish blog. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
+  };
 
-    const removeImg = (image, index) => {
-        var imageArr = [];
-        imageArr = previews;
-        deleteImages(`/api/category/deteleImage?img=${image}`).then((res) => {
-            imageArr.splice(index, 1);
+  return (
+    <ModalFormShell
+      badge="Content Studio"
+      badgeIcon={<FiBookOpen size={12} />}
+      title="Write New Blog Post"
+      subtitle="Craft SEO-friendly articles with live reading time and card preview."
+      gradient="linear-gradient(120deg, #0ea5e9 0%, #6366f1 50%, #ec4899 100%)"
+      submitLabel="Publish Blog"
+      isLoading={isLoading}
+      onSubmit={handleSubmit}
+      onCancel={handleClose}
+      onReset={handleReset}
+      footerInfo={`${wordCount} words • ~${readingMinutes} min read • ${previews.length} cover image${previews.length === 1 ? '' : 's'}`}
+    >
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1.55fr) minmax(280px, 1fr)',
+          gap: 14,
+          alignItems: 'start',
+        }}
+      >
+        <div className="ak-card" style={{ '--cc': '#6366f1', borderRadius: 6, marginBottom: 0 }}>
+          <div className="ak-card-head">
+            <div>
+              <h2 className="ak-card-title">
+                <FiFileText style={{ color: '#6366f1' }} /> Article Editor
+              </h2>
+              <p className="ak-card-sub">Title, formatted content, and cover gallery.</p>
+            </div>
+            <span className="ak-chip sky" style={{ borderRadius: 4 }}>
+              <FiClock /> ~{readingMinutes} min read
+            </span>
+          </div>
+          <div className="ak-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 15 }}>
+            <ModalField label="Blog Title" required counter={`${title.trim().length}/120`}>
+              <input
+                type="text"
+                maxLength={120}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Top 10 Festive Shopping Picks This Season"
+                style={crispInputStyle}
+              />
+            </ModalField>
 
-            setPreviews([]);
-            setTimeout(() => {
-                setPreviews(imageArr);
-                formFields.images = imageArr
-            }, 100);
+            <ModalField
+              label="Content / Description"
+              required
+              counter={`${wordCount} words • ${plainText.length} chars`}
+            >
+              <div style={{ border: '1px solid #cbd5e1', borderRadius: 4, overflow: 'hidden' }}>
+                <Editor
+                  value={html}
+                  onChange={(e) => setHtml(e.target.value)}
+                  containerProps={{ style: { resize: 'vertical', border: 'none', minHeight: 220 } }}
+                />
+              </div>
+            </ModalField>
 
-        })
-    }
+            <ModalField label="Blog Cover Image" required hint="First image is shown as the article thumbnail.">
+              <ModalMediaManager
+                images={previews}
+                onChange={setPreviews}
+                uploadUrl="/api/blog/uploadImages"
+                deleteImageFn={deleteImages}
+                deleteUrlBase="/api/category/deteleImage"
+                multiple={true}
+                maxImages={6}
+                accent="#6366f1"
+                label="Upload Cover Image"
+                aspectRatio="16 / 10"
+                alertBox={context?.alertBox}
+              />
+            </ModalField>
+          </div>
+        </div>
 
-
-    const onChangeDescription=(e)=>{
-        setHtml(e.target.value);
-        formFields.description = e.target.value;
-    }
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-
-        setIsLoading(true);
-
-        console.log(formFields)
-
-        if (formFields.title === "") {
-            context.alertBox("error", "Please enter title");
-            setIsLoading(false);
-            return false
-        }
-
-
-        if (formFields.description === "") {
-            context.alertBox("error", "Please enter description");
-            setIsLoading(false);
-            return false
-        }
-
-        if (previews?.length === 0) {
-            context.alertBox("error", "Please select category image");
-            setIsLoading(false);
-            return false
-        }
-
-        postData("/api/blog/add", formFields).then((res) => {
-
-            setTimeout(() => {
-                setIsLoading(false);
-                context.setIsOpenFullScreenPanel({
-                    open: false,
-                })
-                context?.getCat();
-                history("/blog/list")
-            }, 2500);
-        })
-    }
-
-    return (
-        <section className='p-5 bg-gray-50'>
-            <form className='form py-1 p-1 md:p-8 md:py-1' onSubmit={handleSubmit}>
-                <div className='scroll max-h-[72vh] overflow-y-scroll pr-4 pt-4'>
-                    <div className='grid grid-cols-1 mb-3'>
-                        <div className='col w-[100%]'>
-                            <h3 className='text-[14px] font-[500] mb-1 text-black'> Title</h3>
-                            <input type="text" className='w-full h-[40px] border border-[rgba(0,0,0,0.2)] focus:outline-none focus:border-[rgba(0,0,0,0.4)] rounded-sm p-3 text-sm' name="title" value={formFields.title} onChange={onChangeInput}
-                            />
-                        </div>
-                    </div>
-
-
-                    <div className='grid grid-cols-1 mb-3'>
-                        <div className='col w-[100%]'>
-                            <h3 className='text-[14px] font-[500] mb-1 text-black'> Description</h3>
-                            <Editor value={html} onChange={onChangeDescription}  containerProps={{ style: { resize: 'vertical' } }}/>
-                          
-                        </div>
-                    </div>
-
-                    <br />
-
-                    <h3 className='text-[18px] font-[500] mb-1 text-black'>Image</h3>
-                    <br />
-                    <div className="grid grid-cols-2 md:grid-cols-7 gap-4">
-                        {
-                            previews?.length !== 0 && previews?.map((image, index) => {
-                                return (
-                                    <div className="uploadBoxWrapper relative" key={index}>
-
-                                        <span className='absolute w-[20px] h-[20px] rounded-full  overflow-hidden bg-red-700 -top-[5px] -right-[5px] flex items-center justify-center z-50 cursor-pointer' onClick={() => removeImg(image, index)}><IoMdClose className='text-white text-[17px]' /></span>
-
-
-                                        <div className='uploadBox p-0 rounded-md overflow-hidden border border-dashed border-[rgba(0,0,0,0.3)] h-[150px] w-[100%] bg-gray-100 cursor-pointer hover:bg-gray-200 flex items-center justify-center flex-col relative'>
-
-                                            <img src={image} className='w-100' />
-                                        </div>
-                                    </div>
-                                )
-                            })
-                        }
-
-
-                        <UploadBox multiple={true} name="images" url="/api/blog/uploadImages" setPreviewsFun={setPreviewsFun} />
-                    </div>
+        <div className="ak-card" style={{ '--cc': '#ec4899', borderRadius: 6, marginBottom: 0 }}>
+          <div className="ak-card-head">
+            <div>
+              <h2 className="ak-card-title">
+                <FiImage style={{ color: '#ec4899' }} /> Live Card Preview
+              </h2>
+              <p className="ak-card-sub">Storefront blog listing appearance.</p>
+            </div>
+          </div>
+          <div className="ak-card-body">
+            <div
+              style={{
+                border: '1px solid #e2e8f0',
+                borderRadius: 5,
+                overflow: 'hidden',
+                background: '#fff',
+              }}
+            >
+              <div
+                style={{
+                  aspectRatio: '16 / 10',
+                  background: 'linear-gradient(135deg, #e0f2fe, #ede9fe)',
+                  display: 'grid',
+                  placeItems: 'center',
+                  overflow: 'hidden',
+                }}
+              >
+                {previews[0] ? (
+                  <img
+                    src={previews[0]}
+                    alt={title || 'Blog cover'}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <FiImage size={34} color="#94a3b8" />
+                )}
+              </div>
+              <div style={{ padding: 13 }}>
+                <div style={{ display: 'flex', gap: 6, marginBottom: 7 }}>
+                  <span className="ak-chip" style={{ borderRadius: 4 }}>Blog</span>
+                  <span className="ak-chip slate" style={{ borderRadius: 4 }}>
+                    <FiClock size={10} /> {readingMinutes} min
+                  </span>
                 </div>
-
-                <br />
-
-                <br />
-                <div className='w-[250px]'>
-                    <Button type="submit" className="btn-blue btn-lg w-full flex gap-2">
-                        {
-                            isLoading === true ? <CircularProgress color="inherit" />
-                                :
-                                <>
-                                    <FaCloudUploadAlt className='text-[25px] text-white' />
-                                    Publish and View
-                                </>
-                        }
-                    </Button>
-                </div>
-
-
-            </form>
-        </section>
-    )
-}
+                <h3 style={{ margin: '0 0 6px', fontSize: 14.5, fontWeight: 800, color: '#0f172a', lineHeight: 1.35 }}>
+                  {title.trim() || 'Your engaging blog headline will appear here'}
+                </h3>
+                <p style={{ margin: 0, fontSize: 12, color: '#64748b', lineHeight: 1.5 }}>
+                  {plainText
+                    ? `${plainText.slice(0, 140)}${plainText.length > 140 ? '...' : ''}`
+                    : 'Start writing your post to see a live excerpt preview.'}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ModalFormShell>
+  );
+};
 
 export default AddBlog;

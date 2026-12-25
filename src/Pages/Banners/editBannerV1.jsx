@@ -1,376 +1,393 @@
-import React, { useState } from 'react'
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
-import { useContext } from 'react';
-import { MyContext } from '../../App';
-import UploadBox from '../../Components/UploadBox';
-import { useNavigate } from 'react-router-dom';
 import CircularProgress from '@mui/material/CircularProgress';
-import { FaCloudUploadAlt } from "react-icons/fa";
-import { Button } from '@mui/material';
-import { IoMdClose } from "react-icons/io";
-import { deleteImages, editData, fetchDataFromApi, postData } from '../../utils/api';
-import { useEffect } from 'react';
+import { FiAlignLeft, FiAlignRight, FiEdit3, FiImage } from 'react-icons/fi';
+import { deleteImages, editData, fetchDataFromApi } from '../../utils/api';
+import { MyContext } from '../../App';
+import {
+  ModalField,
+  ModalFormShell,
+  ModalMediaManager,
+  crispInputStyle,
+  crispSelectSx,
+} from '../../Components/AdminModalKit';
 
 export const EditBannerV1 = () => {
+  const [bannerTitle, setBannerTitle] = useState('');
+  const [price, setPrice] = useState('');
+  const [catId, setCatId] = useState('');
+  const [subCatId, setSubCatId] = useState('');
+  const [thirdsubCatId, setThirdsubCatId] = useState('');
+  const [alignInfo, setAlignInfo] = useState('left');
+  const [previews, setPreviews] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
 
-    const [formFields, setFormFields] = useState({
-        catId: '',
-        bannerTitle: '',
-        subCatId: '',
-        thirdsubCatId: '',
-        price: ''
-    });
+  const navigate = useNavigate();
+  const context = useContext(MyContext);
+  const bannerId = context?.isOpenFullScreenPanel?.id;
 
-    const [productCat, setProductCat] = useState('');
-    const [productSubCat, setProductSubCat] = React.useState('');
-    const [productThirdLavelCat, setProductThirdLavelCat] = useState('');
-    const [previews, setPreviews] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const [alignInfo, setAlignInfo] = useState('');
-    const history = useNavigate();
-
-
-    const context = useContext(MyContext);
-
-
-    useEffect(() => {
-        const id = context?.isOpenFullScreenPanel?.id;
-
-        fetchDataFromApi(`/api/bannerV1/${id}`).then((res) => {
-            console.log(res)
-            formFields.bannerTitle = res?.banner?.bannerTitle
-            setPreviews(res?.banner?.images)
-            formFields.images = res?.banner?.images
-            setProductCat(res?.banner?.catId)
-            formFields.catId = res?.banner?.catId;
-            setProductSubCat(res?.banner?.subCatId)
-            formFields.subCatId = res?.banner?.subCatId;
-            setProductThirdLavelCat(res?.banner?.thirdsubCatId)
-            formFields.thirdsubCatId = res?.banner?.thirdsubCatId;
-            formFields.price = res?.banner?.price
-            setAlignInfo(res?.banner?.alignInfo)
-            formFields.alignInfo = res?.banner?.alignInfo
-        })
-
-    }, []);
-
-
-    const onChangeInput = (e) => {
-        const { name, value } = e.target;
-        setFormFields(() => {
-            return {
-                ...formFields,
-                [name]: value
-            }
-        })
+  useEffect(() => {
+    if (!bannerId) {
+      setIsFetching(false);
+      return;
     }
+    let cancelled = false;
+    setIsFetching(true);
 
-    const handleChangeProductCat = (event) => {
-        setProductCat(event.target.value);
-        formFields.catId = event.target.value
+    fetchDataFromApi(`/api/bannerV1/${bannerId}`)
+      .then((res) => {
+        if (cancelled) return;
+        const b = res?.banner;
+        if (b) {
+          setBannerTitle(b.bannerTitle || '');
+          setPrice(b.price ?? '');
+          setCatId(b.catId || '');
+          setSubCatId(b.subCatId || '');
+          setThirdsubCatId(b.thirdsubCatId || '');
+          setAlignInfo(b.alignInfo || 'left');
+          setPreviews(Array.isArray(b.images) ? b.images : []);
+        } else {
+          context?.alertBox?.('error', 'Failed to load banner');
+        }
+      })
+      .catch(() => {
+        if (!cancelled) context?.alertBox?.('error', 'Failed to load banner');
+      })
+      .finally(() => {
+        if (!cancelled) setIsFetching(false);
+      });
+
+    return () => {
+      cancelled = true;
     };
+  }, [bannerId]);
 
+  const categories = useMemo(
+    () => (Array.isArray(context?.catData) ? context.catData : []),
+    [context?.catData]
+  );
 
-    const handleChangeProductSubCat = (event) => {
-        setProductSubCat(event.target.value);
-        formFields.subCatId = event.target.value
-    };
+  const subCategories = useMemo(() => {
+    if (catId) {
+      const parent = categories.find((c) => c?._id === catId);
+      return Array.isArray(parent?.children) ? parent.children : [];
+    }
+    return categories.flatMap((c) => (Array.isArray(c?.children) ? c.children : []));
+  }, [categories, catId]);
 
+  const thirdCategories = useMemo(() => {
+    if (subCatId) {
+      const sub = subCategories.find((s) => s?._id === subCatId);
+      return Array.isArray(sub?.children) ? sub.children : [];
+    }
+    return subCategories.flatMap((s) => (Array.isArray(s?.children) ? s.children : []));
+  }, [subCategories, subCatId]);
 
-    const handleChangeProductThirdLavelCat = (event) => {
-        setProductThirdLavelCat(event.target.value);
-        formFields.thirdsubCatId = event.target.value
-    };
+  const handleClose = () => {
+    context?.setIsOpenFullScreenPanel?.({ open: false });
+  };
 
-
-
-    const setPreviewsFun = (previewsArr) => {
-        const imgArr = previews;
-        for (let i = 0; i < previewsArr.length; i++) {
-            imgArr.push(previewsArr[i])
-        }
-
-        setPreviews([])
-        setTimeout(() => {
-            setPreviews(imgArr)
-            formFields.images = imgArr
-        }, 10);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!bannerTitle.trim()) {
+      context?.alertBox?.('error', 'Please enter banner title');
+      return;
+    }
+    if (!String(price).trim()) {
+      context?.alertBox?.('error', 'Please enter starting price');
+      return;
+    }
+    if (previews.length === 0) {
+      context?.alertBox?.('error', 'Please upload a banner image');
+      return;
     }
 
+    setIsLoading(true);
+    try {
+      const res = await editData(`/api/bannerV1/${bannerId}`, {
+        bannerTitle: bannerTitle.trim(),
+        price,
+        catId: catId || null,
+        subCatId: subCatId || null,
+        thirdsubCatId: thirdsubCatId || null,
+        alignInfo,
+        images: previews,
+      });
 
-    const removeImg = (image, index) => {
-        var imageArr = [];
-        imageArr = previews;
-        deleteImages(`/api/category/deteleImage?img=${image}`).then((res) => {
-            imageArr.splice(index, 1);
+      if (res?.error === true || res?.data?.error === true) {
+        context?.alertBox?.('error', res?.data?.message || res?.message || 'Failed to update banner');
+        return;
+      }
 
-            setPreviews([]);
-            setTimeout(() => {
-                setPreviews(imageArr);
-                formFields.images = imageArr
-            }, 100);
-
-        })
+      context?.alertBox?.('success', res?.data?.message || 'Banner updated successfully');
+      context?.getCat?.();
+      handleClose();
+      navigate('/bannerV1/list');
+    } catch (err) {
+      console.error('Update banner V1 error:', err);
+      context?.alertBox?.('error', 'Unable to update banner');
+    } finally {
+      setIsLoading(false);
     }
+  };
 
+  return (
+    <ModalFormShell
+      badge="Edit Promo Banner V1"
+      badgeIcon={<FiEdit3 size={12} />}
+      title="Edit Promotional Banner"
+      subtitle="Update title, price callout, linked category, alignment, or imagery."
+      gradient="linear-gradient(120deg, #4f46e5 0%, #10b981 55%, #0ea5e9 100%)"
+      submitLabel="Save Banner"
+      isLoading={isLoading || isFetching}
+      onSubmit={handleSubmit}
+      onCancel={handleClose}
+      footerInfo={`Align: ${alignInfo.toUpperCase()} • ${previews.length} image${previews.length === 1 ? '' : 's'}`}
+    >
+      {isFetching ? (
+        <div
+          className="ak-card"
+          style={{
+            borderRadius: 6,
+            padding: 48,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
+          <CircularProgress size={30} style={{ color: '#4f46e5' }} />
+          <span style={{ fontSize: 12.5, fontWeight: 700, color: '#64748b' }}>
+            Loading banner details...
+          </span>
+        </div>
+      ) : (
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1.45fr) minmax(280px, 1fr)',
+            gap: 14,
+            alignItems: 'start',
+          }}
+        >
+          <div className="ak-card" style={{ '--cc': '#4f46e5', borderRadius: 6, marginBottom: 0 }}>
+            <div className="ak-card-head">
+              <div>
+                <h2 className="ak-card-title">Banner Configuration</h2>
+                <p className="ak-card-sub">Edit banner text, link target, and artwork.</p>
+              </div>
+            </div>
+            <div className="ak-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+                <ModalField label="Banner Title" required>
+                  <input
+                    type="text"
+                    value={bannerTitle}
+                    onChange={(e) => setBannerTitle(e.target.value)}
+                    placeholder="Enter banner title"
+                    style={crispInputStyle}
+                  />
+                </ModalField>
 
+                <ModalField label="Starting Price (₹)" required>
+                  <input
+                    type="number"
+                    min="0"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    placeholder="e.g. 499"
+                    style={crispInputStyle}
+                  />
+                </ModalField>
+              </div>
 
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+                <ModalField label="Category">
+                  <Select
+                    size="small"
+                    fullWidth
+                    displayEmpty
+                    value={catId}
+                    onChange={(e) => {
+                      setCatId(e.target.value);
+                      setSubCatId('');
+                      setThirdsubCatId('');
+                    }}
+                    sx={crispSelectSx}
+                  >
+                    <MenuItem value="">NONE</MenuItem>
+                    {categories.map((cat) => (
+                      <MenuItem value={cat?._id} key={cat?._id}>
+                        {cat?.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </ModalField>
 
-    const handleChangeAlignInfo = (event) => {
-        setAlignInfo(event.target.value)
-        formFields.alignInfo = event.target.value
-    }
+                <ModalField label="Sub Category">
+                  <Select
+                    size="small"
+                    fullWidth
+                    displayEmpty
+                    value={subCatId}
+                    onChange={(e) => {
+                      setSubCatId(e.target.value);
+                      setThirdsubCatId('');
+                    }}
+                    sx={crispSelectSx}
+                  >
+                    <MenuItem value="">NONE</MenuItem>
+                    {subCategories.map((sub) => (
+                      <MenuItem value={sub?._id} key={sub?._id}>
+                        {sub?.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </ModalField>
 
+                <ModalField label="Third Level Category">
+                  <Select
+                    size="small"
+                    fullWidth
+                    displayEmpty
+                    value={thirdsubCatId}
+                    onChange={(e) => setThirdsubCatId(e.target.value)}
+                    sx={crispSelectSx}
+                  >
+                    <MenuItem value="">NONE</MenuItem>
+                    {thirdCategories.map((t) => (
+                      <MenuItem value={t?._id} key={t?._id}>
+                        {t?.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </ModalField>
+              </div>
 
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-
-        setIsLoading(true);
-
-        console.log(formFields)
-
-        if (formFields.bannerTitle === "") {
-            context.alertBox("error", "Please enter bannerTitle");
-            setIsLoading(false);
-            return false
-        }
-
-        if (formFields.price === "") {
-            context.alertBox("error", "Please enter price");
-            setIsLoading(false);
-            return false
-        }
-
-        if (previews?.length === 0) {
-            context.alertBox("error", "Please select category image");
-            setIsLoading(false);
-            return false
-        }
-
-
-        editData(`/api/bannerV1/${context?.isOpenFullScreenPanel?.id}`, formFields).then((res) => {
-
-            setTimeout(() => {
-                setIsLoading(false);
-                context.setIsOpenFullScreenPanel({
-                    open: false,
-                })
-                context?.getCat();
-                history("/bannerV1/list")
-            }, 2500);
-        })
-
-
-    }
-
-
-    return (
-        <section className='p-5 bg-gray-50'>
-            <form className='form py-1 p-1 md:p-8 md:py-1' onSubmit={handleSubmit}>
-                <div className='scroll max-h-[72vh] overflow-y-scroll pr-4 pt-4'>
-                    <div className='grid grid-cols-1 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5 mb-3 gap-5'>
-                        <div className='col'>
-                            <h3 className='text-[14px] font-[500] mb-1 text-black'> Banner Title</h3>
-                            <input type="text" className='w-full h-[40px] border border-[rgba(0,0,0,0.2)] focus:outline-none focus:border-[rgba(0,0,0,0.4)] rounded-sm p-3 text-sm' name="bannerTitle" value={formFields.bannerTitle} onChange={onChangeInput}
-                            />
-                        </div>
-                        <div className='col'>
-                            <h3 className='text-[14px] font-[500] mb-1 text-black'> Category</h3>
-                            {
-                                context?.catData?.length !== 0 &&
-                                <Select
-                                    labelId="demo-simple-select-label"
-                                    id="productCatDrop"
-                                    size="small"
-                                    className='w-full'
-                                    value={productCat}
-                                    label="Category"
-                                    onChange={handleChangeProductCat}
-                                >
-                                    <MenuItem value={null} onClick={(() => {
-                                        setProductCat(null);
-                                        formFields.catId = null
-                                    })}>NONE</MenuItem>
-                                    {
-                                        context?.catData?.map((cat, index) => {
-                                            return (
-                                                <MenuItem value={cat?._id} key={index} >{cat?.name}</MenuItem>
-                                            )
-                                        })
-                                    }
-
-                                </Select>
-                            }
-
-                        </div>
-
-
-                        <div className='col'>
-                            <h3 className='text-[14px] font-[500] mb-1 text-black'> Sub Category</h3>
-
-                            {
-                                context?.catData?.length !== 0 &&
-                                <Select
-                                    labelId="demo-simple-select-label"
-                                    id="productCatDrop"
-                                    size="small"
-                                    className='w-full'
-                                    value={productSubCat}
-                                    label="Sub Category"
-                                    onChange={handleChangeProductSubCat}
-                                >
-                                    <MenuItem value={null} onClick={(() => {
-                                        setProductSubCat(null);
-                                        formFields.subCatId = null
-                                    })}>NONE</MenuItem>
-                                    {
-                                        context?.catData?.map((cat, index) => {
-                                            return (
-                                                cat?.children?.length !== 0 && cat?.children?.map((subCat, index_) => {
-                                                    return (
-                                                        <MenuItem value={subCat?._id}
-                                                            key={index}
-                                                        >
-                                                            {subCat?.name}</MenuItem>
-                                                    )
-                                                })
-
-                                            )
-                                        })
-                                    }
-
-                                </Select>
-                            }
-
-
-
-                        </div>
-
-
-                        <div className='col'>
-                            <h3 className='text-[14px] font-[500] mb-1 text-black'> Third Lavel Category</h3>
-
-                            {
-                                context?.catData?.length !== 0 &&
-                                <Select
-                                    labelId="demo-simple-select-label"
-                                    id="productCatDrop"
-                                    size="small"
-                                    className='w-full'
-                                    value={productThirdLavelCat}
-                                    label="Sub Category"
-                                    onChange={handleChangeProductThirdLavelCat}
-                                >
-                                    <MenuItem value={null} onClick={(() => {
-                                        setProductThirdLavelCat(null);
-                                        formFields.thirdsubCatId = null
-                                    })}>NONE</MenuItem>
-                                    {
-                                        context?.catData?.map((cat) => {
-                                            return (
-                                                cat?.children?.length !== 0 && cat?.children?.map((subCat) => {
-                                                    return (
-                                                        subCat?.children?.length !== 0 && subCat?.children?.map((thirdLavelCat, index) => {
-                                                            return <MenuItem value={thirdLavelCat?._id} key={index}
-                                                            >{thirdLavelCat?.name}</MenuItem>
-                                                        })
-
-                                                    )
-                                                })
-
-                                            )
-                                        })
-                                    }
-
-                                </Select>
-                            }
-
-
-
-                        </div>
-
-
-                        <div className='col'>
-                            <h3 className='text-[14px] font-[500] mb-1 text-black'> Price</h3>
-                            <input type="number" className='w-full h-[40px] border border-[rgba(0,0,0,0.2)] focus:outline-none focus:border-[rgba(0,0,0,0.4)] rounded-sm p-3 text-sm' name="price" value={formFields.price} onChange={onChangeInput}
-                            />
-                        </div>
-
-
-
-                        <div className='col'>
-                            <h3 className='text-[14px] font-[500] mb-1 text-black'> Align Info</h3>
-
-                            {
-                                context?.catData?.length !== 0 &&
-                                <Select
-                                    labelId="demo-simple-select-label"
-                                    id="productCatDrop"
-                                    size="small"
-                                    className='w-full'
-                                    value={alignInfo}
-                                    label="Sub Category"
-                                    onChange={handleChangeAlignInfo}
-                                >
-                                    <MenuItem value={'left'}
-                                    >Left</MenuItem>
-                                    <MenuItem value={'right'}
-                                    >Right</MenuItem>
-
-                                </Select>
-                            }
-
-
-
-                        </div>
-
-
-                    </div>
-
-                    <br />
-
-                    <h3 className='text-[18px] font-[500] mb-0 text-black'> Image</h3>
-                    <br />
-                    <div className="grid grid-cols-2 md:grid-cols-7 gap-4">
-                        {
-                            previews?.length !== 0 && previews?.map((image, index) => {
-                                return (
-                                    <div className="uploadBoxWrapper mr-3 relative" key={index}>
-
-                                        <span className='absolute w-[20px] h-[20px] rounded-full  overflow-hidden bg-red-700 -top-[5px] -right-[5px] flex items-center justify-center z-50 cursor-pointer' onClick={() => removeImg(image, index)}><IoMdClose className='text-white text-[17px]' /></span>
-
-
-                                        <div className='uploadBox p-0 rounded-md overflow-hidden border border-dashed border-[rgba(0,0,0,0.3)] h-[150px] w-[100%] bg-gray-100 cursor-pointer hover:bg-gray-200 flex items-center justify-center flex-col relative'>
-
-                                            <img src={image} className='w-100' />
-                                        </div>
-                                    </div>
-                                )
-                            })
-                        }
-
-
-                        <UploadBox multiple={true} name="images" url="/api/bannerV1/uploadImages" setPreviewsFun={setPreviewsFun} />
-                    </div>
+              <ModalField label="Text Alignment">
+                <div style={{ display: 'flex', gap: 8 }}>
+                  {[
+                    { value: 'left', label: 'Left Align', icon: <FiAlignLeft /> },
+                    { value: 'right', label: 'Right Align', icon: <FiAlignRight /> },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setAlignInfo(opt.value)}
+                      className={`ak-tab${alignInfo === opt.value ? ' active' : ''}`}
+                      style={{
+                        borderRadius: 4,
+                        '--ak-tab-g': 'linear-gradient(120deg, #4f46e5, #10b981)',
+                      }}
+                    >
+                      {opt.icon} {opt.label}
+                    </button>
+                  ))}
                 </div>
+              </ModalField>
 
+              <ModalField label="Banner Image" required>
+                <ModalMediaManager
+                  images={previews}
+                  onChange={setPreviews}
+                  uploadUrl="/api/bannerV1/uploadImages"
+                  deleteImageFn={deleteImages}
+                  deleteUrlBase="/api/category/deteleImage"
+                  multiple={true}
+                  maxImages={4}
+                  accent="#4f46e5"
+                  label="Upload Banner"
+                  aspectRatio="16 / 9"
+                  alertBox={context?.alertBox}
+                />
+              </ModalField>
+            </div>
+          </div>
 
-                <br />
-                <div className='w-[250px]'>
-                    <Button type="submit" className="btn-blue btn-lg w-full flex gap-2">
-                        {
-                            isLoading === true ? <CircularProgress color="inherit" />
-                                :
-                                <>
-                                    <FaCloudUploadAlt className='text-[25px] text-white' />
-                                    Publish and View
-                                </>
-                        }
-                    </Button>
+          <div className="ak-card" style={{ '--cc': '#10b981', borderRadius: 6, marginBottom: 0 }}>
+            <div className="ak-card-head">
+              <div>
+                <h2 className="ak-card-title">
+                  <FiImage style={{ color: '#10b981' }} /> Live Banner Preview
+                </h2>
+                <p className="ak-card-sub">Updated storefront card preview.</p>
+              </div>
+            </div>
+            <div className="ak-card-body">
+              <div
+                style={{
+                  position: 'relative',
+                  aspectRatio: '16 / 9',
+                  borderRadius: 5,
+                  overflow: 'hidden',
+                  border: '1px solid #cbd5e1',
+                  background: 'linear-gradient(135deg, #eef2ff 0%, #ecfdf5 100%)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: alignInfo === 'right' ? 'flex-end' : 'flex-start',
+                  padding: 18,
+                }}
+              >
+                {previews[0] && (
+                  <img
+                    src={previews[0]}
+                    alt={bannerTitle || 'Banner preview'}
+                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                )}
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background:
+                      alignInfo === 'right'
+                        ? 'linear-gradient(270deg, rgba(15,23,42,0.72) 0%, transparent 72%)'
+                        : 'linear-gradient(90deg, rgba(15,23,42,0.72) 0%, transparent 72%)',
+                  }}
+                />
+                <div
+                  style={{
+                    position: 'relative',
+                    zIndex: 2,
+                    color: '#fff',
+                    textAlign: alignInfo === 'right' ? 'right' : 'left',
+                    maxWidth: '68%',
+                  }}
+                >
+                  <div style={{ fontSize: 16, fontWeight: 800, lineHeight: 1.2 }}>
+                    {bannerTitle.trim() || 'Banner Title Here'}
+                  </div>
+                  <div style={{ fontSize: 12, opacity: 0.9, marginTop: 4 }}>
+                    Starting at{' '}
+                    <strong style={{ color: '#fde047', fontSize: 15 }}>
+                      ₹{price || '0'}
+                    </strong>
+                  </div>
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      marginTop: 9,
+                      padding: '4px 10px',
+                      borderRadius: 4,
+                      background: '#fff',
+                      color: '#0f172a',
+                      fontSize: 10.5,
+                      fontWeight: 800,
+                    }}
+                  >
+                    SHOP NOW
+                  </span>
                 </div>
-            </form>
-        </section>
-    )
-}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </ModalFormShell>
+  );
+};
+
+export default EditBannerV1;

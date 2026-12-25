@@ -1,326 +1,312 @@
-import React, { useState } from 'react'
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
-import { useContext } from 'react';
-import { MyContext } from '../../App';
-import UploadBox from '../../Components/UploadBox';
-import { useNavigate } from 'react-router-dom';
 import CircularProgress from '@mui/material/CircularProgress';
-import { FaCloudUploadAlt } from "react-icons/fa";
-import { Button } from '@mui/material';
-import { IoMdClose } from "react-icons/io";
-import { deleteImages, editData, fetchDataFromApi, postData } from '../../utils/api';
-import { useEffect } from 'react';
+import { FiEdit3, FiGrid, FiImage } from 'react-icons/fi';
+import { deleteImages, editData, fetchDataFromApi } from '../../utils/api';
+import { MyContext } from '../../App';
+import {
+  ModalField,
+  ModalFormShell,
+  ModalMediaManager,
+  crispSelectSx,
+} from '../../Components/AdminModalKit';
 
 export const BannerList2_Edit_Banner = () => {
+  const [catId, setCatId] = useState('');
+  const [subCatId, setSubCatId] = useState('');
+  const [thirdsubCatId, setThirdsubCatId] = useState('');
+  const [previews, setPreviews] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
 
-    const [formFields, setFormFields] = useState({
-        catId: '',
-        subCatId: '',
-        thirdsubCatId: '',
-        images: []
-    });
+  const navigate = useNavigate();
+  const context = useContext(MyContext);
+  const bannerId = context?.isOpenFullScreenPanel?.id;
 
-    const [productCat, setProductCat] = useState('');
-    const [productSubCat, setProductSubCat] = React.useState('');
-    const [productThirdLavelCat, setProductThirdLavelCat] = useState('');
-    const [previews, setPreviews] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
-
-    const history = useNavigate();
-
-
-    const context = useContext(MyContext);
-
-
-    useEffect(() => {
-        const id = context?.isOpenFullScreenPanel?.id;
-
-        fetchDataFromApi(`/api/bannerList2/${id}`).then((res) => {
-
-            setPreviews(res?.banner?.images)
-            formFields.images = res?.banner?.images
-            setProductCat(res?.banner?.catId)
-            formFields.catId = res?.banner?.catId;
-            setProductSubCat(res?.banner?.subCatId)
-            formFields.subCatId = res?.banner?.subCatId;
-            setProductThirdLavelCat(res?.banner?.thirdsubCatId)
-            formFields.thirdsubCatId = res?.banner?.thirdsubCatId;
-        })
-
-    }, []);
-
-
-    const onChangeInput = (e) => {
-        const { name, value } = e.target;
-        setFormFields(() => {
-            return {
-                ...formFields,
-                [name]: value
-            }
-        })
+  useEffect(() => {
+    if (!bannerId) {
+      setIsFetching(false);
+      return;
     }
+    let cancelled = false;
+    setIsFetching(true);
 
-    const handleChangeProductCat = (event) => {
-        setProductCat(event.target.value);
-        formFields.catId = event.target.value
+    fetchDataFromApi(`/api/bannerList2/${bannerId}`)
+      .then((res) => {
+        if (cancelled) return;
+        const b = res?.banner;
+        if (b) {
+          setCatId(b.catId || '');
+          setSubCatId(b.subCatId || '');
+          setThirdsubCatId(b.thirdsubCatId || '');
+          setPreviews(Array.isArray(b.images) ? b.images : []);
+        } else {
+          context?.alertBox?.('error', 'Failed to load banner details');
+        }
+      })
+      .catch(() => {
+        if (!cancelled) context?.alertBox?.('error', 'Failed to load banner details');
+      })
+      .finally(() => {
+        if (!cancelled) setIsFetching(false);
+      });
+
+    return () => {
+      cancelled = true;
     };
+  }, [bannerId]);
 
+  const categories = useMemo(
+    () => (Array.isArray(context?.catData) ? context.catData : []),
+    [context?.catData]
+  );
 
-    const handleChangeProductSubCat = (event) => {
-        setProductSubCat(event.target.value);
-        formFields.subCatId = event.target.value
-    };
+  const subCategories = useMemo(() => {
+    if (catId) {
+      const parent = categories.find((c) => c?._id === catId);
+      return Array.isArray(parent?.children) ? parent.children : [];
+    }
+    return categories.flatMap((c) => (Array.isArray(c?.children) ? c.children : []));
+  }, [categories, catId]);
 
+  const thirdCategories = useMemo(() => {
+    if (subCatId) {
+      const sub = subCategories.find((s) => s?._id === subCatId);
+      return Array.isArray(sub?.children) ? sub.children : [];
+    }
+    return subCategories.flatMap((s) => (Array.isArray(s?.children) ? s.children : []));
+  }, [subCategories, subCatId]);
 
-    const handleChangeProductThirdLavelCat = (event) => {
-        setProductThirdLavelCat(event.target.value);
-        formFields.thirdsubCatId = event.target.value
-    };
+  const selectedLabel = useMemo(() => {
+    const t = thirdCategories.find((x) => x?._id === thirdsubCatId);
+    if (t) return t.name;
+    const s = subCategories.find((x) => x?._id === subCatId);
+    if (s) return s.name;
+    const c = categories.find((x) => x?._id === catId);
+    return c?.name || 'All Categories';
+  }, [categories, subCategories, thirdCategories, catId, subCatId, thirdsubCatId]);
 
+  const handleClose = () => {
+    context?.setIsOpenFullScreenPanel?.({ open: false });
+  };
 
-
-    const setPreviewsFun = (previewsArr) => {
-        const imgArr = previews;
-        for (let i = 0; i < previewsArr.length; i++) {
-            imgArr.push(previewsArr[i])
-        }
-
-        setPreviews([])
-        setTimeout(() => {
-            setPreviews(imgArr)
-            formFields.images = imgArr
-        }, 10);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (previews.length === 0) {
+      context?.alertBox?.('error', 'Please upload a banner image');
+      return;
     }
 
+    setIsLoading(true);
+    try {
+      const res = await editData(`/api/bannerList2/${bannerId}`, {
+        catId: catId || null,
+        subCatId: subCatId || null,
+        thirdsubCatId: thirdsubCatId || null,
+        images: previews,
+      });
 
-    const removeImg = (image, index) => {
-        var imageArr = [];
-        imageArr = previews;
-        deleteImages(`/api/category/deteleImage?img=${image}`).then((res) => {
-            imageArr.splice(index, 1);
+      if (res?.error === true || res?.data?.error === true) {
+        context?.alertBox?.('error', res?.data?.message || res?.message || 'Failed to update banner');
+        return;
+      }
 
-            setPreviews([]);
-            setTimeout(() => {
-                setPreviews(imageArr);
-                formFields.images = imageArr
-            }, 100);
-
-        })
+      context?.alertBox?.('success', res?.data?.message || 'Banner updated successfully');
+      context?.getCat?.();
+      handleClose();
+      navigate('/bannerlist2/List');
+    } catch (err) {
+      console.error('Update bannerList2 error:', err);
+      context?.alertBox?.('error', 'Unable to update banner');
+    } finally {
+      setIsLoading(false);
     }
+  };
 
+  return (
+    <ModalFormShell
+      badge="Edit Banner V2"
+      badgeIcon={<FiEdit3 size={12} />}
+      title="Edit Category Banner (V2)"
+      subtitle="Update the target category link or swap the banner tile artwork."
+      gradient="linear-gradient(120deg, #ec4899 0%, #8b5cf6 52%, #0ea5e9 100%)"
+      submitLabel="Save Changes"
+      isLoading={isLoading || isFetching}
+      onSubmit={handleSubmit}
+      onCancel={handleClose}
+      footerInfo={`Target: ${selectedLabel} • ${previews.length} image${previews.length === 1 ? '' : 's'}`}
+    >
+      {isFetching ? (
+        <div
+          className="ak-card"
+          style={{
+            borderRadius: 6,
+            padding: 48,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
+          <CircularProgress size={30} style={{ color: '#8b5cf6' }} />
+          <span style={{ fontSize: 12.5, fontWeight: 700, color: '#64748b' }}>
+            Loading banner details...
+          </span>
+        </div>
+      ) : (
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1.4fr) minmax(260px, 1fr)',
+            gap: 14,
+            alignItems: 'start',
+          }}
+        >
+          <div className="ak-card" style={{ '--cc': '#ec4899', borderRadius: 6, marginBottom: 0 }}>
+            <div className="ak-card-head">
+              <div>
+                <h2 className="ak-card-title">
+                  <FiGrid style={{ color: '#ec4899' }} /> Banner Target &amp; Media
+                </h2>
+                <p className="ak-card-sub">Edit destination category or swap artwork.</p>
+              </div>
+            </div>
+            <div className="ak-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+                <ModalField label="Category">
+                  <Select
+                    size="small"
+                    fullWidth
+                    displayEmpty
+                    value={catId}
+                    onChange={(e) => {
+                      setCatId(e.target.value);
+                      setSubCatId('');
+                      setThirdsubCatId('');
+                    }}
+                    sx={crispSelectSx}
+                  >
+                    <MenuItem value="">NONE</MenuItem>
+                    {categories.map((cat) => (
+                      <MenuItem value={cat?._id} key={cat?._id}>
+                        {cat?.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </ModalField>
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
+                <ModalField label="Sub Category">
+                  <Select
+                    size="small"
+                    fullWidth
+                    displayEmpty
+                    value={subCatId}
+                    onChange={(e) => {
+                      setSubCatId(e.target.value);
+                      setThirdsubCatId('');
+                    }}
+                    sx={crispSelectSx}
+                  >
+                    <MenuItem value="">NONE</MenuItem>
+                    {subCategories.map((sub) => (
+                      <MenuItem value={sub?._id} key={sub?._id}>
+                        {sub?.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </ModalField>
 
-        setIsLoading(true);
+                <ModalField label="Third Level Category">
+                  <Select
+                    size="small"
+                    fullWidth
+                    displayEmpty
+                    value={thirdsubCatId}
+                    onChange={(e) => setThirdsubCatId(e.target.value)}
+                    sx={crispSelectSx}
+                  >
+                    <MenuItem value="">NONE</MenuItem>
+                    {thirdCategories.map((t) => (
+                      <MenuItem value={t?._id} key={t?._id}>
+                        {t?.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </ModalField>
+              </div>
 
-        console.log(formFields)
+              <ModalField label="Banner Image" required>
+                <ModalMediaManager
+                  images={previews}
+                  onChange={setPreviews}
+                  uploadUrl="/api/bannerList2/uploadImages"
+                  deleteImageFn={deleteImages}
+                  deleteUrlBase="/api/category/deteleImage"
+                  multiple={true}
+                  maxImages={4}
+                  accent="#ec4899"
+                  label="Upload Banner V2"
+                  aspectRatio="4 / 3"
+                  alertBox={context?.alertBox}
+                />
+              </ModalField>
+            </div>
+          </div>
 
-        if (formFields.bannerTitle === "") {
-            context.alertBox("error", "Please enter bannerTitle");
-            setIsLoading(false);
-            return false
-        }
+          <div className="ak-card" style={{ '--cc': '#0ea5e9', borderRadius: 6, marginBottom: 0 }}>
+            <div className="ak-card-head">
+              <div>
+                <h2 className="ak-card-title">
+                  <FiImage style={{ color: '#0ea5e9' }} /> Live Tile Preview
+                </h2>
+                <p className="ak-card-sub">Linked to: {selectedLabel}</p>
+              </div>
+            </div>
+            <div className="ak-card-body">
+              <div
+                style={{
+                  aspectRatio: '4 / 3',
+                  borderRadius: 5,
+                  overflow: 'hidden',
+                  border: '1px solid #cbd5e1',
+                  background: 'linear-gradient(135deg, #fdf2f8, #e0f2fe)',
+                  display: 'grid',
+                  placeItems: 'center',
+                  position: 'relative',
+                }}
+              >
+                {previews[0] ? (
+                  <img
+                    src={previews[0]}
+                    alt="Banner V2 preview"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <FiImage size={30} color="#94a3b8" />
+                )}
+                <span
+                  className="ak-chip"
+                  style={{
+                    position: 'absolute',
+                    left: 8,
+                    bottom: 8,
+                    borderRadius: 4,
+                    background: 'rgba(15,23,42,0.8)',
+                    color: '#fff',
+                    border: 0,
+                  }}
+                >
+                  → {selectedLabel}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </ModalFormShell>
+  );
+};
 
-        if (formFields.price === "") {
-            context.alertBox("error", "Please enter price");
-            setIsLoading(false);
-            return false
-        }
-
-        if (previews?.length === 0) {
-            context.alertBox("error", "Please select category image");
-            setIsLoading(false);
-            return false
-        }
-
-
-        editData(`/api/bannerList2/${context?.isOpenFullScreenPanel?.id}`, formFields).then((res) => {
-
-            setTimeout(() => {
-                setIsLoading(false);
-                context.setIsOpenFullScreenPanel({
-                    open: false,
-                })
-                context?.getCat();
-                history("/bannerlist2/List")
-            }, 2500);
-        })
-
-
-    }
-
-
-    return (
-        <section className='p-5 bg-gray-50'>
-            <form className='form py-1 p-1 md:p-8 md:py-1' onSubmit={handleSubmit}>
-                <div className='scroll max-h-[72vh] overflow-y-scroll pr-4 pt-4'>
-                    <div className='grid grid-cols-1 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-5 mb-3 gap-5'>
-
-                        <div className='col'>
-                            <h3 className='text-[14px] font-[500] mb-1 text-black'> Category</h3>
-                            {
-                                context?.catData?.length !== 0 &&
-                                <Select
-                                    labelId="demo-simple-select-label"
-                                    id="productCatDrop"
-                                    size="small"
-                                    className='w-full'
-                                    value={productCat}
-                                    label="Category"
-                                    onChange={handleChangeProductCat}
-                                >
-                                 <MenuItem value={null} onClick={(() => {
-                                        setProductCat(null);
-                                        formFields.catId = null
-                                    })}>NONE</MenuItem>
-                                    {
-                                        context?.catData?.map((cat, index) => {
-                                            return (
-                                                <MenuItem value={cat?._id} key={index} >{cat?.name}</MenuItem>
-                                            )
-                                        })
-                                    }
-
-                                </Select>
-                            }
-
-                        </div>
-
-
-                        <div className='col'>
-                            <h3 className='text-[14px] font-[500] mb-1 text-black'> Sub Category</h3>
-
-                            {
-                                context?.catData?.length !== 0 &&
-                                <Select
-                                    labelId="demo-simple-select-label"
-                                    id="productCatDrop"
-                                    size="small"
-                                    className='w-full'
-                                    value={productSubCat}
-                                    label="Sub Category"
-                                    onChange={handleChangeProductSubCat}
-                                >
-                                 <MenuItem value={null} onClick={(() => {
-                                    setProductSubCat(null);
-                                    formFields.subCatId = null
-                                })}>NONE</MenuItem>
-                                    {
-                                        context?.catData?.map((cat, index) => {
-                                            return (
-                                                cat?.children?.length !== 0 && cat?.children?.map((subCat, index_) => {
-                                                    return (
-                                                        <MenuItem value={subCat?._id}
-                                                            key={index}
-                                                        >
-                                                            {subCat?.name}</MenuItem>
-                                                    )
-                                                })
-
-                                            )
-                                        })
-                                    }
-
-                                </Select>
-                            }
-
-
-
-                        </div>
-
-
-                        <div className='col'>
-                            <h3 className='text-[14px] font-[500] mb-1 text-black'> Third Lavel Category</h3>
-
-                            {
-                                context?.catData?.length !== 0 &&
-                                <Select
-                                    labelId="demo-simple-select-label"
-                                    id="productCatDrop"
-                                    size="small"
-                                    className='w-full'
-                                    value={productThirdLavelCat}
-                                    label="Sub Category"
-                                    onChange={handleChangeProductThirdLavelCat}
-                                >
-                                    <MenuItem value={null} onClick={(() => {
-                                        setProductThirdLavelCat(null);
-                                        formFields.thirdsubCatId = null
-                                    })}>NONE</MenuItem>
-                                    {
-                                        context?.catData?.map((cat) => {
-                                            return (
-                                                cat?.children?.length !== 0 && cat?.children?.map((subCat) => {
-                                                    return (
-                                                        subCat?.children?.length !== 0 && subCat?.children?.map((thirdLavelCat, index) => {
-                                                            return <MenuItem value={thirdLavelCat?._id} key={index}
-                                                            >{thirdLavelCat?.name}</MenuItem>
-                                                        })
-
-                                                    )
-                                                })
-
-                                            )
-                                        })
-                                    }
-
-                                </Select>
-                            }
-
-
-
-                        </div>
-
-
-
-
-
-                    </div>
-
-                    <br />
-
-                    <h3 className='text-[18px] font-[500] mb-0 text-black'> Image</h3>
-                    <br />
-                    <div className="grid grid-cols-2 md:grid-cols-7 gap-4">
-                        {
-                            previews?.length !== 0 && previews?.map((image, index) => {
-                                return (
-                                    <div className="uploadBoxWrapper mr-3 relative" key={index}>
-
-                                        <span className='absolute w-[20px] h-[20px] rounded-full  overflow-hidden bg-red-700 -top-[5px] -right-[5px] flex items-center justify-center z-50 cursor-pointer' onClick={() => removeImg(image, index)}><IoMdClose className='text-white text-[17px]' /></span>
-
-
-                                        <div className='uploadBox p-0 rounded-md overflow-hidden border border-dashed border-[rgba(0,0,0,0.3)] h-[150px] w-[100%] bg-gray-100 cursor-pointer hover:bg-gray-200 flex items-center justify-center flex-col relative'>
-
-                                            <img src={image} className='w-100' />
-                                        </div>
-                                    </div>
-                                )
-                            })
-                        }
-
-
-                        <UploadBox multiple={true} name="images" url="/api/bannerV1/uploadImages" setPreviewsFun={setPreviewsFun} />
-                    </div>
-                </div>
-
-
-                <br />
-                <div className='w-[250px]'>
-                    <Button type="submit" className="btn-blue btn-lg w-full flex gap-2">
-                        {
-                            isLoading === true ? <CircularProgress color="inherit" />
-                                :
-                                <>
-                                    <FaCloudUploadAlt className='text-[25px] text-white' />
-                                    Publish and View
-                                </>
-                        }
-                    </Button>
-                </div>
-            </form>
-        </section>
-    )
-}
+export default BannerList2_Edit_Banner;

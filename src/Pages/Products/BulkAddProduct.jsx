@@ -76,7 +76,7 @@ const CSS = `
 
 /* generic cards */
 .ga-card {
-  background: #fff; border: 1px solid #d1fae5; border-radius: 16px; box-shadow: 0 8px 26px -16px rgba(16,185,129,.55); animation: gaIn .45s ease both;
+  background: #fff; border: 1px solid #d1fae5; border-radius: 5px; box-shadow: 0 8px 26px -16px rgba(16,185,129,.55); animation: gaIn .45s ease both;
 }
 .ga-empty { padding: 28px 16px; text-align: center; }
 .ga-empty h3 { margin: 8px 0 4px; font-size: 15px; color: #111827; }
@@ -86,7 +86,7 @@ const CSS = `
 .ga-shop { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 16px; position: relative; overflow: hidden; }
 .ga-shop::after { content: ''; position: absolute; right: -30px; top: -30px; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle, rgba(99,102,241,.18), transparent 70%); }
 .ga-shop-ico {
-  width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; flex-shrink: 0;
+  width: 42px; height: 42px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; flex-shrink: 0;
   background: linear-gradient(135deg, #10b981, #0ea5e9); box-shadow: 0 10px 18px -10px #10b981; animation: gaFloat 3.5s ease-in-out infinite;
 }
 .ga-shop small { display: block; font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; }
@@ -94,7 +94,7 @@ const CSS = `
 
 /* product block */
 .ga-product {
-  position: relative; margin-bottom: 16px; padding: 16px 16px 16px 20px; border-radius: 16px; overflow: hidden;
+  position: relative; margin-bottom: 16px; padding: 16px 16px 16px 20px; border-radius: 5px; overflow: hidden;
   background: #fff; border: 1px solid #d1fae5; border: 1px solid color-mix(in srgb, var(--c) 25%, #e5e7eb);
   box-shadow: 0 10px 28px -18px var(--c); animation: gaIn .4s ease both; transition: box-shadow .25s ease, transform .25s ease;
 }
@@ -103,11 +103,11 @@ const CSS = `
 
 .ga-product-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed #d1d5db; border-bottom: 1px dashed color-mix(in srgb, var(--c) 40%, #e5e7eb); }
 .ga-product-title { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.ga-num { width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; font-weight: 800; color: #fff; background: var(--c); box-shadow: 0 6px 12px -6px var(--c); }
+.ga-num { width: 26px; height: 26px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; font-weight: 800; color: #fff; background: var(--c); box-shadow: 0 6px 12px -6px var(--c); }
 .ga-product-title h3 { margin: 0; font-size: 14px; font-weight: 800; color: #111827; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .ga-icon-btn {
-  width: 30px; height: 30px; flex-shrink: 0; border-radius: 9px; border: 1px solid #fecdd3; background: #fff1f2; color: #ef4444; cursor: pointer;
+  width: 30px; height: 30px; flex-shrink: 0; border-radius: 5px; border: 1px solid #fecdd3; background: #fff1f2; color: #ef4444; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; transition: transform .18s ease, background .18s ease, color .18s ease, box-shadow .18s ease;
 }
 .ga-icon-btn:hover { background: #ef4444; color: #fff; transform: rotate(8deg) scale(1.06); box-shadow: 0 8px 14px -8px rgba(239,68,68,.8); }
@@ -121,7 +121,7 @@ const CSS = `
 .ga-label { display: block; margin-bottom: 5px; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--lc, #047857); }
 .ga-input {
   width: 100%; height: 38px; padding: 0 12px; font-size: 12.5px; font-family: inherit; color: #064e3b; background: #f9fafb;
-  border: 1.5px solid #d1fae5; border-radius: 10px; outline: none; transition: border-color .18s ease, box-shadow .18s ease, background .18s ease, transform .18s ease;
+  border: 1.5px solid #d1fae5; border-radius: 5px; outline: none; transition: border-color .18s ease, box-shadow .18s ease, background .18s ease, transform .18s ease;
 }
 .ga-input::placeholder { color: #9ca3af; }
 .ga-input:hover { background: #fff; }
@@ -138,7 +138,7 @@ textarea.ga-input { height: 78px; padding: 10px 12px; resize: vertical; line-hei
 .ga-field.feat { --lc: #ea580c; }
 
 /* advanced */
-.ga-adv { margin: 4px 0 14px; border-radius: 12px; border: 1.5px dashed #a7f3d0; border: 1.5px dashed color-mix(in srgb, var(--c) 45%, #fff); background: #f0fdf4; background: color-mix(in srgb, var(--c) 5%, #fff); transition: background .2s ease; }
+.ga-adv { margin: 4px 0 14px; border-radius: 4px; border: 1.5px dashed #a7f3d0; border: 1.5px dashed color-mix(in srgb, var(--c) 45%, #fff); background: #f0fdf4; background: color-mix(in srgb, var(--c) 5%, #fff); transition: background .2s ease; }
 .ga-adv[open] { background: #fff; border-style: solid; }
 .ga-adv summary {
   list-style: none; cursor: pointer; padding: 10px 14px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #047857; color: var(--c);
@@ -153,7 +153,7 @@ textarea.ga-input { height: 78px; padding: 10px 12px; resize: vertical; line-hei
 .ga-photos-hint { margin: 2px 0 10px; font-size: 11px; font-style: italic; color: #6b7280; }
 .ga-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
 .ga-photo { position: relative; animation: gaPop .3s ease both; }
-.ga-photo-img { height: 96px; border-radius: 12px; overflow: hidden; border: 2px solid #d1fae5; border: 2px solid color-mix(in srgb, var(--c) 35%, #fff); transition: transform .2s ease, box-shadow .2s ease; }
+.ga-photo-img { height: 96px; border-radius: 4px; overflow: hidden; border: 2px solid #d1fae5; border: 2px solid color-mix(in srgb, var(--c) 35%, #fff); transition: transform .2s ease, box-shadow .2s ease; }
 .ga-photo:hover .ga-photo-img { transform: scale(1.04); box-shadow: 0 10px 18px -10px var(--c); }
 .ga-photo-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ga-photo-x {
@@ -164,7 +164,7 @@ textarea.ga-input { height: 78px; padding: 10px 12px; resize: vertical; line-hei
 
 /* add + submit */
 .ga-add {
-  width: 100%; margin-bottom: 18px; padding: 11px 14px; border-radius: 12px; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #047857;
+  width: 100%; margin-bottom: 18px; padding: 11px 14px; border-radius: 4px; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #047857;
   display: flex; align-items: center; justify-content: center; gap: 8px; background: #fff; border: 2px dashed #6ee7b7;
   transition: transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease;
 }
@@ -172,7 +172,7 @@ textarea.ga-input { height: 78px; padding: 10px 12px; resize: vertical; line-hei
 .ga-add:active { transform: scale(.98); }
 
 .ga-submit {
-  width: 100%; height: 48px; border: none; border-radius: 14px; cursor: pointer; font-family: inherit; font-size: 13.5px; font-weight: 800; color: #fff;
+  width: 100%; height: 48px; border: none; border-radius: 4px; cursor: pointer; font-family: inherit; font-size: 13.5px; font-weight: 800; color: #fff;
   display: flex; align-items: center; justify-content: center; gap: 10px;
   background: #10b981; background: linear-gradient(90deg, #10b981, #0ea5e9, #8b5cf6, #ec4899, #10b981); background-size: 250% auto; animation: gaShift 6s linear infinite;
   box-shadow: 0 14px 28px -14px rgba(16,185,129,.8); transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
@@ -190,7 +190,7 @@ textarea.ga-input { height: 78px; padding: 10px 12px; resize: vertical; line-hei
   .ga { padding: 12px 10px 24px; }
   .ga-head h1 { font-size: 18px; }
   .ga-head p { font-size: 12px; }
-  .ga-product { padding: 12px 12px 12px 16px; border-radius: 14px; }
+  .ga-product { padding: 12px 12px 12px 16px; border-radius: 4px; }
   .ga-grid.g2, .ga-grid.g3 { grid-template-columns: 1fr; }
   .ga-grid.g3.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ga-photos { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
@@ -345,10 +345,10 @@ const BulkAddProduct = () => {
     width: '100%',
     fontSize: 12.5,
     background: '#f9fafb',
-    borderRadius: '10px',
+    borderRadius: '5px',
     transition: 'background .18s ease',
     '&:hover': { background: '#fff' },
-    '& .MuiOutlinedInput-root': { borderRadius: '10px' },
+    '& .MuiOutlinedInput-root': { borderRadius: '5px' },
     '& .MuiSelect-select': { fontSize: 12.5, paddingTop: '9px', paddingBottom: '9px', fontFamily: 'inherit' },
     '& .MuiOutlinedInput-notchedOutline': { borderColor: '#d1fae5', borderWidth: 1.5 },
     '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#6ee7b7' },

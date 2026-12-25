@@ -249,11 +249,11 @@ const OrderSoundNotifier = ({ inline = false }) => {
       </style>
       <div
         style={{
-          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-          padding: "24px",
-          boxShadow: "0 -10px 40px rgba(0,0,0,0.3)",
-          borderTopLeftRadius: "20px",
-          borderTopRightRadius: "20px",
+          background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%)",
+          padding: "20px 24px",
+          boxShadow: "0 -10px 40px rgba(0,0,0,0.28)",
+          borderTopLeftRadius: "6px",
+          borderTopRightRadius: "6px",
         }}
       >
         <div style={{ maxWidth: "600px", margin: "0 auto" }}>
@@ -294,12 +294,12 @@ const OrderSoundNotifier = ({ inline = false }) => {
               type="button"
               style={{
                 flex: 1,
-                padding: "14px 24px",
-                borderRadius: "12px",
+                padding: "12px 22px",
+                borderRadius: "4px",
                 border: "none",
                 background: "#fff",
-                color: "#667eea",
-                fontSize: "15px",
+                color: "#4f46e5",
+                fontSize: "14px",
                 fontWeight: 700,
                 cursor: "pointer",
                 transition: "all 0.2s",
@@ -321,12 +321,12 @@ const OrderSoundNotifier = ({ inline = false }) => {
               onClick={handleNotNow}
               type="button"
               style={{
-                padding: "14px 24px",
-                borderRadius: "12px",
-                border: "2px solid rgba(255,255,255,0.3)",
+                padding: "12px 22px",
+                borderRadius: "4px",
+                border: "1.5px solid rgba(255,255,255,0.4)",
                 background: "transparent",
                 color: "#fff",
-                fontSize: "14px",
+                fontSize: "13.5px",
                 fontWeight: 600,
                 cursor: "pointer",
                 transition: "all 0.2s",
@@ -363,7 +363,7 @@ const OrderSoundNotifier = ({ inline = false }) => {
         gap: "10px",
         background: "#ffffff",
         border: "1px solid #e0e0e0",
-        borderRadius: "10px",
+        borderRadius: "5px",
         padding: "7px 14px",
         boxShadow: "0 2px 16px rgba(0,0,0,0.13)",
         minWidth: "220px",
@@ -402,7 +402,7 @@ const OrderSoundNotifier = ({ inline = false }) => {
           fontSize: "11px",
           fontWeight: 600,
           padding: "4px 10px",
-          borderRadius: "6px",
+          borderRadius: "4px",
           border: "none",
           cursor: "pointer",
           background: settings.enabled ? "#212121" : "#eeeeee",
@@ -422,7 +422,7 @@ const OrderSoundNotifier = ({ inline = false }) => {
             fontSize: "11px",
             fontWeight: 600,
             padding: "4px 10px",
-            borderRadius: "6px",
+            borderRadius: "4px",
             border: "1px solid #212121",
             cursor: "pointer",
             background: "transparent",
@@ -463,31 +463,53 @@ const OrderSoundNotifier = ({ inline = false }) => {
               type="button"
               style={{
                 fontSize: "11px",
-                fontWeight: 600,
-                padding: "6px 12px",
-                borderRadius: "6px",
+                fontWeight: 700,
+                padding: "5px 12px",
+                borderRadius: "4px",
                 border: "none",
                 cursor: "pointer",
-                background: settings.enabled ? "#212121" : "#eeeeee",
-                color: settings.enabled ? "#ffffff" : "#616161",
+                background: settings.enabled ? "linear-gradient(135deg, #4f46e5, #7c3aed)" : "#e2e8f0",
+                color: settings.enabled ? "#ffffff" : "#475569",
               }}
             >
               {statusLabel}
             </button>
           </div>
+          <button
+            onClick={(event) => {
+              event.stopPropagation();
+              playProfessionalOrderTone(audioCtxRef);
+              toast.success("Test order chime played");
+            }}
+            type="button"
+            style={{
+              fontSize: "11px",
+              fontWeight: 700,
+              padding: "6px 12px",
+              borderRadius: "4px",
+              border: "1px solid #c7d2fe",
+              cursor: "pointer",
+              background: "#eef2ff",
+              color: "#4338ca",
+              width: "100%",
+              textAlign: "center",
+            }}
+          >
+            🔔 Test Sound
+          </button>
           {settings.enabled && !settings.unlocked && (
             <button
               onClick={(event) => { event.stopPropagation(); unlockAudio(); }}
               type="button"
               style={{
                 fontSize: "11px",
-                fontWeight: 600,
+                fontWeight: 700,
                 padding: "6px 12px",
-                borderRadius: "6px",
-                border: "1px solid #212121",
+                borderRadius: "4px",
+                border: "1px solid #0f172a",
                 cursor: "pointer",
                 background: "transparent",
-                color: "#212121",
+                color: "#0f172a",
                 width: "100%",
                 textAlign: "center",
               }}

@@ -116,7 +116,7 @@ const SellerSignUp = () => {
   const formRef = useRef(null);
 
   const [formFields, setFormFields] = useState({
-    name: "", email: "", mobile: "", password: "", confirmPassword: "", role: "SELLER",
+    name: "", username: "", email: "", mobile: "", password: "", confirmPassword: "", role: "SELLER",
     storeName: "", storeLocation: "", storeContact: "", storeDescription: "", shopBanner: "", marketId: "", drivingLicense: "",
     accountHolderName: "", bankName: "", accountNumber: "", ifscCode: "",
     agreeTerms: false
@@ -154,6 +154,11 @@ const SellerSignUp = () => {
     if (s === 1) {
       if (!formFields.name.trim()) e.name = "Full name is required";
       else if (formFields.name.trim().length < 3) e.name = "Name must be at least 3 characters";
+      const cleanUsername = formFields.username.trim().replace(/^@+/, "");
+      if (!cleanUsername) e.username = "Username is required";
+      else if (cleanUsername.includes("@")) e.username = "Username cannot contain '@'";
+      else if (cleanUsername.length < 3 || cleanUsername.length > 30) e.username = "Username must be 3–30 characters";
+      else if (!/^[a-zA-Z0-9._-]+$/.test(cleanUsername)) e.username = "Only letters, numbers, . _ - allowed";
       if (!formFields.email.trim()) e.email = "Email is required";
       else if (!/\S+@\S+\.\S+/.test(formFields.email)) e.email = "Enter a valid email address";
       if (formFields.mobile && !/^\d{10}$/.test(formFields.mobile)) e.mobile = "Enter a valid 10-digit number";
@@ -203,9 +208,12 @@ const SellerSignUp = () => {
 
     setIsLoading(true);
     try {
+      const cleanEmail = formFields.email.trim().toLowerCase();
+      const cleanUsername = formFields.username.trim().replace(/^@+/, "").toLowerCase();
       const payload = {
-        name: formFields.name,
-        email: formFields.email,
+        name: formFields.name.trim(),
+        username: cleanUsername,
+        email: cleanEmail,
         password: formFields.password,
         mobile: formFields.mobile,
         role: formFields.role,
@@ -223,16 +231,28 @@ const SellerSignUp = () => {
       };
       const res = await postData("/api/user/register-seller", payload);
       if (res?.error !== true) {
-        context.alertBox("success", res?.message || "Registered successfully! Please login to continue.");
-        // Clear any previous data
-        localStorage.removeItem("userEmail");
-        localStorage.removeItem("actionType");
+        const regEmail = res?.data?.email || cleanEmail;
+        const regUsername = res?.data?.username || cleanUsername;
+        const maskedEmail = res?.data?.maskedEmail || "";
+        // Clear any stale session tokens and store verification context smoothly
         localStorage.removeItem("accessToken");
         localStorage.removeItem("refreshToken");
-        // Redirect to login page
-        history("/login");
+        localStorage.setItem("userEmail", regEmail);
+        localStorage.setItem("userIdentifier", regUsername || regEmail);
+        localStorage.setItem("userMaskedEmail", maskedEmail);
+        localStorage.setItem("actionType", "register");
+        context.alertBox("success", res?.message || "Registered! Please verify the OTP sent to your email.");
+        history("/verify-account", {
+          replace: true,
+          state: {
+            email: regEmail,
+            username: regUsername,
+            maskedEmail,
+            actionType: "register",
+          },
+        });
       } else {
-        context.alertBox("error", res?.message);
+        context.alertBox("error", res?.message || "Registration failed. Please check your details.");
       }
     } catch {
       context.alertBox("error", "Something went wrong. Please try again.");
@@ -246,7 +266,7 @@ const SellerSignUp = () => {
     width: "100%", height: 48,
     background: errors[name] && touched[name] ? "rgba(239,68,68,0.05)" : "#f9fafb",
     border: `1px solid ${errors[name] && touched[name] ? "rgba(239,68,68,0.5)" : "rgba(0,0,0,0.1)"}`,
-    borderRadius: 10, padding: "0 14px",
+    borderRadius: 5, padding: "0 14px",
     fontFamily: "'Outfit', sans-serif", fontSize: 14, color: "#111827", outline: "none",
     boxSizing: "border-box", transition: "all 0.2s",
   });
@@ -389,7 +409,7 @@ const SellerSignUp = () => {
         <div className="step-card" key={step} style={{
           background: "#ffffff",
           border: "1px solid rgba(0,0,0,0.07)",
-          borderRadius: 20, padding: "32px 32px 28px",
+          borderRadius: 6, padding: "32px 32px 28px",
           backdropFilter: "blur(20px)",
           boxShadow: "0 4px 40px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.8)"
         }}>
@@ -398,7 +418,7 @@ const SellerSignUp = () => {
           <div style={{ marginBottom: 28, paddingBottom: 20, borderBottom: "1px solid rgba(0,0,0,0.06)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <div style={{
-                width: 40, height: 40, borderRadius: 12,
+                width: 40, height: 40, borderRadius: 6,
                 background: `${STEPS[step-1].color}15`,
                 border: `1px solid ${STEPS[step-1].color}30`,
                 display: "flex", alignItems: "center", justifyContent: "center",
@@ -441,10 +461,16 @@ const SellerSignUp = () => {
                     }}>{feature}</span>
                   ))}
                 </div>
-                <Field label="Full Name" icon={FaUser} error={touched.name && errors.name}>
-                  <input type="text" name="name" placeholder="John Doe" value={formFields.name}
-                    onChange={onChangeInput} onBlur={onBlur} style={inputStyle("name")} />
-                </Field>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+                  <Field label="Full Name" icon={FaUser} error={touched.name && errors.name}>
+                    <input type="text" name="name" placeholder="John Doe" value={formFields.name}
+                      onChange={onChangeInput} onBlur={onBlur} style={inputStyle("name")} />
+                  </Field>
+                  <Field label="Username" icon={FaUser} error={touched.username && errors.username} hint="3–30 chars (login with email or username)">
+                    <input type="text" name="username" placeholder="e.g. rahul_store" value={formFields.username}
+                      onChange={onChangeInput} onBlur={onBlur} style={inputStyle("username")} autoComplete="username" />
+                  </Field>
+                </div>
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
                   <Field label="Email Address" icon={FaEnvelope} error={touched.email && errors.email}>
@@ -549,7 +575,7 @@ const SellerSignUp = () => {
                 <div style={{
                   display: "flex", alignItems: "flex-start", gap: 10, padding: "12px 14px",
                   background: "rgba(251,191,36,0.08)", border: "1px solid rgba(251,191,36,0.25)",
-                  borderRadius: 10, marginBottom: 22
+                  borderRadius: 5, marginBottom: 22
                 }}>
                   <FaShieldAlt size={14} color="#fbbf24" style={{ marginTop: 2, flexShrink: 0 }} />
                   <p style={{ fontSize: 12, color: "rgba(0,0,0,0.5)", margin: 0, lineHeight: 1.5 }}>
@@ -589,9 +615,10 @@ const SellerSignUp = () => {
                     <FaUser size={12} color="#6ee7b7" />
                     <span style={{ fontSize: 11, fontWeight: 700, color: "#6ee7b7", fontFamily: "'Space Mono', monospace", letterSpacing: "0.08em" }}>PERSONAL</span>
                   </div>
-                  <div style={{ background: "#f9fafb", border: "1px solid rgba(0,0,0,0.06)", borderRadius: 10, padding: "0 14px" }}>
+                  <div style={{ background: "#f9fafb", border: "1px solid rgba(0,0,0,0.06)", borderRadius: 5, padding: "0 14px" }}>
                     <ReviewRow label="Role" value={selectedRole.label} />
                     <ReviewRow label="Name" value={formFields.name} />
+                    <ReviewRow label="Username" value={formFields.username ? `@${formFields.username.trim().replace(/^@+/, "").toLowerCase()}` : ""} />
                     <ReviewRow label="Email" value={formFields.email} />
                     <ReviewRow label="Mobile" value={formFields.mobile || "—"} />
                   </div>
@@ -603,7 +630,7 @@ const SellerSignUp = () => {
                     <FaStore size={12} color="#93c5fd" />
                      <span style={{ fontSize: 11, fontWeight: 700, color: "#93c5fd", fontFamily: "'Space Mono', monospace", letterSpacing: "0.08em" }}>{isRiderSignup ? "DELIVERY" : "STORE"}</span>
                   </div>
-                  <div style={{ background: "#f9fafb", border: "1px solid rgba(0,0,0,0.06)", borderRadius: 10, padding: "0 14px" }}>
+                  <div style={{ background: "#f9fafb", border: "1px solid rgba(0,0,0,0.06)", borderRadius: 5, padding: "0 14px" }}>
                      {!isRiderSignup && <ReviewRow label="Store Name" value={formFields.storeName} />}
                     {!isRiderSignup && <ReviewRow label="Shop Banner" value={formFields.shopBanner || "—"} />}
                     <ReviewRow label="Market" value={markets.find((market) => market._id === formFields.marketId)?.name || "—"} />
@@ -622,7 +649,7 @@ const SellerSignUp = () => {
                       <FaUniversity size={12} color="#fbbf24" />
                       <span style={{ fontSize: 11, fontWeight: 700, color: "#fbbf24", fontFamily: "'Space Mono', monospace", letterSpacing: "0.08em" }}>BANK</span>
                     </div>
-                    <div style={{ background: "#f9fafb", border: "1px solid rgba(0,0,0,0.06)", borderRadius: 10, padding: "0 14px" }}>
+                    <div style={{ background: "#f9fafb", border: "1px solid rgba(0,0,0,0.06)", borderRadius: 5, padding: "0 14px" }}>
                       <ReviewRow label="Bank" value={formFields.bankName} />
                       <ReviewRow label="Account No." value={formFields.accountNumber ? `****${formFields.accountNumber.slice(-4)}` : "—"} />
                       <ReviewRow label="IFSC" value={formFields.ifscCode || "—"} />
@@ -631,7 +658,7 @@ const SellerSignUp = () => {
                 )}
 
                 {/* Terms */}
-                <label style={{ display: "flex", gap: 12, cursor: "pointer", padding: "14px", background: "rgba(110,231,183,0.04)", border: `1px solid ${errors.agreeTerms ? "rgba(239,68,68,0.4)" : "rgba(110,231,183,0.15)"}`, borderRadius: 10, marginTop: 12 }}>
+                <label style={{ display: "flex", gap: 12, cursor: "pointer", padding: "14px", background: "rgba(110,231,183,0.04)", border: `1px solid ${errors.agreeTerms ? "rgba(239,68,68,0.4)" : "rgba(110,231,183,0.15)"}`, borderRadius: 5, marginTop: 12 }}>
                   <input type="checkbox" name="agreeTerms" checked={formFields.agreeTerms} onChange={onChangeInput}
                     style={{ marginTop: 3, accentColor: "#6ee7b7", width: 16, height: 16, flexShrink: 0 }} />
                   <span style={{ fontSize: 13, color: "rgba(0,0,0,0.6)", lineHeight: 1.5 }}>
@@ -651,7 +678,7 @@ const SellerSignUp = () => {
                 <button type="button" className="back-btn" onClick={goPrev} style={{
                   flex: "0 0 auto", height: 50, padding: "0 20px",
                   background: "#f3f4f6", border: "1px solid rgba(0,0,0,0.1)",
-                  borderRadius: 12, color: "rgba(0,0,0,0.6)", cursor: "pointer",
+                  borderRadius: 6, color: "rgba(0,0,0,0.6)", cursor: "pointer",
                   display: "flex", alignItems: "center", gap: 6, fontSize: 14, fontWeight: 500,
                   transition: "background 0.2s", fontFamily: "'Outfit', sans-serif"
                 }}>
@@ -663,7 +690,7 @@ const SellerSignUp = () => {
                 <button type="button" className="next-btn" onClick={goNext} style={{
                   flex: 1, height: 50,
                   background: `linear-gradient(135deg, ${STEPS[step-1].color} 0%, ${STEPS[step].color} 100%)`,
-                  border: "none", borderRadius: 12, color: "#000",
+                  border: "none", borderRadius: 6, color: "#000",
                   fontSize: 14, fontWeight: 700, cursor: "pointer",
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                   transition: "all 0.2s", fontFamily: "'Outfit', sans-serif"
@@ -675,7 +702,7 @@ const SellerSignUp = () => {
                 <button type="submit" disabled={isLoading} style={{
                   flex: 1, height: 50,
                   background: isLoading ? "rgba(110,231,183,0.3)" : "linear-gradient(135deg, #6ee7b7 0%, #34d399 100%)",
-                  border: "none", borderRadius: 12, color: "#000",
+                  border: "none", borderRadius: 6, color: "#000",
                   fontSize: 14, fontWeight: 700, cursor: isLoading ? "not-allowed" : "pointer",
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                   transition: "all 0.2s", fontFamily: "'Outfit', sans-serif"

@@ -26,7 +26,7 @@
 .dash-hero {
   width: 100%;
   background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0f172a 100%);
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 28px 32px;
   display: flex;
   align-items: center;
@@ -93,7 +93,7 @@
   background: rgba(255,255,255,.12) !important;
   border: 1px solid rgba(255,255,255,.2) !important;
   color: #fff !important;
-  border-radius: 10px !important;
+  border-radius: 5px !important;
   font-family: var(--font-ui) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
@@ -125,7 +125,7 @@
 .stat-card {
   background: var(--dash-surface);
   border: 1.5px solid var(--dash-border);
-  border-radius: 16px;
+  border-radius: 6px;
   padding: 18px 20px 14px;
   cursor: default;
   position: relative;
@@ -156,7 +156,7 @@
 .stat-card__icon {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -173,7 +173,7 @@
   font-size: 11px;
   font-weight: 700;
   padding: 3px 8px;
-  border-radius: 20px;
+  border-radius: 6px;
 }
 .stat-card__trend--up   { background: #dcfce7; color: #15803d; }
 .stat-card__trend--down { background: #fee2e2; color: #dc2626; }
@@ -210,7 +210,7 @@
   bottom: 0; left: 0; right: 0;
   height: 3px;
   background: #f1f5f9;
-  border-radius: 0 0 16px 16px;
+  border-radius: 0 0 6px 6px;
   overflow: hidden;
 }
 .stat-card__bar-fill {
@@ -228,7 +228,7 @@
 .dash-card {
   background: var(--dash-surface);
   border: 1.5px solid var(--dash-border);
-  border-radius: 16px;
+  border-radius: 6px;
   box-shadow: var(--dash-shadow);
   overflow: hidden;
 }
@@ -376,7 +376,7 @@
 .dash-expand-btn {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: 5px;
   background: #f1f5f9;
   border: 1px solid var(--dash-border);
   display: flex;
@@ -413,7 +413,7 @@
   font-family: var(--font-ui);
   font-size: 12.5px;
   border-collapse: collapse;
-  border-radius: 10px;
+  border-radius: 5px;
   overflow: hidden;
 }
 .dash-inner-table thead tr { background: #f1f5f9; }
@@ -470,7 +470,7 @@
   color: var(--dash-muted);
   background: var(--dash-faint);
   border: 1px solid var(--dash-border);
-  border-radius: 8px;
+  border-radius: 5px;
   padding: 6px 12px;
   cursor: pointer;
   transition: background .15s, border-color .15s, color .15s;
@@ -501,7 +501,7 @@
     gap: 10px;
   }
   .stat-card__value { font-size: 24px; }
-  .dash-hero { padding: 20px; border-radius: 12px; }
+  .dash-hero { padding: 20px; border-radius: 6px; }
   .dash-hero__name { font-size: 22px; }
   .dash-card__header { padding: 14px 16px; }
 }

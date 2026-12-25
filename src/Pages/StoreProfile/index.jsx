@@ -42,14 +42,14 @@ const CSS = `
 .sp-swap { animation: sp-swap .3s ease both; }
 
 .sp-card { background: rgba(255,255,255,.82); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.9);
-  border-radius: 16px; box-shadow: 0 4px 18px rgba(99,102,241,.08); transition: transform .3s, box-shadow .3s; }
+  border-radius: 5px; box-shadow: 0 4px 18px rgba(99,102,241,.08); transition: transform .3s, box-shadow .3s; }
 .sp-card:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(99,102,241,.14); }
 
 .sp-title { font-size: 18px; font-weight: 800; letter-spacing: -.01em;
   background: linear-gradient(90deg, #FF6B2B, #EC4899, #8B5CF6, #3B82F6, #FF6B2B); background-size: 200% auto;
   -webkit-background-clip: text; background-clip: text; color: transparent; animation: sp-shine 6s linear infinite; }
 
-.sp-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid transparent;
+.sp-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 5px; border: 1px solid transparent;
   font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; transition: transform .2s, box-shadow .2s, background .2s; }
 .sp-btn:hover { transform: translateY(-1px); }
 .sp-btn:active { transform: scale(.97); }
@@ -63,8 +63,8 @@ const CSS = `
 .sp-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 
 .sp-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 380px; margin-bottom: 14px;
-  padding: 4px; border-radius: 12px; background: rgba(255,255,255,.7); border: 1px solid #E2E8F0; }
-.sp-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 9px;
+  padding: 4px; border-radius: 4px; background: rgba(255,255,255,.7); border: 1px solid #E2E8F0; }
+.sp-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 5px;
   background: linear-gradient(135deg, #FF6B2B, #EC4899, #8B5CF6); box-shadow: 0 4px 12px rgba(139,92,246,.35);
   transition: transform .4s cubic-bezier(.65,0,.25,1); }
 .sp-tab { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px;
@@ -76,7 +76,7 @@ const CSS = `
 .fld-chip { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; color: var(--c);
   background: color-mix(in srgb, var(--c) 14%, white); transition: transform .3s; }
 .fld:hover .fld-chip { transform: rotate(-8deg) scale(1.12); }
-.fld input, .fld textarea { width: 100%; border: 1px solid #E2E8F0; background: #fff; border-radius: 10px; font-size: 12.5px; color: #0F172A;
+.fld input, .fld textarea { width: 100%; border: 1px solid #E2E8F0; background: #fff; border-radius: 5px; font-size: 12.5px; color: #0F172A;
   outline: none; transition: border-color .25s, box-shadow .25s, background .25s; }
 .fld input { height: 40px; padding: 0 12px; }
 .fld textarea { padding: 10px 12px; resize: vertical; line-height: 1.55; }
@@ -84,17 +84,17 @@ const CSS = `
 .fld input:focus, .fld textarea:focus { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); }
 .fld.err input, .fld.err textarea { border-color: #F87171; background: #FEF2F2; }
 .fld-err { display: flex; align-items: center; gap: 4px; margin-top: 5px; font-size: 11px; color: #EF4444; animation: sp-swap .25s ease both; }
-.vv, .ve { min-height: 40px; padding: 9px 12px; border-radius: 10px; display: flex; align-items: center; line-height: 1.5; word-break: break-word; }
+.vv, .ve { min-height: 40px; padding: 9px 12px; border-radius: 5px; display: flex; align-items: center; line-height: 1.5; word-break: break-word; }
 .vv { background: color-mix(in srgb, var(--c) 7%, white); border: 1px solid color-mix(in srgb, var(--c) 22%, white); color: #0F172A; font-weight: 500; }
 .vv.top { align-items: flex-start; }
 .ve { border: 1px dashed #E2E8F0; color: #CBD5E1; font-style: italic; background: #FAFAFA; }
 
 .sp-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 .sp-main { display: grid; grid-template-columns: 250px 1fr; gap: 16px; }
-.sp-badge { border-radius: 12px; padding: 11px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+.sp-badge { border-radius: 4px; padding: 11px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
   font-size: 11px; font-weight: 600; line-height: 1.3; transition: transform .3s; }
 .sp-badge:hover { transform: translateY(-3px) scale(1.03); }
-.sp-wa { width: 34px; height: 34px; border: 0; border-radius: 9px; background: #25D36618; color: #25D366; cursor: pointer;
+.sp-wa { width: 34px; height: 34px; border: 0; border-radius: 5px; background: #25D36618; color: #25D366; cursor: pointer;
   display: grid; place-items: center; flex-shrink: 0; transition: transform .2s, background .2s; }
 .sp-wa:hover { background: #25D36630; transform: scale(1.12) rotate(-6deg); }
 .sp-dot { width: 8px; height: 8px; border-radius: 50%; background: #E2E8F0; flex-shrink: 0; transition: background .4s; }
@@ -270,7 +270,7 @@ const StoreProfile = () => {
         {/* Header */}
         <div className="sp-in" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12, marginBottom: 20 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 38, height: 38, borderRadius: 12, display: "grid", placeItems: "center", color: "#fff",
+            <div style={{ width: 38, height: 38, borderRadius: 4, display: "grid", placeItems: "center", color: "#fff",
               background: "linear-gradient(135deg, #FF6B2B, #EC4899)", boxShadow: "0 6px 16px rgba(236,72,153,.3)" }}>
               <MdOutlineStore size={19} />
             </div>
@@ -292,7 +292,7 @@ const StoreProfile = () => {
         </div>
 
         {isEditMode && (
-          <div className="sp-swap" style={{ display: "flex", alignItems: "center", gap: 9, padding: "10px 14px", marginBottom: 16, borderRadius: 12,
+          <div className="sp-swap" style={{ display: "flex", alignItems: "center", gap: 9, padding: "10px 14px", marginBottom: 16, borderRadius: 4,
             background: "linear-gradient(90deg, rgba(245,158,11,.12), rgba(236,72,153,.08))", border: "1px solid rgba(245,158,11,.25)" }}>
             <FiEdit2 size={13} color={C.amber} />
             <span style={{ color: "#64748B" }}>
@@ -313,7 +313,7 @@ const StoreProfile = () => {
                 {data.image && <img src={data.image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", opacity: .35 }}
                   onError={(e) => { e.target.style.display = "none"; }} />}
                 <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
-                  <div style={{ width: 52, height: 52, borderRadius: 15, background: "#fff", display: "grid", placeItems: "center",
+                  <div style={{ width: 52, height: 52, borderRadius: 4, background: "#fff", display: "grid", placeItems: "center",
                     overflow: "hidden", border: "2px solid rgba(255,255,255,.9)", boxShadow: "0 6px 18px rgba(0,0,0,.18)" }}>
                     {data.image
                       ? <img src={data.image} alt="logo" style={{ width: "100%", height: "100%", objectFit: "cover" }}
@@ -513,7 +513,7 @@ const StoreProfile = () => {
 function SectionHead({ icon: Icon, color, title, sub }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18, paddingBottom: 14, borderBottom: "1px solid #F1F5F9" }}>
-      <div style={{ width: 32, height: 32, borderRadius: 10, display: "grid", placeItems: "center", color,
+      <div style={{ width: 32, height: 32, borderRadius: 5, display: "grid", placeItems: "center", color,
         background: `color-mix(in srgb, ${color} 14%, white)` }}>
         <Icon size={16} />
       </div>

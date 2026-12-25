@@ -1,130 +1,167 @@
-import React, { useState, useContext, useEffect } from 'react'
-import UploadBox from '../../Components/UploadBox';
-import { LazyLoadImage } from 'react-lazy-load-image-component';
-import 'react-lazy-load-image-component/src/effects/blur.css';
-import { IoMdClose } from "react-icons/io";
-import { Button } from '@mui/material';
-import { FaCloudUploadAlt } from "react-icons/fa";
-import { MyContext } from '../../App';
+import React, { useContext, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FiImage, FiMonitor, FiSliders, FiSmartphone } from 'react-icons/fi';
 import { deleteImages, postData } from '../../utils/api';
-import CircularProgress from '@mui/material/CircularProgress';
-import { useNavigate } from "react-router-dom";
+import { MyContext } from '../../App';
+import {
+  ModalField,
+  ModalFormShell,
+  ModalMediaManager,
+} from '../../Components/AdminModalKit';
 
 const AddHomeSlide = () => {
-    const [formFields, setFormFields] = useState({
-        images: [],
-    })
+  const [previews, setPreviews] = useState([]);
+  const [device, setDevice] = useState('desktop');
+  const [isLoading, setIsLoading] = useState(false);
 
-    const [previews, setPreviews] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
+  const context = useContext(MyContext);
+  const navigate = useNavigate();
 
-    const context = useContext(MyContext);
+  const handleClose = () => {
+    context?.setIsOpenFullScreenPanel?.({ open: false });
+  };
 
-    const history = useNavigate();
-
-
-    const setPreviewsFun = (previewsArr) => {
-        const imgArr = previews;
-        for (let i = 0; i < previewsArr.length; i++) {
-            imgArr.push(previewsArr[i])
-        }
-
-        setPreviews([])
-        setTimeout(() => {
-            setPreviews(imgArr)
-            formFields.images = imgArr
-        }, 10);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (previews.length === 0) {
+      context?.alertBox?.('error', 'Please upload a slider banner image');
+      return;
     }
 
-    const removeImg = (image, index) => {
-        var imageArr = [];
-        imageArr = previews;
-        deleteImages(`/api/homeSlides/deteleImage?img=${image}`).then((res) => {
-            imageArr.splice(index, 1);
+    setIsLoading(true);
+    try {
+      const res = await postData('/api/homeSlides/add', { images: previews });
+      if (res?.error === true) {
+        context?.alertBox?.('error', res?.message || 'Failed to add home slide');
+        return;
+      }
 
-            setPreviews([]);
-            setTimeout(() => {
-                setPreviews(imageArr);
-                formFields.images = imageArr
-            }, 100);
-
-        })
+      context?.alertBox?.('success', res?.message || 'Home slide published successfully');
+      handleClose();
+      navigate('/homeSlider/list');
+    } catch (err) {
+      console.error('Add home slide error:', err);
+      context?.alertBox?.('error', 'Unable to save home slide. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
+  };
 
+  return (
+    <ModalFormShell
+      badge="Homepage Hero"
+      badgeIcon={<FiSliders size={12} />}
+      title="Add Home Slider Banner"
+      subtitle="Upload a high-impact hero banner for the homepage carousel. Recommended: 1920 × 600 px."
+      gradient="linear-gradient(120deg, #f97316 0%, #ec4899 52%, #6366f1 100%)"
+      submitLabel="Publish Slide"
+      isLoading={isLoading}
+      onSubmit={handleSubmit}
+      onCancel={handleClose}
+      onReset={() => setPreviews([])}
+      footerInfo={previews.length ? 'Banner ready to publish' : 'Upload or paste a banner URL'}
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="ak-card" style={{ '--cc': '#f97316', borderRadius: 6, marginBottom: 0 }}>
+          <div className="ak-card-head">
+            <div>
+              <h2 className="ak-card-title">
+                <FiImage style={{ color: '#f97316' }} /> Slide Artwork
+              </h2>
+              <p className="ak-card-sub">Supports JPG, PNG, WebP or direct CDN image URLs.</p>
+            </div>
+            <span className="ak-chip amber" style={{ borderRadius: 4 }}>1920 × 600 px recommended</span>
+          </div>
+          <div className="ak-card-body">
+            <ModalField label="Slider Banner Image" required>
+              <ModalMediaManager
+                images={previews}
+                onChange={setPreviews}
+                uploadUrl="/api/homeSlides/uploadImages"
+                deleteImageFn={deleteImages}
+                deleteUrlBase="/api/homeSlides/deteleImage"
+                multiple={false}
+                accent="#f97316"
+                label="Upload Hero Slide"
+                subLabel="Landscape 16:5 ratio works best"
+                aspectRatio="16 / 6"
+                alertBox={context?.alertBox}
+              />
+            </ModalField>
+          </div>
+        </div>
 
-      const handleSubmit = (e) => {
-            e.preventDefault();
-    
-            setIsLoading(true);
-
-    
-            if (previews?.length === 0) {
-                context.alertBox("error", "Please select category image");
-                setIsLoading(false);
-                return false
-            }
-    
-            postData("/api/homeSlides/add", formFields).then((res) => {
-           
-                setTimeout(() => {
-                    setIsLoading(false);
-                    context.setIsOpenFullScreenPanel({
-                        open: false,
-                    })
-
-                    history("/homeSlider/list")     
-
-                }, 2500);
-            })
-        }
-
-    return (
-        <section className='p-5 bg-gray-50'>
-            <form className='form py-1 p-1 md:p-8 md:py-1'  onSubmit={handleSubmit}>
-                <div className='scroll max-h-[72vh] overflow-y-scroll pr-4 pt-4'>
-                    <div className="grid grid-cols-2 md:grid-cols-7 gap-4">
-                        {
-                            previews?.length !== 0 && previews?.map((image, index) => {
-                                return (
-                                    <div className="uploadBoxWrapper mr-3 relative" key={index}>
-
-                                        <span className='absolute w-[20px] h-[20px] rounded-full  overflow-hidden bg-red-700 -top-[5px] -right-[5px] flex items-center justify-center z-50 cursor-pointer' onClick={() => removeImg(image, index)}><IoMdClose className='text-white text-[17px]' /></span>
-
-
-                                        <div className='uploadBox p-0 rounded-md overflow-hidden border border-dashed border-[rgba(0,0,0,0.3)] h-[150px] w-[100%] bg-gray-100 cursor-pointer hover:bg-gray-200 flex items-center justify-center flex-col relative'>
-
-                                            <img src={image} className='w-100' />
-                                        </div>
-                                    </div>
-                                )
-                            })
-                        }
-
-
-                        <UploadBox multiple={false} name="images" url="/api/homeSlides/uploadImages" setPreviewsFun={setPreviewsFun} />
-                    </div>
+        <div className="ak-card" style={{ '--cc': '#6366f1', borderRadius: 6, marginBottom: 0 }}>
+          <div className="ak-card-head">
+            <div>
+              <h2 className="ak-card-title">Live Carousel Preview</h2>
+              <p className="ak-card-sub">Check cropping across desktop and mobile viewports.</p>
+            </div>
+            <div className="ak-vtoggle" style={{ borderRadius: 4 }}>
+              <button
+                type="button"
+                className={`ak-vbtn${device === 'desktop' ? ' active' : ''}`}
+                onClick={() => setDevice('desktop')}
+              >
+                <FiMonitor size={13} /> Desktop
+              </button>
+              <button
+                type="button"
+                className={`ak-vbtn${device === 'mobile' ? ' active' : ''}`}
+                onClick={() => setDevice('mobile')}
+              >
+                <FiSmartphone size={13} /> Mobile
+              </button>
+            </div>
+          </div>
+          <div className="ak-card-body" style={{ display: 'flex', justifyContent: 'center' }}>
+            <div
+              style={{
+                width: device === 'desktop' ? '100%' : 360,
+                maxWidth: '100%',
+                aspectRatio: device === 'desktop' ? '16 / 5' : '16 / 8',
+                borderRadius: 5,
+                overflow: 'hidden',
+                border: '1px solid #cbd5e1',
+                position: 'relative',
+                background: 'linear-gradient(135deg, #fff7ed 0%, #fdf2f8 50%, #eef2ff 100%)',
+                display: 'grid',
+                placeItems: 'center',
+                transition: 'width .2s ease',
+              }}
+            >
+              {previews[0] ? (
+                <img
+                  src={previews[0]}
+                  alt="Hero slide preview"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              ) : (
+                <div style={{ textAlign: 'center', color: '#64748b' }}>
+                  <FiImage size={34} style={{ margin: '0 auto 6px', opacity: 0.55 }} />
+                  <div style={{ fontSize: 12.5, fontWeight: 700 }}>Upload a banner to preview</div>
                 </div>
-
-                <br />
-
-                <br />
-                <div className='w-[250px]'>
-                    <Button type="submit" className="btn-blue btn-lg w-full flex gap-2">
-                        {
-                            isLoading === true ? <CircularProgress color="inherit" />
-                                :
-                                <>
-                                    <FaCloudUploadAlt className='text-[25px] text-white' />
-                                    Publish and View
-                                </>
-                        }
-                    </Button>
-                </div>
-
-
-            </form>
-        </section>
-    )
-}
+              )}
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: 10,
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  display: 'flex',
+                  gap: 6,
+                }}
+              >
+                <span style={{ width: 18, height: 6, borderRadius: 3, background: '#fff', boxShadow: '0 1px 4px rgba(0,0,0,0.4)' }} />
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'rgba(255,255,255,0.55)' }} />
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'rgba(255,255,255,0.55)' }} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ModalFormShell>
+  );
+};
 
 export default AddHomeSlide;

@@ -1,7 +1,8 @@
 import "./App.css";
 import "./responsive.css";
-import React, { createContext, useState, useEffect } from 'react';
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import React, { createContext, useState, useEffect, useContext, useMemo, useCallback, useRef } from 'react';
+import { createBrowserRouter, RouterProvider, Navigate, Outlet, useLocation } from "react-router-dom";
+import { createTheme, ThemeProvider } from '@mui/material/styles';
 
 // Pages
 import Dashboard from "./Pages/Dashboard";
@@ -43,7 +44,9 @@ import GoMarketStoreProfile from "./Pages/GoMarketStoreProfile";
 import StoreOperations from "./Pages/QuickCommerce/StoreOperations";
 import RidersPage from "./Pages/Riders";
 import CommerceSettings from "./Pages/CommerceSettings";
+import CommissionConfigPage from "./Pages/CommissionConfig";
 import OrderSoundNotifier from "./Components/OrderSoundNotifier";
+import PwaInstallBanner from "./Components/PwaInstallPrompt";
 
 const SELLER_ROLES = ['SELLER', 'MARKET_SELLER', 'GROCERY_SELLER', 'RESTAURANT_SELLER', 'FASHION_SELLER', 'ELECTRONICS_SELLER', 'MEDICAL_SELLER', 'BEAUTY_SELLER', 'HOME_KITCHEN_SELLER', 'GIFTS_TOYS_SELLER', 'BOOKS_STATIONERY_SELLER', 'JEWELLERY_SELLER', 'HARDWARE_SELLER', 'AUTOMOBILE_SELLER'];
 const isSellerRole = (role) => SELLER_ROLES.includes(role);
@@ -52,63 +55,77 @@ const isAllowedRole = (role) => ALLOWED_ROLES.includes(role);
 
 const MyContext = createContext();
 
+const crispAdminTheme = createTheme({
+  shape: { borderRadius: 5 },
+  components: {
+    MuiPaper: { styleOverrides: { root: { borderRadius: 6 } } },
+    MuiDialog: { styleOverrides: { paper: { borderRadius: 6 } } },
+    MuiCard: { styleOverrides: { root: { borderRadius: 6 } } },
+    MuiButton: { styleOverrides: { root: { borderRadius: 4, textTransform: 'none' } } },
+    MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 4 } } },
+    MuiChip: { styleOverrides: { root: { borderRadius: 4 } } },
+    MuiAlert: { styleOverrides: { root: { borderRadius: 5 } } },
+    MuiMenu: { styleOverrides: { paper: { borderRadius: 5 } } },
+    MuiPopover: { styleOverrides: { paper: { borderRadius: 5 } } },
+    MuiTooltip: { styleOverrides: { tooltip: { borderRadius: 4 } } },
+  },
+});
+
 /* ══════════════════════════════════════════
    GLOBAL LOADER — shown while user data loads
 ══════════════════════════════════════════ */
 const GlobalLoader = () => (
   <div style={{
-    position: 'fixed', inset: 0, background: '#fff',
+    position: 'fixed', inset: 0,
+    background: 'radial-gradient(circle at 18% 20%, rgba(99,102,241,0.10), transparent 42%), radial-gradient(circle at 82% 80%, rgba(236,72,153,0.10), transparent 42%), #f8fafc',
     display: 'flex', flexDirection: 'column',
     alignItems: 'center', justifyContent: 'center',
     zIndex: 9999,
   }}>
-    {/* Animated logo mark */}
-    <div style={{ marginBottom: 32, position: 'relative' }}>
-      <div style={{
-        width: 64, height: 64, borderRadius: 18,
-        background: 'linear-gradient(135deg, #111827 0%, #374151 100%)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        boxShadow: '0 8px 32px rgba(17,24,39,0.18)',
-        animation: 'pulseScale 1.6s ease-in-out infinite',
-      }}>
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-          <path d="M6 8h20M6 16h14M6 24h10" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
-          <circle cx="25" cy="24" r="5" fill="#6366f1"/>
-        </svg>
-      </div>
-      {/* Ripple ring */}
-      <div style={{
-        position: 'absolute', inset: -8, borderRadius: 26,
-        border: '2px solid #e5e7eb',
-        animation: 'ripple 1.6s ease-in-out infinite',
-      }} />
-    </div>
-
-    {/* Spinner bar */}
     <div style={{
-      width: 180, height: 3, background: '#f3f4f6',
-      borderRadius: 99, overflow: 'hidden', marginBottom: 20,
+      background: 'rgba(255,255,255,0.95)', borderRadius: 6,
+      padding: '32px 36px', boxShadow: '0 20px 56px rgba(79,70,229,0.14)',
+      border: '1px solid rgba(99,102,241,0.14)',
+      display: 'flex', flexDirection: 'column', alignItems: 'center',
     }}>
-      <div style={{
-        height: '100%', borderRadius: 99,
-        background: 'linear-gradient(90deg, #6366f1, #111827)',
-        animation: 'loadBar 1.4s ease-in-out infinite',
-      }} />
-    </div>
+      <div style={{ position: 'relative', width: 76, height: 76, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 18 }}>
+        <div style={{
+          position: 'absolute', inset: 0, borderRadius: '50%', padding: 3.5,
+          background: 'conic-gradient(from 0deg, #6366f1, #ec4899, #ff6b2b, #10b981, #06b6d4, #6366f1)',
+          WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+          WebkitMaskComposite: 'xor', maskComposite: 'exclude',
+          animation: 'zdAdminSpin 1.15s linear infinite',
+        }} />
+        <div style={{
+          width: 52, height: 52, borderRadius: 5,
+          background: '#000000', color: '#ffffff',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 26, fontWeight: 900, letterSpacing: '-0.04em',
+          boxShadow: '0 8px 20px rgba(0,0,0,0.22)',
+        }}>Z</div>
+      </div>
 
-    <p style={{ fontSize: 13, color: '#6b7280', fontWeight: 500, margin: 0 }}>
-      Loading dashboard…
-    </p>
+      <div style={{
+        width: 170, height: 4, background: '#eef2ff',
+        borderRadius: 4, overflow: 'hidden', marginBottom: 12,
+      }}>
+        <div style={{
+          height: '100%', borderRadius: 4,
+          background: 'linear-gradient(90deg, #ff6b2b, #ec4899, #6366f1, #10b981)',
+          animation: 'loadBar 1.3s ease-in-out infinite',
+        }} />
+      </div>
+
+      <p style={{ fontSize: 13.5, color: '#0f172a', fontWeight: 700, margin: 0 }}>
+        Loading ZeeDaddy Command Center…
+      </p>
+      <p style={{ fontSize: 11, color: '#64748b', fontWeight: 600, margin: '4px 0 0' }}>
+        Verifying workspace permissions
+      </p>
+    </div>
 
     <style>{`
-      @keyframes pulseScale {
-        0%, 100% { transform: scale(1); box-shadow: 0 8px 32px rgba(17,24,39,0.18); }
-        50% { transform: scale(1.06); box-shadow: 0 12px 40px rgba(17,24,39,0.28); }
-      }
-      @keyframes ripple {
-        0% { opacity: 1; transform: scale(1); }
-        100% { opacity: 0; transform: scale(1.5); }
-      }
+      @keyframes zdAdminSpin { to { transform: rotate(360deg); } }
       @keyframes loadBar {
         0% { width: 0%; margin-left: 0%; }
         50% { width: 70%; margin-left: 15%; }
@@ -123,7 +140,7 @@ const GlobalLoader = () => (
    Shown when a user signed up but admin hasn't
    granted SELLER role yet.
 ══════════════════════════════════════════ */
-const SellerPendingScreen = ({ userData }) => {
+const SellerPendingScreen = ({ userData, onSignOut }) => {
   const initials = userData?.name
     ? userData.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
     : '?';
@@ -135,8 +152,8 @@ const SellerPendingScreen = ({ userData }) => {
       padding: 24,
     }}>
       <div style={{
-        background: '#fff', border: '1px solid #e5e7eb', borderRadius: 20,
-        padding: '48px 40px', maxWidth: 460, width: '100%', textAlign: 'center',
+        background: '#fff', border: '1px solid #e5e7eb', borderRadius: 6,
+        padding: '44px 36px', maxWidth: 460, width: '100%', textAlign: 'center',
         boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
       }}>
         {/* Avatar */}
@@ -155,7 +172,7 @@ const SellerPendingScreen = ({ userData }) => {
         <div style={{
           display: 'inline-flex', alignItems: 'center', gap: 6,
           background: '#fef3c7', color: '#92400e',
-          padding: '5px 14px', borderRadius: 20, fontSize: 12, fontWeight: 700,
+          padding: '5px 14px', borderRadius: 4, fontSize: 12, fontWeight: 700,
           border: '1px solid #fde68a', marginBottom: 20,
         }}>
           <span style={{
@@ -178,7 +195,7 @@ const SellerPendingScreen = ({ userData }) => {
         {/* Steps */}
         <div style={{
           background: '#f9fafb', border: '1px solid #e5e7eb',
-          borderRadius: 12, padding: '16px 20px',
+          borderRadius: 5, padding: '16px 20px',
           marginBottom: 28, textAlign: 'left',
         }}>
           {[
@@ -218,7 +235,7 @@ const SellerPendingScreen = ({ userData }) => {
         {/* Email info */}
         <div style={{
           background: '#eff6ff', border: '1px solid #bfdbfe',
-          borderRadius: 10, padding: '12px 16px',
+          borderRadius: 5, padding: '12px 16px',
           fontSize: 13, color: '#1e40af',
           display: 'flex', alignItems: 'center', gap: 8,
           marginBottom: 28,
@@ -231,14 +248,10 @@ const SellerPendingScreen = ({ userData }) => {
 
         {/* Logout button */}
         <button
-          onClick={() => {
-            localStorage.removeItem('accessToken');
-            localStorage.removeItem('refreshToken');
-            window.location.href = '/login';
-          }}
+          onClick={onSignOut}
           style={{
             width: '100%', background: '#111827', color: '#fff',
-            border: 'none', borderRadius: 10, padding: '12px 24px',
+            border: 'none', borderRadius: 4, padding: '12px 24px',
             fontSize: 14, fontWeight: 700, cursor: 'pointer',
           }}
         >
@@ -261,46 +274,142 @@ const SellerPendingScreen = ({ userData }) => {
 };
 
 /* ══════════════════════════════════════════
-   PAGE WRAPPER — removes ~500 lines of repeated layout
+   PERSISTENT AUTH LAYOUT (<Outlet />)
+   Header & Sidebar stay mounted across navigation;
+   page content transitions smoothly with ZeeDaddy logo
 ══════════════════════════════════════════ */
-const PageWrapper = ({ children, isSidebarOpen, windowWidth, sidebarWidth }) => (
-  <section className="main">
-    <Header />
-    <div className="contentMain flex">
-      <div className={`overflow-hidden sidebarWrapper ${
-        isSidebarOpen
-          ? windowWidth < 992
-            ? `w-[${sidebarWidth / 1.5}%]`
-            : 'w-[20%]'
-          : 'w-[0px] opacity-0 invisible'
-      } transition-all`}>
-        <Sidebar />
+const RouteTransitionLogo = ({ visible, sidebarOffset }) => (
+  <div
+    className={`zd-route-overlay${visible ? ' show' : ''}`}
+    style={{ left: sidebarOffset }}
+    aria-hidden={!visible}
+  >
+    <div className="zd-route-card">
+      <div className="zd-route-ring-wrap">
+        <div className="zd-route-ring" />
+        <img
+          src="/zeedaddy-favicon.svg?v=2"
+          alt="ZeeDaddy"
+          className="zd-route-logo"
+        />
       </div>
-      <div
-        className={`contentRight overflow-hidden py-4 px-5 ${
-          isSidebarOpen && windowWidth < 992 ? 'opacity-0' : ''
-        } transition-all`}
-        style={{ width: isSidebarOpen ? '80%' : '100%' }}
-      >
-        {children}
-      </div>
+      <span className="zd-route-brand">ZeeDaddy</span>
+      <div className="zd-route-bar"><span /></div>
     </div>
-  </section>
+  </div>
 );
+
+const RequireAuthLayout = () => {
+  const { isLogin, isSidebarOpen, windowWidth, sidebarWidth, setProgress } = useContext(MyContext);
+  const location = useLocation();
+  const hasToken = Boolean(localStorage.getItem('accessToken'));
+  const isFirstRender = useRef(true);
+  const [isNavigating, setIsNavigating] = useState(false);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return undefined;
+    }
+    setIsNavigating(true);
+    setProgress?.(35);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    const doneTimer = window.setTimeout(() => {
+      setIsNavigating(false);
+      setProgress?.(100);
+    }, 280);
+
+    return () => window.clearTimeout(doneTimer);
+  }, [location.pathname, setProgress]);
+
+  if (!isLogin && !hasToken) {
+    return <Navigate to="/login" replace />;
+  }
+
+  const isDesktopOpen = isSidebarOpen && windowWidth >= 992;
+  const sidebarOffset = isDesktopOpen ? '20%' : '0px';
+
+  return (
+    <section className="main">
+      <Header />
+      <div className="contentMain flex">
+        <div className={`overflow-hidden sidebarWrapper ${
+          isSidebarOpen
+            ? windowWidth < 992
+              ? `w-[${sidebarWidth / 1.5}%]`
+              : 'w-[20%]'
+            : 'w-[0px] opacity-0 invisible'
+        } transition-all`}>
+          <Sidebar />
+        </div>
+        <div
+          className={`contentRight overflow-hidden py-4 px-5 ${
+            isSidebarOpen && windowWidth < 992 ? 'opacity-0' : ''
+          } transition-all`}
+          style={{ width: isSidebarOpen ? '80%' : '100%' }}
+        >
+          <div key={location.pathname} className="zd-route-stage">
+            <Outlet />
+          </div>
+        </div>
+      </div>
+      <RouteTransitionLogo visible={isNavigating} sidebarOffset={sidebarOffset} />
+    </section>
+  );
+};
+
+const PublicOnlyRoute = ({ children }) => {
+  const { isLogin, userData } = useContext(MyContext);
+  if (isLogin && userData && isAllowedRole(userData.role)) {
+    return <Navigate to="/" replace />;
+  }
+  return children;
+};
+
+const NonRiderRoute = ({ message, children }) => {
+  const { userData } = useContext(MyContext);
+  if (userData?.role === 'DELIVERY_RIDER') {
+    return (
+      <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+        <h2 style={{ fontSize: 24, fontWeight: 700, color: '#111827', marginBottom: 12 }}>
+          Access Denied
+        </h2>
+        <p style={{ fontSize: 14, color: '#6b7280' }}>{message}</p>
+      </div>
+    );
+  }
+  return children;
+};
+
+const AdminOnlyRoute = ({ message, children }) => {
+  const { userData } = useContext(MyContext);
+  if (userData?.role !== 'ADMIN') {
+    return (
+      <div style={{ textAlign: 'center', padding: '60px 20px' }}>
+        <h2 style={{ fontSize: 24, fontWeight: 700, color: '#111827', marginBottom: 12 }}>
+          Access Denied
+        </h2>
+        <p style={{ fontSize: 14, color: '#6b7280' }}>{message}</p>
+      </div>
+    );
+  }
+  return children;
+};
 
 /* ══════════════════════════════════════════
    MAIN APP
 ══════════════════════════════════════════ */
 function App() {
   const [isSidebarOpen, setisSidebarOpen] = useState(true);
-  const [isLogin, setIsLogin] = useState(false);
+  const [isLogin, setIsLogin] = useState(() => Boolean(localStorage.getItem('accessToken')));
   const [userData, setUserData] = useState(null);
   const [address, setAddress] = useState([]);
   const [catData, setCatData] = useState([]);
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const [sidebarWidth, setSidebarWidth] = useState(18);
   const [progress, setProgress] = useState(0);
-  const [isAppLoading, setIsAppLoading] = useState(true);
+  const [isAppLoading, setIsAppLoading] = useState(() => Boolean(localStorage.getItem('accessToken')));
 
   const [isOpenFullScreenPanel, setIsOpenFullScreenPanel] = useState({
     open: false,
@@ -308,7 +417,6 @@ function App() {
   });
 
   useEffect(() => {
-    localStorage.removeItem('userEmail');
     if (windowWidth < 992) {
       setisSidebarOpen(false);
       setSidebarWidth(100);
@@ -325,45 +433,119 @@ function App() {
     }
   }, [userData]);
 
-  const alertBox = (type, msg) => {
+  const alertBox = useCallback((type, msg) => {
     if (type === 'success') toast.success(msg);
     if (type === 'error') toast.error(msg);
-  };
+  }, []);
+
+  const clearAuthStorage = useCallback(() => {
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('userEmail');
+    localStorage.removeItem('userIdentifier');
+    localStorage.removeItem('userMaskedEmail');
+    localStorage.removeItem('actionType');
+  }, []);
+
+  const completeLogin = useCallback((authData = {}) => {
+    const accessToken = authData?.accesstoken || authData?.accessToken || '';
+    const refreshToken = authData?.refreshToken || '';
+    if (accessToken) localStorage.setItem('accessToken', accessToken);
+    if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
+    localStorage.removeItem('userEmail');
+    localStorage.removeItem('userIdentifier');
+    localStorage.removeItem('userMaskedEmail');
+    localStorage.removeItem('actionType');
+    if (authData?.user) setUserData(authData.user);
+    setIsLogin(true);
+    setIsAppLoading(false);
+  }, []);
+
+  const logout = useCallback((navigateFn) => {
+    const token = localStorage.getItem('accessToken') || '';
+    const refreshToken = localStorage.getItem('refreshToken') || '';
+    const apiUrl = import.meta.env.VITE_API_URL || '';
+
+    // Immediately clear client state so logout is instant and flicker-free
+    clearAuthStorage();
+    setIsOpenFullScreenPanel({ open: false, id: '' });
+    setUserData(null);
+    setIsLogin(false);
+    setIsAppLoading(false);
+    toast.success('Logged out successfully');
+
+    if (typeof navigateFn === 'function') {
+      navigateFn('/login', { replace: true });
+    }
+
+    // Best-effort backend session revoke in background
+    fetch(`${apiUrl}/api/user/logout?refreshToken=${encodeURIComponent(refreshToken)}`, {
+      method: 'GET',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      credentials: 'include',
+    }).catch(() => {});
+  }, [clearAuthStorage]);
 
   useEffect(() => {
     const token = localStorage.getItem('accessToken');
-    if (token) {
-      setIsLogin(true);
-      fetchDataFromApi('/api/user/user-details').then((res) => {
-        setUserData(res.data);
-        setIsAppLoading(false);
-        if (res?.response?.data?.message === 'You have not login') {
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('refreshToken');
-          setIsLogin(false);
-          alertBox('error', 'Your session has expired. Please login again.');
-        }
-      });
-    } else {
+    if (!token) {
       setIsLogin(false);
       setIsAppLoading(false);
+      return;
     }
+
+    // If userData was already hydrated by completeLogin, don't flash global loader
+    if (!userData) setIsAppLoading(true);
+    let cancelled = false;
+
+    fetchDataFromApi('/api/user/user-details')
+      .then((res) => {
+        if (cancelled) return;
+        const authFailed =
+          res?.status === 401 ||
+          res?.response?.status === 401 ||
+          res?.message === 'You have not login' ||
+          res?.response?.data?.message === 'You have not login';
+        if (authFailed) {
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('refreshToken');
+          setUserData(null);
+          setIsLogin(false);
+          alertBox('error', 'Your session has expired. Please login again.');
+        } else if (res?.data) {
+          setUserData(res.data);
+          setIsLogin(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled && !userData) {
+          setIsLogin(false);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsAppLoading(false);
+      });
+
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLogin]);
+
+  const getCat = useCallback(() => {
+    fetchDataFromApi('/api/category').then((res) => setCatData(res?.data));
+  }, []);
 
   useEffect(() => {
     getCat();
     const handleResize = () => setWindowWidth(window.innerWidth);
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [getCat]);
 
-  const getCat = () => {
-    fetchDataFromApi('/api/category').then((res) => setCatData(res?.data));
-  };
-
-  const values = {
+  const values = useMemo(() => ({
     isSidebarOpen, setisSidebarOpen,
     isLogin, setIsLogin,
+    completeLogin,
+    logout,
     isOpenFullScreenPanel, setIsOpenFullScreenPanel,
     alertBox,
     setUserData, userData,
@@ -372,374 +554,172 @@ function App() {
     windowWidth,
     setSidebarWidth, sidebarWidth,
     setProgress, progress,
-  };
-
-  const wp = { isSidebarOpen, windowWidth, sidebarWidth };
-
-  const publicRoutes = ['/login', '/sign-up', '/forgot-password', '/verify-account', '/change-password'];
+  }), [
+    isSidebarOpen, isLogin, completeLogin, logout,
+    isOpenFullScreenPanel, alertBox, userData, address,
+    catData, getCat, windowWidth, sidebarWidth, progress,
+  ]);
 
   const isSellerPending = (
     userData !== null &&
     !isAllowedRole(userData?.role)
   );
 
-  const router = createBrowserRouter([
-    { path: '/login', element: <Login /> },
-    { path: '/sign-up', element: <SignUp /> },
-    { path: '/forgot-password', element: <ForgotPassword /> },
-    { path: '/verify-account', element: <VerifyAccount /> },
-    { path: '/change-password', element: <ChangePassword /> },
+  // Global pure-CSS click spinner feedback on buttons & interactive links
+  useEffect(() => {
+    const timers = new WeakMap();
+    const handleClick = (e) => {
+      const target = e.target?.closest?.(
+        'button:not([disabled]):not([data-no-spin="true"]), a.dash-qa-card, a.va-hero-btn'
+      );
+      if (!target) return;
+      if (target.dataset?.noSpin === 'true') return;
+      // Skip MUI pagination, switches, icon-only tiny buttons, and already-spinning buttons
+      if (
+        target.classList.contains('MuiPaginationItem-root') ||
+        target.classList.contains('MuiIconButton-root') ||
+        target.classList.contains('sb-close') ||
+        target.classList.contains('sb-search-clr') ||
+        target.classList.contains('sb-item') ||
+        target.classList.contains('sb-subitem') ||
+        target.classList.contains('sb-qbtn') ||
+        target.querySelector('.MuiCircularProgress-root, .ak-spin, .zd-inline-spin, .zd-sb-spin')
+      ) {
+        return;
+      }
+      const rect = target.getBoundingClientRect();
+      const labelText = (target.textContent || '').trim();
+      if (rect.width < 46 && !labelText) return;
+
+      target.classList.add('zd-btn-clicking');
+      const prev = timers.get(target);
+      if (prev) window.clearTimeout(prev);
+      const t = window.setTimeout(() => {
+        target.classList.remove('zd-btn-clicking');
+      }, 360);
+      timers.set(target, t);
+    };
+    document.addEventListener('click', handleClick, true);
+    return () => document.removeEventListener('click', handleClick, true);
+  }, []);
+
+  const router = useMemo(() => createBrowserRouter([
+    { path: '/login', element: <PublicOnlyRoute><Login /></PublicOnlyRoute> },
+    { path: '/sign-up', element: <PublicOnlyRoute><SignUp /></PublicOnlyRoute> },
+    { path: '/forgot-password', element: <PublicOnlyRoute><ForgotPassword /></PublicOnlyRoute> },
+    { path: '/verify-account', element: <PublicOnlyRoute><VerifyAccount /></PublicOnlyRoute> },
+    { path: '/change-password', element: <PublicOnlyRoute><ChangePassword /></PublicOnlyRoute> },
 
     {
-      path: '/',
-      element: (
-        <PageWrapper {...wp}>
-          <Dashboard />
-        </PageWrapper>
-      ),
+      element: <RequireAuthLayout />,
+      children: [
+        { path: '/', element: <Dashboard /> },
+        {
+          path: '/products',
+          element: (
+            <NonRiderRoute message="Delivery riders don't have access to the products page.">
+              <Products />
+            </NonRiderRoute>
+          ),
+        },
+        {
+          path: '/product/:id',
+          element: (
+            <NonRiderRoute message="Delivery riders don't have access to product details.">
+              <ProductDetails />
+            </NonRiderRoute>
+          ),
+        },
+        {
+          path: '/product-viewer/:id',
+          element: (
+            <NonRiderRoute message="Delivery riders don't have access to product viewer.">
+              <ProductViewer />
+            </NonRiderRoute>
+          ),
+        },
+        {
+          path: '/product/addRams',
+          element: (
+            <NonRiderRoute message="Delivery riders don't have access to this page.">
+              <AddRAMS />
+            </NonRiderRoute>
+          ),
+        },
+        {
+          path: '/product/addWeight',
+          element: (
+            <NonRiderRoute message="Delivery riders don't have access to this page.">
+              <AddWeight />
+            </NonRiderRoute>
+          ),
+        },
+        {
+          path: '/product/addSize',
+          element: (
+            <NonRiderRoute message="Delivery riders don't have access to this page.">
+              <AddSize />
+            </NonRiderRoute>
+          ),
+        },
+        { path: '/orders', element: <Orders /> },
+        {
+          path: '/order-analytics',
+          element: (
+            <AdminOnlyRoute message="Only administrators can access order analytics.">
+              <OrderAnalytics />
+            </AdminOnlyRoute>
+          ),
+        },
+        { path: '/users', element: <Users /> },
+        { path: '/riders', element: <RidersPage /> },
+        { path: '/reviews', element: <Reviewpage /> },
+        { path: '/commerce-settings', element: <CommerceSettings /> },
+        {
+          path: '/commission-configuration',
+          element: (
+            <AdminOnlyRoute message="Only administrators can access commission configuration.">
+              <CommissionConfigPage />
+            </AdminOnlyRoute>
+          ),
+        },
+        { path: '/coupons', element: <CouponsPage /> },
+        { path: '/category/list', element: <CategoryList /> },
+        { path: '/subCategory/list', element: <SubCategoryList /> },
+        { path: '/homeSlider/list', element: <HomeSliderBanners /> },
+        { path: '/bannerV1/list', element: <BannerV1List /> },
+        { path: '/bannerlist2/List', element: <BannerList2 /> },
+        { path: '/banners/management', element: <BannersHub /> },
+        { path: '/banners/sidebar', element: <Navigate to="/bannerV1/list" replace /> },
+        { path: '/banners/category', element: <Navigate to="/bannerlist2/List" replace /> },
+        { path: '/banners/offer', element: <Navigate to="/bannerV1/list" replace /> },
+        { path: '/banners/footer', element: <Navigate to="/bannerlist2/List" replace /> },
+        { path: '/slider/deals', element: <Navigate to="/homeSlider/list" replace /> },
+        { path: '/slider/featured', element: <Navigate to="/homeSlider/list" replace /> },
+        { path: '/go-market/:resource', element: <GoMarketAdminPage /> },
+        { path: '/seller/go-market/shop', element: <GoMarketStoreProfile /> },
+        { path: '/seller/go-market/restaurant', element: <GoMarketStoreProfile /> },
+        { path: '/seller/store-profile', element: <StoreProfile /> },
+        { path: '/seller/store-ops', element: <StoreOperations /> },
+        { path: '/wallet/transactions', element: <WalletPage /> },
+        { path: '/blog/list', element: <BlogList /> },
+        { path: '/blog/List', element: <BlogList /> },
+        { path: '/blog/add', element: <AddBlog /> },
+        { path: '/profile', element: <Profile /> },
+        { path: '/manageLogo', element: <ManageLogo /> },
+        { path: '/logo/manage', element: <ManageLogo /> },
+      ],
     },
-
-    {
-      path: '/products',
-      element: (
-        userData?.role === 'DELIVERY_RIDER' ? (
-          <PageWrapper {...wp}>
-            <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-              <h2 style={{ fontSize: 24, fontWeight: 700, color: '#111827', marginBottom: 12 }}>
-                Access Denied
-              </h2>
-              <p style={{ fontSize: 14, color: '#6b7280' }}>
-                Delivery riders don't have access to the products page.
-              </p>
-            </div>
-          </PageWrapper>
-        ) : (
-          <PageWrapper {...wp}>
-            <Products />
-          </PageWrapper>
-        )
-      ),
-    },
-    {
-      path: '/product/:id',
-      element: (
-        userData?.role === 'DELIVERY_RIDER' ? (
-          <PageWrapper {...wp}>
-            <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-              <h2 style={{ fontSize: 24, fontWeight: 700, color: '#111827', marginBottom: 12 }}>
-                Access Denied
-              </h2>
-              <p style={{ fontSize: 14, color: '#6b7280' }}>
-                Delivery riders don't have access to product details.
-              </p>
-            </div>
-          </PageWrapper>
-        ) : (
-          <PageWrapper {...wp}>
-            <ProductDetails />
-          </PageWrapper>
-        )
-      ),
-    },
-    {
-      path: '/product-viewer/:id',
-      element: (
-        userData?.role === 'DELIVERY_RIDER' ? (
-          <PageWrapper {...wp}>
-            <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-              <h2 style={{ fontSize: 24, fontWeight: 700, color: '#111827', marginBottom: 12 }}>
-                Access Denied
-              </h2>
-              <p style={{ fontSize: 14, color: '#6b7280' }}>
-                Delivery riders don't have access to product viewer.
-              </p>
-            </div>
-          </PageWrapper>
-        ) : (
-          <PageWrapper {...wp}>
-            <ProductViewer />
-          </PageWrapper>
-        )
-      ),
-    },
-    {
-      path: '/product/addRams',
-      element: (
-        userData?.role === 'DELIVERY_RIDER' ? (
-          <PageWrapper {...wp}>
-            <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-              <h2 style={{ fontSize: 24, fontWeight: 700, color: '#111827', marginBottom: 12 }}>
-                Access Denied
-              </h2>
-              <p style={{ fontSize: 14, color: '#6b7280' }}>
-                Delivery riders don't have access to this page.
-              </p>
-            </div>
-          </PageWrapper>
-        ) : (
-          <PageWrapper {...wp}>
-            <AddRAMS />
-          </PageWrapper>
-        )
-      ),
-    },
-    {
-      path: '/product/addWeight',
-      element: (
-        userData?.role === 'DELIVERY_RIDER' ? (
-          <PageWrapper {...wp}>
-            <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-              <h2 style={{ fontSize: 24, fontWeight: 700, color: '#111827', marginBottom: 12 }}>
-                Access Denied
-              </h2>
-              <p style={{ fontSize: 14, color: '#6b7280' }}>
-                Delivery riders don't have access to this page.
-              </p>
-            </div>
-          </PageWrapper>
-        ) : (
-          <PageWrapper {...wp}>
-            <AddWeight />
-          </PageWrapper>
-        )
-      ),
-    },
-    {
-      path: '/product/addSize',
-      element: (
-        userData?.role === 'DELIVERY_RIDER' ? (
-          <PageWrapper {...wp}>
-            <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-              <h2 style={{ fontSize: 24, fontWeight: 700, color: '#111827', marginBottom: 12 }}>
-                Access Denied
-              </h2>
-              <p style={{ fontSize: 14, color: '#6b7280' }}>
-                Delivery riders don't have access to this page.
-              </p>
-            </div>
-          </PageWrapper>
-        ) : (
-          <PageWrapper {...wp}>
-            <AddSize />
-          </PageWrapper>
-        )
-      ),
-    },
-
-    {
-      path: '/orders',
-      element: (
-        <PageWrapper {...wp}>
-          <Orders />
-        </PageWrapper>
-      ),
-    },
-
-    {
-      path: '/order-analytics',
-      element: (
-        <PageWrapper {...wp}>
-          <OrderAnalytics />
-        </PageWrapper>
-      ),
-    },
-
-    {
-      path: '/users',
-      element: (
-        <PageWrapper {...wp}>
-          <Users />
-        </PageWrapper>
-      ),
-    },
-    {
-      path: '/riders',
-      element: (
-        <PageWrapper {...wp}>
-          <RidersPage />
-        </PageWrapper>
-      ),
-    },
-
-    {
-      path: '/reviews',
-      element: (
-        <PageWrapper {...wp}>
-          <Reviewpage />
-        </PageWrapper>
-      ),
-    },
-
-     {
-      path: '/commerce-settings',
-      element: (
-        <PageWrapper {...wp}>
-          <CommerceSettings />
-        </PageWrapper>
-      ),
-    },
-
-    {
-      path: '/coupons',
-      element: (
-        <PageWrapper {...wp}>
-          <CouponsPage />
-        </PageWrapper>
-      ),
-    },
-
-    {
-      path: '/category/list',
-      element: (
-        <PageWrapper {...wp}>
-          <CategoryList />
-        </PageWrapper>
-      ),
-    },
-    {
-      path: '/subCategory/list',
-      element: (
-        <PageWrapper {...wp}>
-          <SubCategoryList />
-        </PageWrapper>
-      ),
-    },
-
-    {
-      path: '/homeSlider/list',
-      element: (
-        <PageWrapper {...wp}>
-          <HomeSliderBanners />
-        </PageWrapper>
-      ),
-    },
-    {
-      path: '/bannerV1/list',
-      element: (
-        <PageWrapper {...wp}>
-          <BannerV1List />
-        </PageWrapper>
-      ),
-    },
-    {
-      path: '/bannerlist2/List',
-      element: (
-        <PageWrapper {...wp}>
-          <BannerList2 />
-        </PageWrapper>
-      ),
-    },
-    {
-      path: '/banners/management',
-      element: (
-        <PageWrapper {...wp}>
-          <BannersHub />
-        </PageWrapper>
-      ),
-    },
-
-    {
-      path: '/go-market/:resource',
-      element: (
-        <PageWrapper {...wp}>
-          <GoMarketAdminPage />
-        </PageWrapper>
-      ),
-    },
-
-    {
-      path: "/seller/go-market/shop",
-      element: (
-        <PageWrapper {...wp}>
-          <GoMarketStoreProfile />
-        </PageWrapper>
-      ),
-    },
-    {
-      path: "/seller/go-market/restaurant",
-      element: (
-        <PageWrapper {...wp}>
-          <GoMarketStoreProfile />
-        </PageWrapper>
-      ),
-    },
-
-    {
-      path: '/seller/store-profile',
-      element: (
-        <PageWrapper {...wp}>
-          <StoreProfile />
-        </PageWrapper>
-      ),
-    },
-    {
-      path: '/seller/store-ops',
-      element: (
-        <PageWrapper {...wp}>
-          <StoreOperations />
-        </PageWrapper>
-      ),
-    },
-    {
-      path: '/wallet/transactions',
-      element: (
-        <PageWrapper {...wp}>
-          <WalletPage />
-        </PageWrapper>
-      ),
-    },
-
-    {
-      path: '/blog/list',
-      element: (
-        <PageWrapper {...wp}>
-          <AddBlog />
-        </PageWrapper>
-      ),
-    },
-    {
-      path: '/blog/List',
-      element: (
-        <PageWrapper {...wp}>
-          <BlogList />
-        </PageWrapper>
-      ),
-    },
-
-    {
-      path: '/profile',
-      element: (
-        <PageWrapper {...wp}>
-          <Profile />
-        </PageWrapper>
-      ),
-    },
-
-    {
-      path: '/manageLogo',
-      element: (
-        <PageWrapper {...wp}>
-          <ManageLogo />
-        </PageWrapper>
-      ),
-    },
-    {
-      path: '/logo/manage',
-      element: (
-        <PageWrapper {...wp}>
-          <ManageLogo />
-        </PageWrapper>
-      ),
-    },
-  ]);
+  ]), []);
 
   return (
+    <ThemeProvider theme={crispAdminTheme}>
     <MyContext.Provider value={values}>
 
       {isAppLoading && <GlobalLoader />}
 
       {!isAppLoading && isSellerPending && isLogin && (
-        <SellerPendingScreen userData={userData} />
+        <SellerPendingScreen userData={userData} onSignOut={() => logout()} />
       )}
 
       {!isAppLoading && (!isLogin || !isSellerPending) && (
@@ -749,13 +729,14 @@ function App() {
       )}
 
       <LoadingBar
-        color="#6366f1"
+        color="#7c3aed"
         progress={progress}
         onLoaderFinished={() => setProgress(0)}
         className="topLoadingBar"
-        height={3}
+        height={3.5}
       />
       <OrderSoundNotifier />
+      <PwaInstallBanner />
       <Toaster
         position="top-right"
         toastOptions={{
@@ -763,12 +744,13 @@ function App() {
           style: {
             fontSize: 13,
             fontWeight: 600,
-            borderRadius: 10,
+            borderRadius: 5,
             boxShadow: '0 4px 20px rgba(0,0,0,0.12)',
           },
         }}
       />
     </MyContext.Provider>
+    </ThemeProvider>
   );
 }
 

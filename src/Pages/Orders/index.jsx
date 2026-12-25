@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
 import SearchBox from '../../Components/SearchBox';
 import { deleteData, editData, fetchDataFromApi, postData } from '../../utils/api';
 import Pagination from "@mui/material/Pagination";
@@ -124,7 +125,7 @@ const ProductModal = ({ item, onClose }) => {
               <div style={{
                 background: '#fef3c7',
                 border: '1px solid #fde68a',
-                borderRadius: 10,
+                borderRadius: 5,
                 padding: '12px 14px',
                 marginBottom: 8
               }}>
@@ -148,7 +149,7 @@ const ProductModal = ({ item, onClose }) => {
                       style={{
                         background: '#fff',
                         border: '1.5px solid #f59e0b',
-                        borderRadius: 8,
+                        borderRadius: 5,
                         padding: '6px 12px',
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -185,7 +186,7 @@ const ProductModal = ({ item, onClose }) => {
               <div style={{
                 background: '#f8fafc',
                 border: '1px solid #e2e8f0',
-                borderRadius: 10,
+                borderRadius: 5,
                 padding: '12px 14px',
                 marginBottom: 8
               }}>
@@ -660,7 +661,7 @@ const ReceiptModal = ({ order, onClose }) => {
             Order Items
           </div>
 
-          <div style={{ border: "1px solid #e8e8f2", borderRadius: 12, overflow: "hidden" }}>
+          <div style={{ border: "1px solid #e8e8f2", borderRadius: 4, overflow: "hidden" }}>
             {products.length === 0 ? (
               <div style={{ padding: "40px 20px", textAlign: "center", color: "#9ca3af" }}>
                 <div style={{ fontSize: "32px", marginBottom: "8px" }}>📦</div>
@@ -771,7 +772,7 @@ const ReceiptModal = ({ order, onClose }) => {
                                 gap: 10,
                                 background: "#fff",
                                 border: "1px solid #fde68a",
-                                borderRadius: 8,
+                                borderRadius: 5,
                                 padding: "8px 12px"
                               }}>
                                 {/* Store icon */}
@@ -1069,6 +1070,7 @@ const Orders = () => {
   const [otpDialog, setOtpDialog] = useState({ open: false, orderId: null, otp: '' });
 
   const context = useContext(MyContext);
+  const navigate = useNavigate();
   const isSellerView = isSellerRole(context?.userData?.role);
   const isMarketSellerView = isMarketSellerRole(context?.userData?.role);
   // MARKET_SELLER sees every product & the full order total (whole-market view)
@@ -1533,19 +1535,21 @@ const Orders = () => {
             <span className={`ao-refresh-icon${isRefreshing ? ' spinning' : ''}`}>🔄</span>
             {isRefreshing ? 'Refreshing...' : 'Refresh'}
           </button>
-          <button
-            className="ao-refresh-btn"
-            onClick={() => window.location.href = '/order-analytics'}
-            title="View analytics & print reports"
-            style={{
-              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-              color: '#fff',
-              border: '1px solid rgba(255, 255, 255, 0.2)',
-            }}
-          >
-            <span style={{ fontSize: '16px' }}>📊</span>
-            Analytics
-          </button>
+          {context?.userData?.role === 'ADMIN' && (
+            <button
+              className="ao-refresh-btn"
+              onClick={() => navigate('/order-analytics')}
+              title="View analytics & print reports"
+              style={{
+                background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
+                color: '#fff',
+                border: '1px solid rgba(255, 255, 255, 0.2)',
+              }}
+            >
+              <span style={{ fontSize: '16px' }}>📊</span>
+              Analytics
+            </button>
+          )}
           <div className="ao-search-wrap">
             <SearchBox
               searchQuery={searchQuery}
@@ -1796,7 +1800,7 @@ const Orders = () => {
                             onChange={(e) => handleChange(e, order._id)}
                             sx={{
                               minWidth: 120,
-                              borderRadius: "8px",
+                              borderRadius: "5px",
                               fontSize: "12px",
                               fontFamily: "'DM Sans', sans-serif",
                               fontWeight: 600,
@@ -1850,7 +1854,7 @@ const Orders = () => {
                                   </button>
                                 )}
                                 {(context?.userData?.role === "ADMIN" || context?.userData?.role === "VICE_ADMIN" || isMarketSellerView) && (
-                                  <Select size="small" displayEmpty value={order?.deliveryAssignment?.riderId?._id || order?.deliveryAssignment?.riderId || ""} onChange={(e) => assignRider(order._id, e.target.value)} disabled={assigningOrderId === order._id} sx={{ minWidth: 150, fontSize: 11, background: '#eef2ff', borderRadius: '8px' }}>
+                                  <Select size="small" displayEmpty value={order?.deliveryAssignment?.riderId?._id || order?.deliveryAssignment?.riderId || ""} onChange={(e) => assignRider(order._id, e.target.value)} disabled={assigningOrderId === order._id} sx={{ minWidth: 150, fontSize: 11, background: '#eef2ff', borderRadius: '5px' }}>
                                     <MenuItem value="" disabled>{order?.deliveryAssignment?.riderId ? 'Assigned rider' : 'Assign rider'}</MenuItem>
                                     {riders.map((r) => <MenuItem key={r._id} value={r._id}>{r.name}</MenuItem>)}
                                   </Select>
@@ -1955,7 +1959,7 @@ const Orders = () => {
                                       <div style={{
                                         background: 'linear-gradient(135deg, #ecfeff 0%, #cffafe 100%)',
                                         border: '1px solid #67e8f9',
-                                        borderRadius: '10px',
+                                        borderRadius: '5px',
                                         padding: '12px 16px',
                                         marginBottom: '16px',
                                         display: 'flex',
@@ -1966,7 +1970,7 @@ const Orders = () => {
                                           width: '40px',
                                           height: '40px',
                                           background: '#0891b2',
-                                          borderRadius: '8px',
+                                          borderRadius: '5px',
                                           display: 'flex',
                                           alignItems: 'center',
                                           justifyContent: 'center',
@@ -2159,7 +2163,7 @@ const Orders = () => {
                   fontWeight: '600',
                   fontFamily: "'DM Sans', sans-serif",
                   '& .MuiOutlinedInput-notchedOutline': {
-                    borderRadius: '8px',
+                    borderRadius: '5px',
                   },
                 }}
               >
@@ -2182,7 +2186,7 @@ const Orders = () => {
                 "& .MuiPaginationItem-root": {
                   fontFamily: "'DM Sans', sans-serif",
                   fontWeight: 600,
-                  borderRadius: "8px",
+                  borderRadius: "5px",
                 },
                 "& .Mui-selected": {
                   background: "#0c0c14 !important",
@@ -2210,7 +2214,7 @@ const Orders = () => {
         fullWidth
         PaperProps={{
           style: {
-            borderRadius: 20,
+            borderRadius: 5,
             padding: '8px',
             background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
             margin: '16px',
@@ -2218,7 +2222,7 @@ const Orders = () => {
           }
         }}
       >
-        <div style={{ background: '#fff', borderRadius: 16, overflow: 'hidden' }}>
+        <div style={{ background: '#fff', borderRadius: 5, overflow: 'hidden' }}>
           <DialogTitle sx={{
             textAlign: 'center',
             pb: 1,
@@ -2304,7 +2308,7 @@ const Orders = () => {
               placeholder="••••••"
               sx={{
                 '& .MuiOutlinedInput-root': {
-                  borderRadius: 3,
+                  borderRadius: '6px',
                   background: '#f9fafb',
                   border: '2px solid #e5e7eb',
                   transition: 'all 0.2s ease',
@@ -2350,7 +2354,7 @@ const Orders = () => {
               marginTop: 16,
               padding: mobileView ? '12px' : '14px 16px',
               background: '#fef3c7',
-              borderRadius: 12,
+              borderRadius: 4,
               border: '1.5px solid #fde68a',
             }}>
               <span style={{
@@ -2383,7 +2387,7 @@ const Orders = () => {
               fullWidth
               sx={{
                 textTransform: 'none',
-                borderRadius: 3,
+                borderRadius: '6px',
                 fontWeight: 700,
                 fontSize: { xs: 14, sm: 15 },
                 py: { xs: 1.5, sm: 1.6 },
@@ -2407,7 +2411,7 @@ const Orders = () => {
               disabled={otpDialog.otp.length < 4}
               sx={{
                 textTransform: 'none',
-                borderRadius: 3,
+                borderRadius: '6px',
                 fontWeight: 700,
                 fontSize: { xs: 14, sm: 15 },
                 py: { xs: 1.5, sm: 1.6 },

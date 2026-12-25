@@ -3,21 +3,24 @@ import { IoSearch } from "react-icons/io5";
 import "../../Components/ui-theme.css";
 
 const SearchBox = (props) => {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [internalQuery, setInternalQuery] = useState("");
   const searchInput = useRef();
+
+  const isControlled = props.value !== undefined;
+  const searchQuery = isControlled ? props.value : internalQuery;
 
   const onChangeInput = (e) => {
     const value = e.target.value;
-    setSearchQuery(value);
-    props.setSearchQuery(value);
+    if (!isControlled) setInternalQuery(value);
+    props.setSearchQuery?.(value);
     if (value === "") {
       props.setPageOrder?.(1);
     }
   };
 
   const clear = () => {
-    setSearchQuery("");
-    props.setSearchQuery("");
+    if (!isControlled) setInternalQuery("");
+    props.setSearchQuery?.("");
     props.setPageOrder?.(1);
     searchInput.current?.focus();
   };
@@ -28,7 +31,7 @@ const SearchBox = (props) => {
       <input
         type="text"
         className="sb-input"
-        placeholder="Search here..."
+        placeholder={props.placeholder || "Search here..."}
         value={searchQuery}
         ref={searchInput}
         onChange={onChangeInput}

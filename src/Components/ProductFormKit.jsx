@@ -5,46 +5,75 @@ import CircularProgress from '@mui/material/CircularProgress';
 import { IoMdClose } from 'react-icons/io';
 import {
   FaExclamationCircle, FaCheckCircle, FaStar, FaRegStar, FaGripLinesVertical,
-  FaChevronDown, FaChevronLeft, FaChevronRight,
+  FaChevronDown, FaChevronLeft, FaChevronRight, FaTag, FaMagic, FaLink, FaBoxes,
 } from 'react-icons/fa';
 import { deleteImages } from '../utils/api';
+import { calcDiscountPercent, calcSellingFromDiscount, isValidImageUrl } from '../utils/goMarketVerticals';
 import UploadBox from './UploadBox';
 import './productUi.css';
 
-/* ---------- page shell + header ---------- */
-export const FormShell = ({ theme = 'green', badgeIcon, badge, title, subtitle, percent, extra, children }) => (
-  <section className={`pf-root pf-${theme}`}>
-    <div className="pf-wrap">
-      <header className="pf-head">
-        <div>
-          <span className="pf-badge">{badgeIcon}{badge}</span>
-          <h1 className="pf-title">{title}</h1>
-          <p className="pf-sub">{subtitle}</p>
-        </div>
-        {percent !== undefined && (
-          <div className="pf-prog">
-            <div className="pf-prog-top">
-              <span>Progress</span>
-              <b className={`pf-chip${percent === 100 ? ' done' : ''}`}>
-                {percent === 100 && <FaCheckCircle size={10} />} {percent}%
-              </b>
-            </div>
-            <div className="pf-track"><div className="pf-fill" style={{ width: `${percent}%` }} /></div>
-            {extra}
+/* ---------- page shell + vibrant hero header ---------- */
+export const FormShell = ({
+  theme = 'green', accent, accent2, heroGradient,
+  badgeIcon, badge, title, subtitle, percent, extra, children,
+}) => {
+  const vars = {};
+  if (accent) vars['--a'] = accent;
+  if (accent2) vars['--b'] = accent2;
+  if (heroGradient) vars['--pf-hg'] = heroGradient;
+  return (
+    <section className={`pf-root pf-${theme}`} style={vars}>
+      <div className="pf-wrap">
+        <header className="pf-hero">
+          <div>
+            <span className="pf-badge">{badgeIcon}{badge}</span>
+            <h1 className="pf-title">{title}</h1>
+            <p className="pf-sub">{subtitle}</p>
           </div>
-        )}
-      </header>
-      {children}
-    </div>
-  </section>
-);
+          {percent !== undefined && (
+            <div className="pf-prog">
+              <div className="pf-prog-top">
+                <span>Completion</span>
+                <b className={`pf-chip${percent === 100 ? ' done' : ''}`}>
+                  {percent === 100 && <FaCheckCircle size={10} />} {percent}%
+                </b>
+              </div>
+              <div className="pf-track"><div className="pf-fill" style={{ width: `${percent}%` }} /></div>
+              {extra}
+            </div>
+          )}
+        </header>
+        {children}
+      </div>
+    </section>
+  );
+};
+
+/* ---------- sticky section jump nav ---------- */
+export const SectionNav = ({ sections = [], onJump, activeId }) => {
+  if (!sections.length) return null;
+  return (
+    <nav className="pf-nav" aria-label="Form sections">
+      {sections.map((s) => (
+        <button
+          key={s.id}
+          type="button"
+          className={`${activeId === s.id ? 'on' : ''}${s.done ? ' is-done' : ''}`}
+          onClick={() => onJump?.(s.id)}
+        >
+          {s.done ? '✓ ' : ''}{s.label}
+        </button>
+      ))}
+    </nav>
+  );
+};
 
 /* ---------- cards ---------- */
-export const Card = ({ icon, title, sub, right, error, innerRef, collapsible, open, onToggle, children, className = '' }) => {
+export const Card = ({ id, icon, title, sub, right, error, innerRef, collapsible, open, onToggle, children, className = '' }) => {
   const Head = collapsible ? 'button' : 'div';
   const headProps = collapsible ? { type: 'button', onClick: onToggle, 'aria-expanded': open } : {};
   return (
-    <div ref={innerRef} className={`pf-card${error ? ' pf-card-err' : ''} ${className}`}>
+    <div id={id} ref={innerRef} className={`pf-card${error ? ' pf-card-err' : ''} ${className}`}>
       {title && (
         <Head className={`pf-card-head${collapsible ? ' pf-collapsible' : ''}`} {...headProps}>
           <span className="pf-card-left">
@@ -109,6 +138,105 @@ export const Toggle = ({ name, checked, onChange, label, hint }) => (
   </label>
 );
 
+/* ---------- quick discount calculator ---------- */
+const DISCOUNT_PRESETS = [5, 10, 15, 20, 25, 30, 50];
+
+export const QuickDiscountBar = ({ mrp, selling, onApplySelling, labelPrefix = 'Quick discount' }) => {
+  const mrpNum = Number(mrp);
+  const sellNum = Number(selling);
+  const hasMrp = Number.isFinite(mrpNum) && mrpNum > 0;
+  const discPct = calcDiscountPercent(mrp, selling);
+  const savings = hasMrp && sellNum > 0 && mrpNum > sellNum ? Math.round(mrpNum - sellNum) : 0;
+  const overMrp = hasMrp && sellNum > 0 && sellNum > mrpNum;
+
+  return (
+    <div className="pf-qbar">
+      <div className="pf-qbar-top">
+        <span className="pf-qbar-lbl"><FaTag size={10} /> {labelPrefix}</span>
+        {savings > 0 && (
+          <span className="pf-stock-pill ok">Customers save ₹{savings.toLocaleString('en-IN')} ({discPct}% OFF)</span>
+        )}
+        {overMrp && (
+          <span className="pf-stock-pill out">Selling price is higher than MRP</span>
+        )}
+        {!hasMrp && <span style={{ fontSize: 10.5, color: '#94a3b8', fontWeight: 600 }}>Enter MRP first to apply discount</span>}
+      </div>
+      <div className="pf-qchips">
+        {DISCOUNT_PRESETS.map((pct) => {
+          const isActive = hasMrp && discPct === pct;
+          return (
+            <button
+              key={pct}
+              type="button"
+              disabled={!hasMrp}
+              className={`pf-qchip${isActive ? ' active' : ''}`}
+              onClick={() => {
+                const next = calcSellingFromDiscount(mrpNum, pct);
+                if (next !== '') onApplySelling?.(next);
+              }}
+            >
+              {pct}% OFF
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          disabled={!hasMrp}
+          className="pf-qchip clear"
+          onClick={() => onApplySelling?.(hasMrp ? Math.round(mrpNum) : '')}
+        >
+          No Discount
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/* ---------- quick stock presets & status pill ---------- */
+const STOCK_PRESETS = [0, 10, 25, 50, 100];
+
+export const StockQuickBar = ({ value, onChange }) => {
+  const hasVal = value !== '' && value !== null && value !== undefined;
+  const num = hasVal ? Math.max(0, Number(value) || 0) : 0;
+  const status = !hasVal ? null : num === 0 ? { cls: 'out', lbl: 'Out of stock' } : num <= 5 ? { cls: 'low', lbl: `Low stock (${num})` } : { cls: 'ok', lbl: `In stock (${num})` };
+
+  return (
+    <div className="pf-qbar">
+      <div className="pf-qbar-top">
+        <span className="pf-qbar-lbl"><FaBoxes size={10} /> Quick stock</span>
+        {status && <span className={`pf-stock-pill ${status.cls}`}>{status.lbl}</span>}
+      </div>
+      <div className="pf-qchips">
+        {STOCK_PRESETS.map((qty) => (
+          <button
+            key={qty}
+            type="button"
+            className={`pf-qchip${qty === 0 ? ' out' : ''}${hasVal && num === qty ? ' active' : ''}`}
+            onClick={() => onChange?.(qty)}
+          >
+            {qty === 0 ? '0 (Out)' : qty}
+          </button>
+        ))}
+        <button type="button" className="pf-qchip" onClick={() => onChange?.(num + 10)}>+10</button>
+        <button type="button" className="pf-qchip" disabled={num <= 0} onClick={() => onChange?.(Math.max(0, num - 1))}>−1</button>
+      </div>
+    </div>
+  );
+};
+
+/* ---------- auto SEO helper button ---------- */
+export const AutoSeoButton = ({ onClick, disabled, label = 'Auto-fill SEO' }) => (
+  <button
+    type="button"
+    className="pf-autoseo-btn"
+    disabled={disabled}
+    onClick={(e) => { e.stopPropagation(); onClick?.(); }}
+    title="Generate title, tags, keywords & SEO description from product details"
+  >
+    <FaMagic size={10} /> {label}
+  </button>
+);
+
 /* ---------- SEO block ---------- */
 export const SEO_KEYS = ['searchKeywords', 'tags', 'keywords', 'seoDescription', 'attributes'];
 export const seoFilled = (form) => SEO_KEYS.filter((k) => form[k]?.trim()).length;
@@ -167,10 +295,12 @@ export const CategoryFields = ({
   );
 };
 
-/* ---------- photos (drag, arrows, make cover) ---------- */
-export const PhotoGrid = ({ previews, setPreviews, max, error, onChanged }) => {
+/* ---------- photos (drag, arrows, make cover, paste URL) ---------- */
+export const PhotoGrid = ({ previews, setPreviews, max, error, onChanged, allowUrl = true }) => {
   const from = useRef(null);
   const [over, setOver] = useState(null);
+  const [urlInput, setUrlInput] = useState('');
+  const [urlErr, setUrlErr] = useState('');
   const changed = () => onChanged && onChanged();
 
   const add = (arr) => {
@@ -179,6 +309,21 @@ export const PhotoGrid = ({ previews, setPreviews, max, error, onChanged }) => {
       return max ? next.slice(0, max) : next;
     });
     changed();
+  };
+  const addUrl = () => {
+    const clean = urlInput.trim();
+    if (!clean) return;
+    if (!isValidImageUrl(clean)) {
+      setUrlErr('Enter a valid http:// or https:// image URL');
+      return;
+    }
+    if (max && previews.length >= max) {
+      setUrlErr(`Maximum ${max} photos allowed`);
+      return;
+    }
+    setUrlErr('');
+    add([clean]);
+    setUrlInput('');
   };
   const remove = (img, i) =>
     deleteImages(`/api/category/deteleImage?img=${img}`).then(() => {
@@ -230,19 +375,41 @@ export const PhotoGrid = ({ previews, setPreviews, max, error, onChanged }) => {
           <UploadBox multiple name="images" url="/api/product/uploadImages" setPreviewsFun={add} />
         )}
       </div>
+
+      {allowUrl && (!max || previews.length < max) && (
+        <div className="pf-url-add">
+          <Input
+            type="url"
+            value={urlInput}
+            onChange={(e) => { setUrlInput(e.target.value); if (urlErr) setUrlErr(''); }}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addUrl(); } }}
+            placeholder="Or paste an image URL (https://…)"
+          />
+          <button type="button" className="pf-url-btn" onClick={addUrl}><FaLink size={10} /> Add URL</button>
+        </div>
+      )}
+      {urlErr && <div className="pf-err" style={{ marginTop: 6 }}><FaExclamationCircle size={11} /> {urlErr}</div>}
       {error && <div className="pf-err" style={{ marginTop: 10 }}><FaExclamationCircle size={11} /> {error}</div>}
     </>
   );
 };
 
 /* ---------- live preview ---------- */
-export const PreviewCard = ({ image, fallbackIcon, title, tag, tagTone, desc, price, strike, unit, footer, footerOk, checklist }) => (
+export const PreviewCard = ({
+  image, fallbackIcon, title, tag, tagTone, desc, price, strike, unit,
+  footer, footerOk, checklist, discountPercent, featured, categoryName, onChecklistClick,
+}) => (
   <aside className="pf-aside">
     <div className="pf-card pf-prev">
-      <div className="pf-prev-eyebrow">Live preview</div>
+      <div className="pf-prev-eyebrow">Live storefront preview</div>
       <div className="pf-prev-media">
-        <div className="pf-prev-img" style={image ? { backgroundImage: `url("${image}")` } : undefined}>{!image && fallbackIcon}</div>
+        <div className="pf-prev-img" style={image ? { backgroundImage: `url("${image}")` } : undefined}>
+          {!image && fallbackIcon}
+          {discountPercent > 0 && <span className="pf-prev-disc">{discountPercent}% OFF</span>}
+          {featured && <span className="pf-prev-feat"><FaStar size={9} /> Featured</span>}
+        </div>
         <div className="pf-prev-body">
+          {categoryName && <span className="pf-prev-cat">{categoryName}</span>}
           <div className="pf-prev-name">{title}{tag && <span className={`pf-tag ${tagTone || ''}`}>{tag}</span>}</div>
           <div className="pf-prev-desc">{desc}</div>
           <div className="pf-prev-price">
@@ -253,7 +420,15 @@ export const PreviewCard = ({ image, fallbackIcon, title, tag, tagTone, desc, pr
       </div>
       <ul className="pf-check">
         {checklist.map((c, i) => (
-          <li key={i} className={c.done ? 'done' : ''}><FaCheckCircle size={13} /> {c.label}</li>
+          <li key={i} className={c.done ? 'done' : ''}>
+            {onChecklistClick && c.key ? (
+              <button type="button" onClick={() => onChecklistClick(c.key)}>
+                <FaCheckCircle size={13} /> {c.label}
+              </button>
+            ) : (
+              <><FaCheckCircle size={13} /> {c.label}</>
+            )}
+          </li>
         ))}
       </ul>
     </div>

@@ -41,7 +41,7 @@ const CSS = `
 
 /* cards */
 .pd-card {
-  position: relative; background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid #eef0f6;
+  position: relative; background: #fff; border-radius: 5px; overflow: hidden; border: 1px solid #eef0f6;
   box-shadow: 0 6px 24px -14px rgba(99,102,241,.35); animation: pdIn .45s ease both;
 }
 .pd-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #6366f1, #ec4899, #f59e0b, #10b981, #0ea5e9); }
@@ -55,20 +55,20 @@ const CSS = `
 .pd-thumbs { width: 60px; flex-shrink: 0; }
 .pd-thumbs .swiper { height: 380px; }
 .pd-thumb {
-  height: 56px; border-radius: 10px; overflow: hidden; cursor: pointer; background: #f9fafb;
+  height: 56px; border-radius: 5px; overflow: hidden; cursor: pointer; background: #f9fafb;
   border: 2px solid transparent; opacity: .55; transition: all .2s ease;
 }
 .pd-thumb:hover { opacity: .9; transform: translateX(2px); }
 .pd-thumb.active { border-color: #8b5cf6; opacity: 1; box-shadow: 0 6px 14px -6px rgba(139,92,246,.7); }
 .pd-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pd-bigimg { flex: 1; min-width: 0; border-radius: 14px; overflow: hidden; border: 1px solid #ede9fe; background: #faf5ff; box-shadow: 0 10px 26px -16px rgba(139,92,246,.6); }
+.pd-bigimg { flex: 1; min-width: 0; border-radius: 4px; overflow: hidden; border: 1px solid #ede9fe; background: #faf5ff; box-shadow: 0 10px 26px -16px rgba(139,92,246,.6); }
 .pd-bigimg .swiper { width: 100%; }
 
 /* info */
 .pd-info { flex: 1; min-width: 260px; }
 .pd-name { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: #111827; line-height: 1.3; }
 .pd-rating {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; padding: 8px 12px; border-radius: 12px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; padding: 8px 12px; border-radius: 4px;
   background: linear-gradient(135deg, #fffbeb, #fdf2f8); border: 1px solid #fde68a;
 }
 .pd-rating strong { font-size: 14px; font-weight: 800; color: #92400e; }
@@ -79,10 +79,10 @@ const CSS = `
 .pd-price .old { font-size: 13px; color: #9ca3af; text-decoration: line-through; }
 
 .pd-rows { border-top: 1px solid #f3f4f6; }
-.pd-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 4px; border-bottom: 1px solid #f3f4f6; border-radius: 8px; transition: background .2s ease; }
+.pd-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 4px; border-bottom: 1px solid #f3f4f6; border-radius: 5px; transition: background .2s ease; }
 .pd-row:hover { background: color-mix(in srgb, var(--c) 6%, #fff); }
 .pd-row-label { min-width: 110px; flex-shrink: 0; display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: #374151; }
-.pd-row-ico { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: #eef2ff; color: var(--c); background: color-mix(in srgb, var(--c) 14%, #fff); }
+.pd-row-ico { width: 24px; height: 24px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: #eef2ff; color: var(--c); background: color-mix(in srgb, var(--c) 14%, #fff); }
 .pd-row-val { font-size: 12.5px; color: #111827; min-width: 0; word-break: break-word; }
 .pd-row-val .muted { color: #9ca3af; }
 .pd-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -100,12 +100,12 @@ const CSS = `
 .pd-section-head { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
 .pd-section-head h3 { margin: 0; font-size: 14px; font-weight: 800; color: #111827; }
 .pd-section-head small { display: block; font-size: 11px; font-weight: 500; color: #6b7280; margin-top: 1px; }
-.pd-sico { width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; background: var(--c); background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 55%, #ec4899)); box-shadow: 0 6px 12px -6px var(--c); }
+.pd-sico { width: 28px; height: 28px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; background: var(--c); background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 55%, #ec4899)); box-shadow: 0 6px 12px -6px var(--c); }
 .pd-desc { margin: 0; font-size: 12.5px; line-height: 1.75; color: #374151; }
 
 .pd-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
 .pd-spec {
-  display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 10px; background: #fff;
+  display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 5px; background: #fff;
   border: 1px solid #e5e7eb; border-left: 4px solid var(--c); border: 1px solid color-mix(in srgb, var(--c) 22%, #e5e7eb); border-left: 4px solid var(--c);
   transition: transform .2s ease, box-shadow .2s ease; animation: pdIn .4s ease both;
 }
@@ -125,7 +125,7 @@ const CSS = `
 /* reviews */
 .pd-reviews { display: flex; flex-direction: column; gap: 10px; padding: 14px 20px 18px; }
 .pd-review {
-  display: flex; gap: 12px; padding: 12px 14px; border-radius: 12px; background: #fafafa; border: 1px solid #f3f4f6; border-left: 4px solid var(--c);
+  display: flex; gap: 12px; padding: 12px 14px; border-radius: 4px; background: #fafafa; border: 1px solid #f3f4f6; border-left: 4px solid var(--c);
   transition: transform .2s ease, box-shadow .2s ease; animation: pdIn .4s ease both;
 }
 .pd-review:hover { transform: translateY(-2px); background: #fff; box-shadow: 0 10px 20px -14px var(--c); }
@@ -220,7 +220,7 @@ const ProductDetails = () => {
                 <div className="pd-card">
                     <div className="pd-main">
                         <div className="pd-gallery">
-                            <Skeleton variant="rectangular" height={340} sx={{ borderRadius: 3 }} />
+                            <Skeleton variant="rectangular" height={340} sx={{ borderRadius: '6px' }} />
                         </div>
                         <div className="pd-info">
                             <Skeleton variant="text" height={36} width="80%" />

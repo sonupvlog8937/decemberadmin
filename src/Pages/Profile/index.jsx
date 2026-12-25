@@ -29,7 +29,7 @@ const CSS = `
 @keyframes pf-ring { to { transform: rotate(360deg); } }
 .pf-in { animation: pf-in .55s cubic-bezier(.2,.8,.2,1) both; }
 
-.pf-card { background: #fff; border: 1px solid #EEF0F6; border-radius: 18px; margin: 10px 0; overflow: hidden;
+.pf-card { background: #fff; border: 1px solid #EEF0F6; border-radius: 5px; margin: 10px 0; overflow: hidden;
   box-shadow: 0 4px 18px rgba(99,102,241,.07); transition: transform .3s, box-shadow .3s; }
 .pf-card:hover { box-shadow: 0 10px 28px rgba(99,102,241,.13); }
 .pf-body { padding: 18px 22px 22px; }
@@ -51,7 +51,7 @@ const CSS = `
   color: #7C3AED; background: rgba(139,92,246,.1); border: 1px solid rgba(139,92,246,.22); }
 
 .pf-h2 { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 700; margin-bottom: 16px; }
-.pf-h2 span { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, white); }
+.pf-h2 span { width: 28px; height: 28px; border-radius: 5px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, white); }
 
 .pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 .pf-full { grid-column: 1 / -1; }
@@ -59,14 +59,14 @@ const CSS = `
 .fld-label { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; font-size: 11px; font-weight: 600; color: #64748B; }
 .fld-chip { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 14%, white); transition: transform .3s; }
 .fld:hover .fld-chip { transform: rotate(-8deg) scale(1.12); }
-.fld input:not(.react-international-phone-input), .fld textarea { width: 100%; border: 1px solid #E2E8F0; background: #fff; border-radius: 10px; font-size: 12.5px; color: #0F172A; outline: none;
+.fld input:not(.react-international-phone-input), .fld textarea { width: 100%; border: 1px solid #E2E8F0; background: #fff; border-radius: 5px; font-size: 12.5px; color: #0F172A; outline: none;
   transition: border-color .25s, box-shadow .25s, background .25s; }
 .fld input:not(.react-international-phone-input) { height: 40px; padding: 0 12px; }
 .fld textarea { padding: 10px 12px; resize: vertical; line-height: 1.55; }
 .fld input::placeholder, .fld textarea::placeholder { color: #CBD5E1; }
 .fld input:focus:not(.react-international-phone-input), .fld textarea:focus { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); }
 .fld input:disabled { background: #F8FAFC; color: #94A3B8; cursor: not-allowed; }
-.fld .react-international-phone-input-container { width: 100%; --react-international-phone-height: 40px; --react-international-phone-border-radius: 10px;
+.fld .react-international-phone-input-container { width: 100%; --react-international-phone-height: 40px; --react-international-phone-border-radius: 5px;
   --react-international-phone-font-size: 12.5px; --react-international-phone-border-color: #E2E8F0; }
 .fld .react-international-phone-input-container:focus-within .react-international-phone-input,
 .fld .react-international-phone-input-container:focus-within .react-international-phone-country-selector-button { border-color: var(--c); }
@@ -76,7 +76,7 @@ const CSS = `
 .pf-pw button:hover { color: var(--c); }
 .pf-pw input { padding-right: 34px !important; }
 
-.pf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 18px; border: 0; border-radius: 11px; font-size: 12.5px; font-weight: 600; color: #fff; cursor: pointer;
+.pf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 18px; border: 0; border-radius: 5px; font-size: 12.5px; font-weight: 600; color: #fff; cursor: pointer;
   background-size: 200% auto; transition: transform .2s, box-shadow .25s, background-position .4s; }
 .pf-btn:hover:not(:disabled) { transform: translateY(-1px); background-position: right center; }
 .pf-btn:active:not(:disabled) { transform: scale(.98); }
@@ -85,7 +85,7 @@ const CSS = `
 .pf-btn.blue { background-image: linear-gradient(135deg, #3B82F6, #8B5CF6, #3B82F6); box-shadow: 0 8px 18px rgba(99,102,241,.3); }
 .pf-btn.orange { background-image: linear-gradient(135deg, #FF6B2B, #EC4899, #FF6B2B); box-shadow: 0 8px 18px rgba(236,72,153,.28); }
 .pf-btn.green { background-image: linear-gradient(135deg, #10B981, #06B6D4, #10B981); box-shadow: 0 8px 18px rgba(6,182,212,.28); }
-.pf-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: auto;
+.pf-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: auto;
   color: #6366F1; background: rgba(99,102,241,.08); border: 1px solid rgba(99,102,241,.2); transition: background .25s, transform .2s; }
 .pf-link:hover { background: rgba(99,102,241,.15); transform: translateY(-1px); }
 .pf-link.on { color: #fff; background: linear-gradient(135deg, #6366F1, #8B5CF6); border-color: transparent; }
@@ -125,7 +125,7 @@ const Profile = () => {
   const [isChangePasswordFormShow, setisChangePasswordFormShow] = useState(false);
   const [phone, setPhone] = useState("");
 
-  const [formFields, setFormsFields] = useState({ name: "", email: "", mobile: "" });
+  const [formFields, setFormsFields] = useState({ name: "", username: "", email: "", mobile: "" });
   const [changePassword, setChangePassword] = useState({ email: "", oldPassword: "", newPassword: "", confirmPassword: "" });
 
   const context = useContext(MyContext);
@@ -143,7 +143,7 @@ const Profile = () => {
     const u = context?.userData;
     if (u?._id !== "" && u?._id !== undefined) {
       setUserId(u._id);
-      setFormsFields({ name: u.name || "", email: u.email || "", mobile: u.mobile || "" });
+      setFormsFields({ name: u.name || "", username: u.username || "", email: u.email || "", mobile: u.mobile || "" });
       setPhone(u.mobile ? String(u.mobile) : "");
       setChangePassword((p) => ({ ...p, email: u.email || "" }));
     }
@@ -160,7 +160,7 @@ const Profile = () => {
     setChangePassword((p) => ({ ...p, [name]: value }));
   };
 
-  const valideValue = Object.values(formFields).every((el) => el);
+  const valideValue = Boolean(formFields.name && formFields.email && formFields.mobile);
   const valideValue2 = !!(changePassword.oldPassword && changePassword.newPassword && changePassword.confirmPassword);
 
   const handleSubmit = (e) => {
@@ -172,8 +172,14 @@ const Profile = () => {
     setIsLoading(true);
     editData(`/api/user/${userId}`, formFields, { withCredentials: true })
       .then((res) => {
-        if (res?.error !== true) context.alertBox("success", res?.data?.message);
-        else context.alertBox("error", res?.data?.message);
+        if (res?.data?.error !== true && res?.error !== true) {
+          if (res?.data?.user) {
+            context.setUserData?.((prev) => ({ ...(prev || {}), ...res.data.user }));
+          }
+          context.alertBox("success", res?.data?.message || "Profile updated");
+        } else {
+          context.alertBox("error", res?.data?.message || res?.message || "Update failed");
+        }
       })
       .finally(() => setIsLoading(false));
   };
@@ -284,7 +290,18 @@ const Profile = () => {
             <Fld icon={FiMail} label="Email" color={K.blue}>
               <input type="email" name="email" value={formFields.email} disabled />
             </Fld>
-            <Fld icon={FiPhone} label="Mobile" color={K.green} className="pf-full">
+            <Fld icon={FiUser} label="Username (for login)" color={K.violet}>
+              <input
+                type="text"
+                name="username"
+                value={formFields.username}
+                onChange={onChangeInput}
+                disabled={isLoading}
+                placeholder="e.g. admin_zee (optional)"
+                autoComplete="username"
+              />
+            </Fld>
+            <Fld icon={FiPhone} label="Mobile" color={K.green}>
               <PhoneInput
                 defaultCountry="in"
                 value={phone}

@@ -215,7 +215,7 @@ const getApiErrorMessage = (responseBody, fallback = "Save failed") =>
 /* ─── Field Input ───────────────────────────────────────────────── */
 const FieldInput = ({ field, value, onChange, parentCategoryOptions = [], parentSubcategories = [], filteredSubcategories = [], filteredCategories = [], marketOptions = [], ownerOptions = [], form = {} }) => {
   const base =
-    "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all bg-white placeholder:text-gray-300";
+    "w-full border border-gray-200 rounded-[5px] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all bg-white placeholder:text-gray-300";
 
   if (field.type === "toggle") {
     return (
@@ -358,15 +358,15 @@ const FieldInput = ({ field, value, onChange, parentCategoryOptions = [], parent
 /* ─── Delete Confirm Modal ───────────────────────────────────────── */
 const DeleteModal = ({ onConfirm, onCancel }) => (
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-    <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4 animate-fade-in">
+    <div className="bg-white rounded-[5px] shadow-2xl p-6 w-full max-w-sm mx-4 animate-fade-in">
       <div className="flex items-center justify-center w-12 h-12 rounded-full bg-red-50 mx-auto mb-4">
         <MdWarning className="text-red-500 text-2xl" />
       </div>
       <h3 className="text-center text-[15px] font-bold text-gray-800 mb-1">Delete Record</h3>
       <p className="text-center text-sm text-gray-500 mb-5">This action cannot be undone. Are you sure?</p>
       <div className="flex gap-3">
-        <button onClick={onCancel} className="flex-1 px-4 py-2 rounded-lg border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition">Cancel</button>
-        <button onClick={onConfirm} className="flex-1 px-4 py-2 rounded-lg bg-red-500 text-white text-sm font-semibold hover:bg-red-600 transition">Delete</button>
+        <button onClick={onCancel} className="flex-1 px-4 py-2 rounded-[5px] border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition">Cancel</button>
+        <button onClick={onConfirm} className="flex-1 px-4 py-2 rounded-[5px] bg-red-500 text-white text-sm font-semibold hover:bg-red-600 transition">Delete</button>
       </div>
     </div>
   </div>
@@ -660,7 +660,7 @@ const GoMarketAdminPage = () => {
         {/* ── Header ── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white text-xl shadow-sm"
+            <div className="w-10 h-10 rounded-md flex items-center justify-center text-white text-xl shadow-sm"
               style={{ background: config.color }}>
               <Icon />
             </div>
@@ -676,7 +676,7 @@ const GoMarketAdminPage = () => {
               <div className="relative">
                 <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[16px]" />
                 <input
-                  className="pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 w-48 transition-all"
+                  className="pl-9 pr-3 py-2 border border-gray-200 rounded-[5px] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 w-48 transition-all"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search…"
@@ -688,16 +688,16 @@ const GoMarketAdminPage = () => {
                   </button>
                 )}
               </div>
-              <button type="submit" className="px-3 py-2 bg-gray-800 text-white rounded-lg text-sm font-semibold hover:bg-gray-700 transition hidden sm:block">Search</button>
+              <button type="submit" className="px-3 py-2 bg-gray-800 text-white rounded-[5px] text-sm font-semibold hover:bg-gray-700 transition hidden sm:block">Search</button>
             </form>
 
-            <button onClick={load} className="p-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 transition text-gray-500" title="Refresh">
+            <button onClick={load} className="p-2 rounded-[5px] border border-gray-200 bg-white hover:bg-gray-50 transition text-gray-500" title="Refresh">
               <MdRefresh className={`text-[18px] ${loading ? "animate-spin" : ""}`} />
             </button>
 
             {!formOpen && (
               <button onClick={() => { setFormOpen(true); setEditingId(null); setForm(blankFor(config.fields)); }}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-semibold shadow-sm hover:opacity-90 transition"
+                className="flex items-center gap-2 px-4 py-2 rounded-[5px] text-white text-sm font-semibold shadow-sm hover:opacity-90 transition"
                 style={{ background: config.color }}>
                 <MdAdd className="text-[17px]" /> Add New
               </button>
@@ -707,7 +707,7 @@ const GoMarketAdminPage = () => {
 
         {/* ── Form Panel ── */}
         {formOpen && (
-          <div className="bg-white border border-gray-100 rounded-2xl shadow-sm mb-6 overflow-hidden animate-fade-in">
+          <div className="bg-white border border-gray-100 rounded-[5px] shadow-sm mb-6 overflow-hidden animate-fade-in">
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100"
               style={{ borderLeftColor: config.color, borderLeftWidth: 3 }}>
               <div className="flex items-center gap-2">
@@ -716,7 +716,7 @@ const GoMarketAdminPage = () => {
                 </div>
                 <span className="font-bold text-gray-700 text-sm">{editingId ? "Edit Record" : `New ${config.title.replace("Manage ", "")}`}</span>
               </div>
-              <button onClick={cancelEdit} className="text-gray-400 hover:text-gray-600 transition p-1 rounded-lg hover:bg-gray-100">
+              <button onClick={cancelEdit} className="text-gray-400 hover:text-gray-600 transition p-1 rounded-[5px] hover:bg-gray-100">
                 <MdClose size={18} />
               </button>
             </div>
@@ -724,7 +724,7 @@ const GoMarketAdminPage = () => {
             <form onSubmit={submit} className="p-5">
               {/* Get Current Location button — shown for resources that have lat/lng fields */}
               {visibleFields.some(f => f.key === "latitude") && (
-                <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-3 flex-wrap">
+                <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-md flex items-center justify-between gap-3 flex-wrap">
                   <div>
                     <p className="text-xs font-bold text-emerald-700">📍 Location Coordinates</p>
                     <p className="text-[11px] text-emerald-600 mt-0.5">
@@ -749,7 +749,7 @@ const GoMarketAdminPage = () => {
                         { enableHighAccuracy: true, timeout: 10000 }
                       );
                     }}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition"
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-[5px] bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition"
                   >
                     📍 Use My Location
                   </button>
@@ -780,13 +780,13 @@ const GoMarketAdminPage = () => {
 
               <div className="flex items-center gap-3 pt-3 border-t border-gray-100">
                 <button type="submit" disabled={saving}
-                  className="flex items-center gap-2 px-5 py-2 rounded-lg text-white text-sm font-bold shadow-sm hover:opacity-90 transition disabled:opacity-60"
+                  className="flex items-center gap-2 px-5 py-2 rounded-[5px] text-white text-sm font-bold shadow-sm hover:opacity-90 transition disabled:opacity-60"
                   style={{ background: config.color }}>
                   <MdSave className="text-[16px]" />
                   {saving ? "Saving…" : editingId ? "Update Record" : "Create Record"}
                 </button>
                 <button type="button" onClick={cancelEdit}
-                  className="px-4 py-2 rounded-lg border border-gray-200 text-sm font-semibold text-gray-500 hover:bg-gray-50 transition">
+                  className="px-4 py-2 rounded-[5px] border border-gray-200 text-sm font-semibold text-gray-500 hover:bg-gray-50 transition">
                   Cancel
                 </button>
               </div>
@@ -795,7 +795,7 @@ const GoMarketAdminPage = () => {
         )}
 
         {/* ── Table ── */}
-        <div className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
+        <div className="bg-white border border-gray-100 rounded-[5px] shadow-sm overflow-hidden">
           {/* Table header */}
           <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100">
             <p className="text-sm font-bold text-gray-700">
@@ -851,11 +851,11 @@ const GoMarketAdminPage = () => {
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
                           <button onClick={() => edit(row)}
-                            className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 text-xs font-semibold transition">
+                            className="flex items-center gap-1 px-3 py-1.5 rounded-[5px] text-blue-600 bg-blue-50 hover:bg-blue-100 text-xs font-semibold transition">
                             <MdEdit size={13} /> Edit
                           </button>
                           <button onClick={() => setDeleteTarget(row._id)}
-                            className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-red-500 bg-red-50 hover:bg-red-100 text-xs font-semibold transition">
+                            className="flex items-center gap-1 px-3 py-1.5 rounded-[5px] text-red-500 bg-red-50 hover:bg-red-100 text-xs font-semibold transition">
                             <MdDelete size={13} /> Delete
                           </button>
                         </div>
@@ -875,7 +875,7 @@ const GoMarketAdminPage = () => {
               </p>
               <div className="flex items-center gap-1">
                 <button disabled={page <= 1} onClick={() => setPage(page - 1)}
-                  className="p-1.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition">
+                  className="p-1.5 rounded-[5px] border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition">
                   <MdChevronLeft size={16} />
                 </button>
                 {Array.from({ length: pagination?.totalPages || 1 }, (_, i) => i + 1)
@@ -890,7 +890,7 @@ const GoMarketAdminPage = () => {
                       <span key={`ellipsis-${i}`} className="px-1 text-gray-300 text-sm">…</span>
                     ) : (
                       <button key={p} onClick={() => setPage(p)}
-                        className={`w-8 h-8 rounded-lg text-xs font-bold transition ${
+                        className={`w-8 h-8 rounded-[5px] text-xs font-bold transition ${
                           p === page ? "text-white shadow-sm" : "border border-gray-200 text-gray-500 hover:bg-gray-50"
                         }`}
                         style={p === page ? { background: config.color } : {}}>
@@ -899,7 +899,7 @@ const GoMarketAdminPage = () => {
                     )
                   )}
                 <button disabled={!pagination || page >= pagination.totalPages} onClick={() => setPage(page + 1)}
-                  className="p-1.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition">
+                  className="p-1.5 rounded-[5px] border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed transition">
                   <MdChevronRight size={16} />
                 </button>
               </div>

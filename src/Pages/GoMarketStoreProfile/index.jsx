@@ -18,7 +18,7 @@ const S = {
     width: "100%", height: 46,
     background: hasError ? "rgba(239,68,68,0.04)" : "#F8FAFC",
     border: `1px solid ${hasError ? "rgba(239,68,68,0.4)" : "#E2E8F0"}`,
-    borderRadius: 10, padding: "0 14px",
+    borderRadius: 5, padding: "0 14px",
     fontFamily: "'Outfit', sans-serif", fontSize: 14, color: "#0F172A",
     outline: "none", boxSizing: "border-box", transition: "all 0.2s",
   }),
@@ -26,7 +26,7 @@ const S = {
     width: "100%",
     background: hasError ? "rgba(239,68,68,0.04)" : "#F8FAFC",
     border: `1px solid ${hasError ? "rgba(239,68,68,0.4)" : "#E2E8F0"}`,
-    borderRadius: 10, padding: "12px 14px",
+    borderRadius: 5, padding: "12px 14px",
     fontFamily: "'Outfit', sans-serif", fontSize: 14, color: "#0F172A",
     outline: "none", boxSizing: "border-box", transition: "all 0.2s",
     resize: "vertical", lineHeight: 1.6,
@@ -40,7 +40,7 @@ const S = {
   card: {
     background: "#FFFFFF",
     border: "1px solid #E2E8F0",
-    borderRadius: 16,
+    borderRadius: 5,
     boxShadow: "0 1px 4px rgba(0,0,0,0.05)",
     transition: "border-color 0.2s, box-shadow 0.2s",
   },
@@ -49,7 +49,7 @@ const S = {
     padding: "10px 14px",
     background: "#F8FAFC",
     border: "1px solid #E2E8F0",
-    borderRadius: 10, minHeight: 46,
+    borderRadius: 5, minHeight: 46,
     display: "flex", alignItems: "center", lineHeight: 1.5,
     wordBreak: "break-word",
   },
@@ -124,7 +124,7 @@ function ImageUploadField({ label, value, onChange, isUploading, setIsUploading 
       
       <div style={{
         border: "2px dashed #E2E8F0",
-        borderRadius: 10,
+        borderRadius: 5,
         padding: 16,
         textAlign: "center",
         background: "#F8FAFC",
@@ -138,7 +138,7 @@ function ImageUploadField({ label, value, onChange, isUploading, setIsUploading 
         {preview ? (
           <>
             <img src={preview} alt="Preview" style={{
-              maxWidth: "100%", maxHeight: 120, borderRadius: 8, marginBottom: 12
+              maxWidth: "100%", maxHeight: 120, borderRadius: 5, marginBottom: 12
             }} />
             <p style={{ fontSize: 12, color: "#FF6B2B", fontWeight: 600, marginBottom: 8 }}>
               Image selected
@@ -513,7 +513,7 @@ const GoMarketStoreProfile = () => {
         {/* Page Header */}
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 28, flexWrap: "wrap", gap: 12, animation: "fadeUp 0.4s ease both" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: "rgba(255,107,43,0.1)", border: "1px solid rgba(255,107,43,0.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 36, height: 36, borderRadius: 5, background: "rgba(255,107,43,0.1)", border: "1px solid rgba(255,107,43,0.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <MdOutlineStore size={18} color="#FF6B2B" />
             </div>
             <div>
@@ -528,7 +528,7 @@ const GoMarketStoreProfile = () => {
             <button onClick={openEdit} className="edit-btn" style={{
               display: "flex", alignItems: "center", gap: 7, padding: "8px 18px",
               background: "rgba(255,107,43,0.08)", border: "1px solid rgba(255,107,43,0.22)",
-              borderRadius: 10, fontSize: 13, fontWeight: 700, color: "#FF6B2B",
+              borderRadius: 5, fontSize: 13, fontWeight: 700, color: "#FF6B2B",
               cursor: "pointer", transition: "all 0.2s", fontFamily: "'Outfit', sans-serif",
             }}>
               <FiEdit2 size={13} /> Edit Profile
@@ -537,7 +537,7 @@ const GoMarketStoreProfile = () => {
             <button onClick={cancelEdit} style={{
               display: "flex", alignItems: "center", gap: 7, padding: "8px 16px",
               background: "#F1F5F9", border: "1px solid #E2E8F0",
-              borderRadius: 10, fontSize: 13, fontWeight: 600, color: "#64748B",
+              borderRadius: 5, fontSize: 13, fontWeight: 600, color: "#64748B",
               cursor: "pointer", transition: "all 0.2s", fontFamily: "'Outfit', sans-serif",
             }}>
               <FiX size={13} /> Cancel
@@ -546,7 +546,7 @@ const GoMarketStoreProfile = () => {
         </div>
 
         {isEditMode && (
-          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", background: "rgba(245,158,11,0.06)", border: "1px solid rgba(245,158,11,0.2)", borderRadius: 12, marginBottom: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", background: "rgba(245,158,11,0.06)", border: "1px solid rgba(245,158,11,0.2)", borderRadius: 4, marginBottom: 20 }}>
             <FiEdit2 size={13} color="#F59E0B" />
             <span style={{ fontSize: 13, color: "#64748B" }}>
               You're in <strong style={{ color: "#D97706" }}>edit mode</strong>. Changes won't be saved until you click Save.
@@ -558,7 +558,7 @@ const GoMarketStoreProfile = () => {
           {/* Shop Info Card */}
           <div style={{ ...S.card, padding: 24, marginBottom: 24 }} className="card-hover">
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 22, paddingBottom: 16, borderBottom: "1px solid #F1F5F9" }}>
-              <div style={{ width: 32, height: 32, borderRadius: 9, background: "rgba(255,107,43,0.08)", border: "1px solid rgba(255,107,43,0.18)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <div style={{ width: 32, height: 32, borderRadius: 5, background: "rgba(255,107,43,0.08)", border: "1px solid rgba(255,107,43,0.18)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <MdOutlineStore size={15} color="#FF6B2B" />
               </div>
               <div>
@@ -591,7 +591,7 @@ const GoMarketStoreProfile = () => {
           {/* Location & Delivery Card */}
           <div style={{ ...S.card, padding: 24, marginBottom: 24 }} className="card-hover">
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 22, paddingBottom: 16, borderBottom: "1px solid #F1F5F9" }}>
-              <div style={{ width: 32, height: 32, borderRadius: 9, background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.18)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <div style={{ width: 32, height: 32, borderRadius: 5, background: "rgba(16,185,129,0.08)", border: "1px solid rgba(16,185,129,0.18)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <FiMapPin size={15} color="#10B981" />
               </div>
               <div>
@@ -610,7 +610,7 @@ const GoMarketStoreProfile = () => {
                     disabled={isLocating}
                     style={{
                       display: "flex", alignItems: "center", gap: 8,
-                      padding: "10px 18px", borderRadius: 10,
+                      padding: "10px 18px", borderRadius: 5,
                       background: isLocating ? "#F1F5F9" : "rgba(16,185,129,0.1)",
                       border: "1px solid rgba(16,185,129,0.3)",
                       color: isLocating ? "#94A3B8" : "#059669",
@@ -690,7 +690,7 @@ const GoMarketStoreProfile = () => {
           {/* Banner & Logo Card */}
           <div style={{ ...S.card, padding: 24, marginBottom: 24 }} className="card-hover">
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 22, paddingBottom: 16, borderBottom: "1px solid #F1F5F9" }}>
-              <div style={{ width: 32, height: 32, borderRadius: 9, background: "rgba(59,130,246,0.08)", border: "1px solid rgba(59,130,246,0.18)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <div style={{ width: 32, height: 32, borderRadius: 5, background: "rgba(59,130,246,0.08)", border: "1px solid rgba(59,130,246,0.18)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <FiImage size={15} color="#3B82F6" />
               </div>
               <div>
@@ -721,7 +721,7 @@ const GoMarketStoreProfile = () => {
                 <div>
                   <label style={S.label}><FiImage size={10} />Shop Banner</label>
                   {form.shopBanner ? (
-                    <img src={form.shopBanner} alt="Banner" style={{ width: "100%", borderRadius: 10, maxHeight: 120, objectFit: "cover" }} />
+                    <img src={form.shopBanner} alt="Banner" style={{ width: "100%", borderRadius: 5, maxHeight: 120, objectFit: "cover" }} />
                   ) : (
                     <div style={{ ...S.viewValue, justifyContent: "center", color: "#94A3B8" }}>No banner uploaded</div>
                   )}
@@ -729,7 +729,7 @@ const GoMarketStoreProfile = () => {
                 <div>
                   <label style={S.label}><FiImage size={10} />Shop Logo</label>
                   {form.shopLogo ? (
-                    <img src={form.shopLogo} alt="Logo" style={{ width: 80, height: 80, borderRadius: 10, objectFit: "cover" }} />
+                    <img src={form.shopLogo} alt="Logo" style={{ width: 80, height: 80, borderRadius: 5, objectFit: "cover" }} />
                   ) : (
                     <div style={{ ...S.viewValue, justifyContent: "center", color: "#94A3B8" }}>No logo uploaded</div>
                   )}
@@ -743,7 +743,7 @@ const GoMarketStoreProfile = () => {
             <div style={{ ...S.card, padding: 24, marginBottom: 24 }} className="card-hover">
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 22, paddingBottom: 16, borderBottom: "1px solid #F1F5F9" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <div style={{ width: 32, height: 32, borderRadius: 9, background: "rgba(139,92,246,0.08)", border: "1px solid rgba(139,92,246,0.18)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <div style={{ width: 32, height: 32, borderRadius: 5, background: "rgba(139,92,246,0.08)", border: "1px solid rgba(139,92,246,0.18)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <FiMenu size={15} color="#8B5CF6" />
                   </div>
                   <div>
@@ -757,7 +757,7 @@ const GoMarketStoreProfile = () => {
                   style={{
                     display: "flex", alignItems: "center", gap: 6, padding: "8px 14px",
                     background: "rgba(139,92,246,0.1)", border: "1px solid rgba(139,92,246,0.3)",
-                    borderRadius: 10, fontSize: 12, fontWeight: 700, color: "#8B5CF6",
+                    borderRadius: 5, fontSize: 12, fontWeight: 700, color: "#8B5CF6",
                     cursor: "pointer", transition: "all 0.2s", fontFamily: "'Outfit', sans-serif",
                   }}
                 >
@@ -766,7 +766,7 @@ const GoMarketStoreProfile = () => {
               </div>
 
               {menus.length === 0 ? (
-                <div style={{ padding: 32, textAlign: "center", background: "#F8FAFC", borderRadius: 10 }}>
+                <div style={{ padding: 32, textAlign: "center", background: "#F8FAFC", borderRadius: 5 }}>
                   <FiMenu size={32} color="#CBD5E1" style={{ marginBottom: 12 }} />
                   <p style={{ fontSize: 13, color: "#64748B", marginBottom: 0 }}>No menus created yet</p>
                   <p style={{ fontSize: 11, color: "#94A3B8" }}>Create menus to organize your dishes</p>
@@ -775,7 +775,7 @@ const GoMarketStoreProfile = () => {
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 16 }}>
                   {menus.map((menu) => (
                     <div key={menu._id} style={{
-                      border: "1px solid #E2E8F0", borderRadius: 12, padding: 16,
+                      border: "1px solid #E2E8F0", borderRadius: 4, padding: 16,
                       background: "#F8FAFC", transition: "all 0.2s",
                     }}>
                       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 8 }}>
@@ -807,7 +807,7 @@ const GoMarketStoreProfile = () => {
                         <p style={{ fontSize: 11, color: "#64748B", margin: "0 0 8px 0", lineHeight: 1.4 }}>{menu.description}</p>
                       )}
                       {menu.image && (
-                        <img src={menu.image} alt={menu.menuName} style={{ width: "100%", height: 80, objectFit: "cover", borderRadius: 8 }} />
+                        <img src={menu.image} alt={menu.menuName} style={{ width: "100%", height: 80, objectFit: "cover", borderRadius: 5 }} />
                       )}
                     </div>
                   ))}
@@ -832,7 +832,7 @@ const GoMarketStoreProfile = () => {
               <div style={{ display: "flex", gap: 10 }}>
                 <button type="button" onClick={cancelEdit} style={{
                   display: "flex", alignItems: "center", gap: 6,
-                  padding: "10px 18px", borderRadius: 10, border: "1px solid #E2E8F0",
+                  padding: "10px 18px", borderRadius: 5, border: "1px solid #E2E8F0",
                   background: "#F1F5F9", color: "#64748B",
                   fontSize: 13, fontWeight: 600, cursor: "pointer", transition: "all 0.2s",
                   fontFamily: "'Outfit', sans-serif",
@@ -841,7 +841,7 @@ const GoMarketStoreProfile = () => {
                 </button>
                 <button type="submit" disabled={isLoading} className="save-btn" style={{
                   display: "flex", alignItems: "center", gap: 7,
-                  padding: "10px 22px", borderRadius: 10, border: "none",
+                  padding: "10px 22px", borderRadius: 5, border: "none",
                   background: isLoading ? "#F1F5F9" : "linear-gradient(135deg, #FF6B2B, #FF8C55)",
                   color: isLoading ? "#94A3B8" : "#fff",
                   fontSize: 14, fontWeight: 700,
@@ -862,7 +862,7 @@ const GoMarketStoreProfile = () => {
             ) : (
               <button type="button" onClick={openEdit} className="edit-btn" style={{
                 display: "flex", alignItems: "center", gap: 7,
-                padding: "10px 20px", borderRadius: 10,
+                padding: "10px 20px", borderRadius: 5,
                 background: "rgba(255,107,43,0.08)", border: "1px solid rgba(255,107,43,0.22)",
                 color: "#FF6B2B", fontSize: 14, fontWeight: 700, cursor: "pointer",
                 transition: "all 0.2s", fontFamily: "'Outfit', sans-serif",
@@ -881,7 +881,7 @@ const GoMarketStoreProfile = () => {
             display: "flex", alignItems: "center", justifyContent: "center",
           }}>
             <div style={{
-              background: "#fff", borderRadius: 16, padding: 24,
+              background: "#fff", borderRadius: 5, padding: 24,
               width: "100%", maxWidth: 480, maxHeight: "90vh",
               overflowY: "auto", boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
             }}>
@@ -890,7 +890,7 @@ const GoMarketStoreProfile = () => {
                 <button
                   type="button"
                   onClick={handleCloseMenuModal}
-                  style={{ padding: 8, background: "#F1F5F9", border: "none", borderRadius: 8, cursor: "pointer" }}
+                  style={{ padding: 8, background: "#F1F5F9", border: "none", borderRadius: 5, cursor: "pointer" }}
                 >
                   <FiX size={16} color="#64748B" />
                 </button>
@@ -921,7 +921,7 @@ const GoMarketStoreProfile = () => {
                 <label style={S.label}><FiImage size={10} />Menu Image</label>
                 <div style={{
                   border: "2px dashed #E2E8F0",
-                  borderRadius: 10,
+                  borderRadius: 5,
                   padding: 16,
                   textAlign: "center",
                   background: "#F8FAFC",
@@ -935,7 +935,7 @@ const GoMarketStoreProfile = () => {
                   {newMenuImageFile ? (
                     <>
                       <img src={URL.createObjectURL(newMenuImageFile)} alt="Preview" style={{
-                        maxWidth: "100%", maxHeight: 120, borderRadius: 8, marginBottom: 12
+                        maxWidth: "100%", maxHeight: 120, borderRadius: 5, marginBottom: 12
                       }} />
                       <p style={{ fontSize: 12, color: "#8B5CF6", fontWeight: 600, marginBottom: 8 }}>
                         Image selected
@@ -998,7 +998,7 @@ const GoMarketStoreProfile = () => {
                   type="button"
                   onClick={() => setShowMenuModal(false)}
                   style={{
-                    flex: 1, padding: "10px 18px", borderRadius: 10,
+                    flex: 1, padding: "10px 18px", borderRadius: 5,
                     background: "#F1F5F9", border: "1px solid #E2E8F0",
                     color: "#64748B", fontSize: 13, fontWeight: 600, cursor: "pointer",
                     fontFamily: "'Outfit', sans-serif",
@@ -1011,7 +1011,7 @@ const GoMarketStoreProfile = () => {
                   onClick={handleAddMenu}
                   disabled={isAddingMenu}
                   style={{
-                    flex: 1, padding: "10px 18px", borderRadius: 10,
+                    flex: 1, padding: "10px 18px", borderRadius: 5,
                     background: isAddingMenu ? "#F1F5F9" : "linear-gradient(135deg, #8B5CF6, #A78BFA)",
                     border: "none", color: isAddingMenu ? "#94A3B8" : "#fff",
                     fontSize: 13, fontWeight: 700, cursor: isAddingMenu ? "not-allowed" : "pointer",

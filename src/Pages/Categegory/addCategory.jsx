@@ -1,161 +1,222 @@
-import React, { useContext } from 'react'
-import UploadBox from '../../Components/UploadBox';
-import { LazyLoadImage } from 'react-lazy-load-image-component';
-import 'react-lazy-load-image-component/src/effects/blur.css';
-import { IoMdClose } from "react-icons/io";
-import { Button } from '@mui/material';
-import { FaCloudUploadAlt } from "react-icons/fa";
-import { useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FiAlertTriangle, FiCheckCircle, FiFolderPlus, FiGrid, FiImage } from 'react-icons/fi';
 import { deleteImages, postData } from '../../utils/api';
 import { MyContext } from '../../App';
-import CircularProgress from '@mui/material/CircularProgress';
-import { useNavigate } from 'react-router-dom';
-
+import {
+  ModalField,
+  ModalFormShell,
+  ModalMediaManager,
+  crispInputStyle,
+} from '../../Components/AdminModalKit';
 
 const AddCategory = () => {
+  const [name, setName] = useState('');
+  const [previews, setPreviews] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
+  const context = useContext(MyContext);
 
-    const [formFields, setFormFields] = useState({
-        name: "",
-        images: [],
-    })
+  const isDuplicate = useMemo(() => {
+    const clean = name.trim().toLowerCase();
+    if (!clean) return false;
+    return (context?.catData || []).some(
+      (cat) => String(cat?.name || '').trim().toLowerCase() === clean
+    );
+  }, [name, context?.catData]);
 
-    const [previews, setPreviews] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
-    const history = useNavigate();
+  const handleClose = () => {
+    context?.setIsOpenFullScreenPanel?.({ open: false });
+  };
 
-    const context = useContext(MyContext);
+  const handleReset = () => {
+    setName('');
+    setPreviews([]);
+  };
 
-    const onChangeInput = (e) => {
-        const { name, value } = e.target;
-        setFormFields(() => {
-            return {
-                ...formFields,
-                [name]: value
-            }
-        })
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const cleanName = name.trim();
+
+    if (!cleanName) {
+      context?.alertBox?.('error', 'Please enter category name');
+      return;
+    }
+    if (previews.length === 0) {
+      context?.alertBox?.('error', 'Please upload at least one category image');
+      return;
     }
 
-    const setPreviewsFun = (previewsArr) => {
-        const imgArr = previews;
-        for (let i = 0; i < previewsArr.length; i++) {
-            imgArr.push(previewsArr[i])
-        }
+    setIsLoading(true);
+    context?.setProgress?.(50);
 
-        setPreviews([])
-        setTimeout(() => {
-            setPreviews(imgArr)
-            formFields.images = imgArr
-        }, 10);
+    try {
+      const res = await postData('/api/category/create', {
+        name: cleanName,
+        images: previews,
+      });
+
+      if (res?.error === true) {
+        context?.alertBox?.('error', res?.message || 'Failed to create category');
+        return;
+      }
+
+      context?.alertBox?.('success', res?.message || 'Category created successfully');
+      context?.getCat?.();
+      handleClose();
+      navigate('/category/list');
+    } catch (err) {
+      console.error('Create category error:', err);
+      context?.alertBox?.('error', 'Unable to create category. Please try again.');
+    } finally {
+      setIsLoading(false);
+      context?.setProgress?.(100);
     }
+  };
 
-    const removeImg = (image, index) => {
-        var imageArr = [];
-        imageArr = previews;
-        deleteImages(`/api/category/deteleImage?img=${image}`).then((res) => {
-            imageArr.splice(index, 1);
+  return (
+    <ModalFormShell
+      badge="Catalog Management"
+      badgeIcon={<FiFolderPlus size={12} />}
+      title="Add New Category"
+      subtitle="Create a top-level storefront category with cover imagery and live preview."
+      gradient="linear-gradient(120deg, #4f46e5 0%, #7c3aed 48%, #ec4899 100%)"
+      submitLabel="Create Category"
+      isLoading={isLoading}
+      onSubmit={handleSubmit}
+      onCancel={handleClose}
+      onReset={handleReset}
+      footerInfo={`${previews.length} image${previews.length === 1 ? '' : 's'} attached${isDuplicate ? ' • Duplicate name warning' : ''}`}
+    >
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+          gap: 14,
+          alignItems: 'start',
+        }}
+      >
+        <div className="ak-card" style={{ '--cc': '#4f46e5', borderRadius: 6, marginBottom: 0 }}>
+          <div className="ak-card-head">
+            <div>
+              <h2 className="ak-card-title">
+                <FiGrid style={{ color: '#4f46e5' }} /> Category Details
+              </h2>
+              <p className="ak-card-sub">Clear, concise names improve search &amp; navigation.</p>
+            </div>
+          </div>
+          <div className="ak-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <ModalField
+              label="Category Name"
+              required
+              counter={`${name.trim().length}/60`}
+              error={isDuplicate ? 'A category with this name already exists.' : ''}
+              hint="Shown in app menus, storefront header, and commission rules."
+            >
+              <input
+                type="text"
+                maxLength={60}
+                name="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Fashion, Electronics, Home Decor"
+                style={{
+                  ...crispInputStyle,
+                  borderColor: isDuplicate ? '#f59e0b' : '#cbd5e1',
+                }}
+              />
+            </ModalField>
 
-            setPreviews([]);
-            setTimeout(() => {
-                setPreviews(imageArr);
-                formFields.images = imageArr
-            }, 100);
+            <ModalField
+              label="Category Image"
+              required
+              hint="Upload square or landscape artwork (JPG, PNG, WebP). First image is used as the cover."
+            >
+              <ModalMediaManager
+                images={previews}
+                onChange={setPreviews}
+                uploadUrl="/api/category/uploadImages"
+                deleteImageFn={deleteImages}
+                deleteUrlBase="/api/category/deteleImage"
+                multiple={true}
+                maxImages={6}
+                accent="#4f46e5"
+                label="Upload Category Image"
+                alertBox={context?.alertBox}
+              />
+            </ModalField>
+          </div>
+        </div>
 
-        })
-    }
-
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-
-        context?.setProgress(50);
-
-        setIsLoading(true);
-
-        if (formFields.name === "") {
-            context.alertBox("error", "Please enter category name");
-            setIsLoading(false);
-            return false
-        }
-
-        if (previews?.length === 0) {
-            context.alertBox("error", "Please select category image");
-            setIsLoading(false);
-            return false
-        }
-
-        postData("/api/category/create", formFields).then((res) => {
-       
-            setTimeout(() => {
-                setIsLoading(false);
-                context.setIsOpenFullScreenPanel({
-                    open: false,
-                })
-                context?.getCat();
-                history("/category/list")
-                context?.setProgress(100);
-            }, 2500);
-        })
-    }
-
-    return (
-        <section className='p-5 bg-gray-50'>
-            <form className='form py-1 p-1 md:p-8 md:py-1' onSubmit={handleSubmit}>
-                <div className='scroll max-h-[72vh] overflow-y-scroll pr-1 md:pr-4 pt-4'>
-                    <div className='grid grid-cols-1 mb-3'>
-                        <div className='col w-full md:w-[25%]'>
-                            <h3 className='text-[14px] font-[500] mb-1 text-black'> Categegory Name</h3>
-                            <input type="text" className='w-full h-[40px] border border-[rgba(0,0,0,0.2)] focus:outline-none focus:border-[rgba(0,0,0,0.4)] rounded-sm p-3 text-sm' name="name" value={formFields.name} onChange={onChangeInput}
-                            />
-                        </div>
-                    </div>
-
-                    <br />
-
-                    <h3 className='text-[14px] font-[500] mb-2 text-black'> Categegory Image</h3>
-                 
-                    <div className="grid grid-cols-2 md:grid-cols-7 gap-4">
-                        {
-                            previews?.length !== 0 && previews?.map((image, index) => {
-                                return (
-                                    <div className="uploadBoxWrapper mr-3 relative" key={index}>
-
-                                        <span className='absolute w-[20px] h-[20px] rounded-full  overflow-hidden bg-red-700 -top-[5px] -right-[5px] flex items-center justify-center z-50 cursor-pointer' onClick={() => removeImg(image, index)}><IoMdClose className='text-white text-[17px]' /></span>
-
-
-                                        <div className='uploadBox p-0 rounded-md overflow-hidden border border-dashed border-[rgba(0,0,0,0.3)] h-[150px] w-[100%] bg-gray-100 cursor-pointer hover:bg-gray-200 flex items-center justify-center flex-col relative'>
-
-                                            <img src={image} className='w-100' />
-                                        </div>
-                                    </div>
-                                )
-                            })
-                        }
-
-
-                        <UploadBox multiple={true} name="images" url="/api/category/uploadImages" setPreviewsFun={setPreviewsFun} />
-                    </div>
-                </div>
-
-                <br />
-
-                <br />
-                <div className='w-[250px]'>
-                    <Button type="submit" className="btn-blue btn-lg w-full flex gap-2">
-                        {
-                            isLoading === true ? <CircularProgress color="inherit" />
-                                :
-                                <>
-                                    <FaCloudUploadAlt className='text-[25px] text-white' />
-                                    Publish and View
-                                </>
-                        }
-                    </Button>
-                </div>
-
-
-            </form>
-        </section>
-    )
-}
+        <div className="ak-card" style={{ '--cc': '#ec4899', borderRadius: 6, marginBottom: 0 }}>
+          <div className="ak-card-head">
+            <div>
+              <h2 className="ak-card-title">
+                <FiImage style={{ color: '#ec4899' }} /> Live Storefront Preview
+              </h2>
+              <p className="ak-card-sub">How this category appears to customers.</p>
+            </div>
+            <span className={`ak-chip ${name.trim() && previews.length ? 'green' : 'amber'}`}>
+              {name.trim() && previews.length ? (
+                <>
+                  <FiCheckCircle /> Ready
+                </>
+              ) : (
+                <>
+                  <FiAlertTriangle /> Incomplete
+                </>
+              )}
+            </span>
+          </div>
+          <div className="ak-card-body">
+            <div
+              style={{
+                border: '1px solid #e2e8f0',
+                borderRadius: 5,
+                padding: 18,
+                background: 'linear-gradient(135deg, #eef2ff 0%, #fdf2f8 100%)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 10,
+                textAlign: 'center',
+              }}
+            >
+              <div
+                style={{
+                  width: 96,
+                  height: 96,
+                  borderRadius: 5,
+                  overflow: 'hidden',
+                  border: '2px solid #fff',
+                  boxShadow: '0 8px 20px -10px rgba(79,70,229,0.45)',
+                  background: '#fff',
+                  display: 'grid',
+                  placeItems: 'center',
+                }}
+              >
+                {previews[0] ? (
+                  <img
+                    src={previews[0]}
+                    alt={name || 'Category'}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  <FiImage size={30} color="#94a3b8" />
+                )}
+              </div>
+              <div style={{ fontSize: 15, fontWeight: 800, color: '#0f172a' }}>
+                {name.trim() || 'Category Name'}
+              </div>
+              <span className="ak-chip slate" style={{ borderRadius: 4 }}>
+                Top-Level Category • {previews.length} {previews.length === 1 ? 'image' : 'images'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ModalFormShell>
+  );
+};
 
 export default AddCategory;

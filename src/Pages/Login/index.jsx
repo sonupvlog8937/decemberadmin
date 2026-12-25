@@ -1,6 +1,6 @@
 import { Button } from "@mui/material";
 import React, { useState, useEffect, useContext } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import LoadingButton from "@mui/lab/LoadingButton";
 import { FcGoogle } from "react-icons/fc";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -116,7 +116,7 @@ const injectStyles = () => {
     .lp-stat-pill {
       background: rgba(255,255,255,0.06);
       border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 40px;
+      border-radius: 6px;
       padding: 8px 16px;
       display: flex;
       align-items: center;
@@ -141,7 +141,7 @@ const injectStyles = () => {
     .lp-card {
       background: rgba(255,255,255,0.05);
       border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 16px;
+      border-radius: 6px;
       padding: 20px 22px;
       backdrop-filter: blur(12px);
       position: relative; z-index: 2;
@@ -205,7 +205,7 @@ const injectStyles = () => {
       width: 100%;
       height: 48px;
       border: 1.5px solid #e2e8f0;
-      border-radius: 12px;
+      border-radius: 6px;
       background: #fff;
       display: flex;
       align-items: center;
@@ -253,7 +253,7 @@ const injectStyles = () => {
       height: 50px;
       padding: 0 44px;
       border: 1.5px solid #e2e8f0;
-      border-radius: 12px;
+      border-radius: 6px;
       background: #fff;
       font-family: 'DM Sans', sans-serif;
       font-size: 14px;
@@ -285,7 +285,7 @@ const injectStyles = () => {
       background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
       color: #fff;
       border: none;
-      border-radius: 12px;
+      border-radius: 6px;
       font-family: 'DM Sans', sans-serif;
       font-size: 15px;
       font-weight: 700;
@@ -348,63 +348,89 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isPasswordShow, setisPasswordShow] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
-  const [formFields, setFormsFields] = useState({ email: "", password: "" });
-  const [inputFocus, setInputFocus] = useState(null);
+  const [formFields, setFormsFields] = useState({ identifier: "", password: "" });
 
   const context = useContext(MyContext);
   const history = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     injectStyles();
     fetchDataFromApi("/api/logo").then((res) => {
-      localStorage.setItem("logo", res?.logo?.[0]?.logo);
+      const logoUrl = res?.logo?.[0]?.logo;
+      if (logoUrl) localStorage.setItem("logo", logoUrl);
     });
   }, []);
+
+  useEffect(() => {
+    const prefill = location.state?.identifier || "";
+    if (prefill) {
+      setFormsFields((prev) => (prev.identifier ? prev : { ...prev, identifier: prefill }));
+    }
+  }, [location.state]);
 
   const onChangeInput = (e) => {
     const { name, value } = e.target;
     setFormsFields((p) => ({ ...p, [name]: value }));
   };
 
-  const valideValue = formFields.email !== "" && formFields.password !== "";
+  const valideValue = formFields.identifier.trim() !== "" && formFields.password !== "";
 
   const forgotPassword = () => {
-    if (!formFields.email) {
-      context.alertBox("error", "Please enter your email first");
-      return;
-    }
-    localStorage.setItem("userEmail", formFields.email);
-    localStorage.setItem("actionType", "forgot-password");
-    postData("/api/user/forgot-password", { email: formFields.email }).then((res) => {
-      if (res?.error === false) {
-        context.alertBox("success", res?.message);
-        history("/verify-account");
-      } else {
-        context.alertBox("error", res?.message);
-      }
-    });
+    const trimmed = formFields.identifier.trim();
+    history("/forgot-password", { state: trimmed ? { identifier: trimmed } : undefined });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formFields.email) { context.alertBox("error", "Please enter email id"); return; }
+    const identifier = formFields.identifier.trim();
+    if (!identifier) { context.alertBox("error", "Please enter your email or username"); return; }
     if (!formFields.password) { context.alertBox("error", "Please enter password"); return; }
 
     setIsLoading(true);
-    postData("/api/user/login", formFields, { withCredentials: true }).then((res) => {
-      if (res?.error !== true) {
-        setIsLoading(false);
-        context.alertBox("success", res?.message);
-        localStorage.setItem("accessToken", res?.data?.accesstoken);
-        localStorage.setItem("refreshToken", res?.data?.refreshToken);
-        setFormsFields({ email: "", password: "" });
-        context.setIsLogin(true);
-        history("/");
+    try {
+      const res = await postData("/api/user/login", {
+        identifier,
+        email: identifier,
+        password: formFields.password,
+      });
+
+      if (res?.error !== true && res?.data?.accesstoken) {
+        context.alertBox("success", res?.message || "Login successful!");
+        setFormsFields({ identifier: "", password: "" });
+        context.completeLogin(res.data);
+        history("/", { replace: true });
+      } else if (res?.needsVerification) {
+        const verifyEmail = res?.email || (identifier.includes("@") ? identifier : "");
+        const verifyUsername = res?.username || (!identifier.includes("@") ? identifier : "");
+        const maskedEmail = res?.maskedEmail || "";
+        localStorage.setItem("userEmail", verifyEmail);
+        localStorage.setItem("userIdentifier", verifyUsername || verifyEmail || identifier);
+        localStorage.setItem("userMaskedEmail", maskedEmail);
+        localStorage.setItem("actionType", "register");
+        context.alertBox("error", res?.message || "Please verify your email OTP first.");
+        // Best-effort resend so user immediately gets a fresh OTP
+        postData("/api/user/resend-otp", {
+          identifier: verifyEmail || verifyUsername || identifier,
+          email: verifyEmail,
+          actionType: "register",
+        }).catch(() => {});
+        history("/verify-account", {
+          state: {
+            email: verifyEmail,
+            username: verifyUsername,
+            maskedEmail,
+            actionType: "register",
+          },
+        });
       } else {
-        context.alertBox("error", res?.message);
-        setIsLoading(false);
+        context.alertBox("error", res?.message || "Unable to sign in. Please check your credentials.");
       }
-    });
+    } catch {
+      context.alertBox("error", "Network error. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const authWithGoogle = () => {
@@ -421,14 +447,11 @@ const Login = () => {
           role: "USER",
         };
         postData("/api/user/authWithGoogle", fields).then((res) => {
-          if (res?.error !== true) {
+          if (res?.error !== true && res?.data) {
             setLoadingGoogle(false);
             context.alertBox("success", res?.message);
-            localStorage.setItem("userEmail", fields.email);
-            localStorage.setItem("accessToken", res?.data?.accesstoken);
-            localStorage.setItem("refreshToken", res?.data?.refreshToken);
-            context.setIsLogin(true);
-            history("/");
+            context.completeLogin(res.data);
+            history("/", { replace: true });
           } else {
             context.alertBox("error", res?.message);
             setLoadingGoogle(false);
@@ -527,20 +550,20 @@ const Login = () => {
           {/* Form */}
           <form onSubmit={handleSubmit}>
 
-            {/* Email */}
+            {/* Email or Username */}
             <div className="inp-group">
-              <label className="inp-label">Email Address</label>
+              <label className="inp-label">Email or Username</label>
               <div className="inp-wrap">
                 <MdOutlineEmail className="inp-icon" />
                 <input
                   className="inp-field"
-                  type="email"
-                  name="email"
-                  placeholder="you@example.com"
-                  value={formFields.email}
+                  type="text"
+                  name="identifier"
+                  placeholder="you@example.com or username"
+                  value={formFields.identifier}
                   onChange={onChangeInput}
                   disabled={isLoading}
-                  autoComplete="email"
+                  autoComplete="username"
                 />
               </div>
             </div>
