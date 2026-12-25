@@ -255,7 +255,7 @@ export const PwaInstallButton = ({ compact = false, className = '' }) => {
         ) : (
           <FiDownload size={compact ? 14 : 13} />
         )}
-        <span>{prompting ? 'Installing...' : 'Install App'}</span>
+        <span className={compact ? '' : 'hidden sm:inline'}>{prompting ? 'Installing...' : 'Install App'}</span>
       </button>
       <IosInstallModal open={iosOpen} onClose={() => setIosOpen(false)} />
     </>

@@ -1,71 +1,258 @@
-
-@media only screen and (min-width:320px) and (max-width:992px){
-    html,body{overflow-x: hidden;}
-
-    /* .dashboardBoxesSlider .swiper-wrapper{overflow-x: scroll !important; white-space: nowrap; display: block !important;}
-    .dashboardBoxesSlider .swiper-wrapper .swiper-slide{width:300px !important; display: inline-block; vertical-align: top;} */
-
-    .dashboardFilters{display: block !important; white-space: nowrap; overflow-x: scroll;}
-    .dashboardFilters::-webkit-scrollbar{display: none !important;}
-    .dashboardFilters .col{display: inline-block; vertical-align: top; width: 250px; padding-right: 15px;}
-    .dashboardFilters .search_box{position: relative; top: 15px;}
-
-    .sidebarOverlay{pointer-events: inherit;}
-
-    .btn-sm{padding: 3px 10px !important; font-size: 11px !important;}
-    .btn-lg{padding: 5px 10px !important; font-size: 14px !important;}
-    .btn{padding: 5px 10px !important; font-size: 12px !important;}
-    .btn svg{font-size: 15px !important;}
-
-    .MuiPagination-root{width: 80% !important; margin: auto !important;}
-    .MuiPagination-ul{white-space: nowrap !important; overflow-x: scroll !important; display: block !important; width:100% !important;}
-    .MuiPagination-ul li{display: inline-block !important; vertical-align: top !important;}
-
-    .contentRight {padding-left: 15px !important;}
-
-    
-
+/* ═══════════════════════════════════════════════════════════════
+   GLOBAL RESPONSIVE RULES — ZeeDaddy Admin Panel
+   NOTE: Always use overflow-x: clip (NOT hidden) on ancestors so
+   position: sticky headers & toolbars stay fully functional.
+   ═══════════════════════════════════════════════════════════════ */
+html, body, #root, .main, .contentMain {
+  max-width: 100%;
+  overflow-x: clip;
 }
 
-@media only screen and (min-width:320px) and (max-width:500px){
-    .sidebar{width: 80% !important;}
+/* Smooth touch scrolling on all data tables everywhere */
+.MuiTableContainer-root,
+.ak-table-wrap,
+.us-tbl-wrap,
+.cp-table-wrap,
+.sdb-trx-wrap,
+.ao-table-wrap,
+.gm-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
+/* Mobile-first tablet & phone layout (< 992px) */
+@media only screen and (max-width: 991px) {
+  .contentMain {
+    display: block !important;
+  }
 
-@media only screen and (min-width:500px) and (max-width:767px){
-    .sidebar{width: 60% !important;}
+  .contentRight {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 62px 10px calc(76px + env(safe-area-inset-bottom)) !important;
+    box-sizing: border-box !important;
+  }
+
+  .contentRight > div,
+  .contentRight section {
+    max-width: 100%;
+  }
+
+  /* Let Sidebar component manage its own mobile drawer; never box it inside wrapper */
+  .sidebarWrapper {
+    position: static !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .zd-route-overlay {
+    left: 0 !important;
+    top: 52px;
+  }
+
+  /* Horizontal filter scrollers */
+  .dashboardFilters {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 10px;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .dashboardFilters::-webkit-scrollbar { display: none !important; }
+  .dashboardFilters .col {
+    flex: 0 0 210px;
+    width: 210px;
+    padding-right: 0 !important;
+  }
+
+  /* Compact header controls on phones */
+  .hd {
+    min-height: 50px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+  .hd-avatar {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .hd-qbtn {
+    width: 32px;
+    padding: 0 !important;
+  }
+
+  /* Crisp cards & headers */
+  .dash-card,
+  .reviews-section,
+  .sdb-card,
+  .sdb-hero,
+  .rider-hero,
+  .rider-deliveries {
+    border-radius: 6px !important;
+  }
+  .dash-card__header,
+  .reviews-section__header,
+  .sdb-hero {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  .dash-card__search {
+    min-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* Scrollable wide data tables */
+  .dash-table,
+  .sdb-trx,
+  .rider-deliveries table {
+    min-width: 660px;
+  }
+  .dash-card,
+  .sdb-trx-wrap,
+  .rider-deliveries {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .MuiTableCell-head {
+    white-space: nowrap;
+  }
+
+  /* Balanced grids */
+  .sdb-grid,
+  .rider-stats {
+    grid-template-columns: 1fr !important;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+
+  /* Compact pagination */
+  .MuiPagination-root {
+    width: 100% !important;
+    display: flex;
+    justify-content: center;
+  }
+  .MuiPagination-ul {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: 100%;
+    padding: 2px;
+  }
+  .MuiPagination-ul::-webkit-scrollbar { display: none; }
+
+  /* Responsive buttons */
+  .btn-sm { padding: 4px 10px !important; font-size: 11px !important; }
+  .btn-lg { padding: 6px 12px !important; font-size: 13.5px !important; }
+  .btn { padding: 6px 11px !important; font-size: 12px !important; }
+  .btn svg { font-size: 15px !important; }
+
+  /* Keep dialogs & modals comfy inside phone viewport */
+  .MuiDialog-paper:not(.MuiDialog-paperFullScreen) {
+    margin: 12px !important;
+    width: calc(100% - 24px) !important;
+    max-height: calc(100dvh - 24px) !important;
+  }
+
+  /* Command Palette on phones */
+  .hd-cmd-backdrop {
+    padding: 16px 10px !important;
+  }
+  .hd-cmd-list {
+    max-height: 60dvh !important;
+  }
+
+  /* Floating PWA Install Banner clears mobile bottom nav cleanly */
+  .zd-pwa-banner {
+    right: 10px !important;
+    left: 10px !important;
+    width: auto !important;
+    bottom: calc(68px + env(safe-area-inset-bottom)) !important;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  }
+  body.zd-scroll-hide .zd-pwa-banner {
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Floating order sound widget clears mobile bottom nav */
+  .order-sound-widget {
+    right: 10px;
+    left: 10px;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    width: auto;
+    padding: 10px;
+    border-radius: 6px;
+  }
+  .order-sound-widget__pulse { width: 34px; height: 34px; flex-basis: 34px; border-radius: 5px; }
+  .order-sound-widget__title { font-size: 12px; }
+  .order-sound-widget__meta { font-size: 10px; }
+  .order-sound-widget__toggle,
+  .order-sound-widget__unlock { padding: 6px 9px; font-size: 10px; }
 }
 
-@media only screen and (min-width:767px) and (max-width:992px){
-    .sidebar{width: 40% !important;}
+/* Small phones (< 600px) */
+@media only screen and (max-width: 600px) {
+  .contentRight {
+    padding: 58px 8px calc(74px + env(safe-area-inset-bottom)) !important;
+  }
+
+  table td {
+    padding: 7px 9px !important;
+    font-size: 11.5px !important;
+  }
+  .MuiSelect-select,
+  .MuiInputBase-input {
+    font-size: 12.5px !important;
+  }
+  .MuiTablePagination-toolbar {
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .MuiTablePagination-spacer { display: none; }
+
+  /* Crisp full-width hero CTA buttons on phones */
+  .dash-hero__pills-row {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .dash-hero__pill {
+    padding: 8px 6px !important;
+    text-align: center;
+  }
+  .dash-hero__pill-val { font-size: 14px !important; }
+  .dash-hero__pill-lbl { font-size: 9px !important; }
+
+  /* Go Market & StoreProfile toolbar stacking */
+  .ao-toolbar,
+  .pl-toolbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .ao-search-wrap { width: 100% !important; min-width: 0 !important; }
+  .ao-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
 }
 
-
-@media only screen and (min-width:320px) and (max-width:992px){
-    .MuiTableCell-head{white-space: nowrap;}
-}
-
-@media only screen and (min-width:320px) and (max-width:992px){
-    .contentMain{display:block !important;}
-    .contentRight{width:100% !important; padding:70px 12px 90px !important; opacity:1 !important;}
-    .contentRight > div, .contentRight section{max-width:100%;}
-    .sidebarWrapper{position:fixed !important; left:0; top:0; bottom:0; z-index:1100; max-width:86vw; background:#fff; box-shadow:0 20px 50px rgba(15,23,42,.24);}
-    .dash-card, .reviews-section, .sdb-card, .sdb-hero, .rider-hero, .rider-deliveries{border-radius:6px !important;}
-    .dash-card__header, .reviews-section__header, .sdb-hero{flex-direction:column !important; align-items:stretch !important;}
-    .dash-card__search{min-width:100% !important; width:100% !important;}
-    .dash-table, .sdb-trx, .rider-deliveries table{min-width:720px;}
-    .dash-card, .sdb-trx-wrap, .rider-deliveries{overflow-x:auto !important; -webkit-overflow-scrolling:touch;}
-    .sdb-grid, .rider-stats{grid-template-columns:1fr !important;}
-    .order-sound-widget{right:10px; bottom:10px; width:calc(100vw - 20px); padding:10px; border-radius:6px;}
-    .order-sound-widget__pulse{width:36px; height:36px; flex-basis:36px; border-radius:5px;}
-    .order-sound-widget__title{font-size:12px;}
-    .order-sound-widget__meta{font-size:10px;}
-    .order-sound-widget__toggle, .order-sound-widget__unlock{padding:7px 9px; font-size:10px;}
-}
-
-@media only screen and (min-width:320px) and (max-width:560px){
-    table td{padding:8px 10px !important; font-size:12px !important;}
-    .MuiSelect-select, .MuiInputBase-input{font-size:12px !important;}
-    .order-sound-widget{gap:7px;}
-    .order-sound-widget__unlock{position:absolute; right:10px; bottom:54px;}
+/* Ultra-compact phones (< 400px) */
+@media only screen and (max-width: 400px) {
+  .stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .dash-hero__pills-row {
+    grid-template-columns: 1fr 1fr !important;
+  }
 }

@@ -96,14 +96,7 @@ const AddBlog = () => {
       onReset={handleReset}
       footerInfo={`${wordCount} words • ~${readingMinutes} min read • ${previews.length} cover image${previews.length === 1 ? '' : 's'}`}
     >
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.55fr) minmax(280px, 1fr)',
-          gap: 14,
-          alignItems: 'start',
-        }}
-      >
+      <div className="ak-split-grid">
         <div className="ak-card" style={{ '--cc': '#6366f1', borderRadius: 6, marginBottom: 0 }}>
           <div className="ak-card-head">
             <div>

@@ -165,14 +165,7 @@ export const EditBannerV1 = () => {
           </span>
         </div>
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1.45fr) minmax(280px, 1fr)',
-            gap: 14,
-            alignItems: 'start',
-          }}
-        >
+        <div className="ak-split-grid">
           <div className="ak-card" style={{ '--cc': '#4f46e5', borderRadius: 6, marginBottom: 0 }}>
             <div className="ak-card-head">
               <div>

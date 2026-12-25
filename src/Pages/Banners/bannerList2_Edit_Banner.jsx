@@ -156,14 +156,7 @@ export const BannerList2_Edit_Banner = () => {
           </span>
         </div>
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1.4fr) minmax(260px, 1fr)',
-            gap: 14,
-            alignItems: 'start',
-          }}
-        >
+        <div className="ak-split-grid">
           <div className="ak-card" style={{ '--cc': '#ec4899', borderRadius: 6, marginBottom: 0 }}>
             <div className="ak-card-head">
               <div>

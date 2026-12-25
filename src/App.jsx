@@ -47,6 +47,7 @@ import CommerceSettings from "./Pages/CommerceSettings";
 import CommissionConfigPage from "./Pages/CommissionConfig";
 import OrderSoundNotifier from "./Components/OrderSoundNotifier";
 import PwaInstallBanner from "./Components/PwaInstallPrompt";
+import MobileBottomNav from "./Components/MobileBottomNav";
 
 const SELLER_ROLES = ['SELLER', 'MARKET_SELLER', 'GROCERY_SELLER', 'RESTAURANT_SELLER', 'FASHION_SELLER', 'ELECTRONICS_SELLER', 'MEDICAL_SELLER', 'BEAUTY_SELLER', 'HOME_KITCHEN_SELLER', 'GIFTS_TOYS_SELLER', 'BOOKS_STATIONERY_SELLER', 'JEWELLERY_SELLER', 'HARDWARE_SELLER', 'AUTOMOBILE_SELLER'];
 const isSellerRole = (role) => SELLER_ROLES.includes(role);
@@ -300,13 +301,14 @@ const RouteTransitionLogo = ({ visible, sidebarOffset }) => (
 );
 
 const RequireAuthLayout = () => {
-  const { isLogin, isSidebarOpen, windowWidth, sidebarWidth, setProgress } = useContext(MyContext);
+  const { isLogin, isSidebarOpen, windowWidth, setProgress, isOpenFullScreenPanel } = useContext(MyContext);
   const location = useLocation();
   const hasToken = Boolean(localStorage.getItem('accessToken'));
   const isFirstRender = useRef(true);
   const [isNavigating, setIsNavigating] = useState(false);
 
   useEffect(() => {
+    document.body.classList.remove('zd-scroll-hide');
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return undefined;
@@ -323,6 +325,20 @@ const RequireAuthLayout = () => {
     return () => window.clearTimeout(doneTimer);
   }, [location.pathname, setProgress]);
 
+  useEffect(() => {
+    if (isSidebarOpen && windowWidth < 992) {
+      document.body.classList.remove('zd-scroll-hide');
+    }
+  }, [isSidebarOpen, windowWidth]);
+
+  useEffect(() => {
+    if (!isOpenFullScreenPanel?.open) {
+      document.querySelectorAll('.zd-dialog-scroll-hide').forEach((el) => {
+        el.classList.remove('zd-dialog-scroll-hide');
+      });
+    }
+  }, [isOpenFullScreenPanel?.open]);
+
   if (!isLogin && !hasToken) {
     return <Navigate to="/login" replace />;
   }
@@ -334,26 +350,27 @@ const RequireAuthLayout = () => {
     <section className="main">
       <Header />
       <div className="contentMain flex">
-        <div className={`overflow-hidden sidebarWrapper ${
-          isSidebarOpen
-            ? windowWidth < 992
-              ? `w-[${sidebarWidth / 1.5}%]`
-              : 'w-[20%]'
-            : 'w-[0px] opacity-0 invisible'
-        } transition-all`}>
+        <div
+          className={`sidebarWrapper ${
+            windowWidth >= 992
+              ? isSidebarOpen
+                ? 'w-[20%] overflow-hidden'
+                : 'w-[0px] opacity-0 invisible overflow-hidden'
+              : ''
+          } transition-all`}
+        >
           <Sidebar />
         </div>
         <div
-          className={`contentRight overflow-hidden py-4 px-5 ${
-            isSidebarOpen && windowWidth < 992 ? 'opacity-0' : ''
-          } transition-all`}
-          style={{ width: isSidebarOpen ? '80%' : '100%' }}
+          className="contentRight py-4 px-5 transition-all"
+          style={{ width: isDesktopOpen ? '80%' : '100%' }}
         >
           <div key={location.pathname} className="zd-route-stage">
             <Outlet />
           </div>
         </div>
       </div>
+      <MobileBottomNav />
       <RouteTransitionLogo visible={isNavigating} sidebarOffset={sidebarOffset} />
     </section>
   );
@@ -564,6 +581,62 @@ function App() {
     userData !== null &&
     !isAllowedRole(userData?.role)
   );
+
+  // Smart scroll auto-hide for ALL top fixed/sticky bars (window + fullscreen modals)
+  useEffect(() => {
+    let lastY = window.scrollY || 0;
+    let rafId = null;
+    const modalLastTop = new WeakMap();
+
+    const onWindowScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        const y = window.scrollY || document.documentElement.scrollTop || 0;
+        const delta = y - lastY;
+
+        if (isSidebarOpen && windowWidth < 992) {
+          document.body.classList.remove('zd-scroll-hide');
+          lastY = y;
+          return;
+        }
+        if (y <= 44 || delta < -6) {
+          document.body.classList.remove('zd-scroll-hide');
+        } else if (y > 56 && delta > 8) {
+          document.body.classList.add('zd-scroll-hide');
+        }
+        lastY = y;
+      });
+    };
+
+    const onModalScroll = (e) => {
+      const target = e.target;
+      if (!target || typeof target.scrollTop !== 'number') return;
+      const dialog = target.closest?.('.hd-dialog');
+      if (!dialog) return;
+      // Ignore small inner widgets / dropdown menus
+      if (target !== dialog && target.clientHeight < 260) return;
+
+      const prev = modalLastTop.get(target) ?? 0;
+      const cur = target.scrollTop;
+      const delta = cur - prev;
+      if (cur <= 36 || delta < -6) {
+        dialog.classList.remove('zd-dialog-scroll-hide');
+      } else if (cur > 52 && delta > 8) {
+        dialog.classList.add('zd-dialog-scroll-hide');
+      }
+      modalLastTop.set(target, cur);
+    };
+
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
+    document.addEventListener('scroll', onModalScroll, true);
+    return () => {
+      window.removeEventListener('scroll', onWindowScroll);
+      document.removeEventListener('scroll', onModalScroll, true);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      document.body.classList.remove('zd-scroll-hide');
+    };
+  }, [isSidebarOpen, windowWidth]);
 
   // Global pure-CSS click spinner feedback on buttons & interactive links
   useEffect(() => {

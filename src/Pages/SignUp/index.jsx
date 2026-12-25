@@ -320,7 +320,7 @@ const SellerSignUp = () => {
       </div>
 
       {/* Header */}
-      <header style={{
+      <header data-zd-top-bar="true" style={{
         position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
         padding: "14px 32px", display: "flex", alignItems: "center", justifyContent: "space-between",
         background: "rgba(255,255,255,0.92)", backdropFilter: "blur(20px)",

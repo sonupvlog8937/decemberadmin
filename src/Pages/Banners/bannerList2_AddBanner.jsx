@@ -108,14 +108,7 @@ export const BannerList2_AddBanner = () => {
       }}
       footerInfo={`Target: ${selectedLabel} • ${previews.length} image${previews.length === 1 ? '' : 's'}`}
     >
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.4fr) minmax(260px, 1fr)',
-          gap: 14,
-          alignItems: 'start',
-        }}
-      >
+      <div className="ak-split-grid">
         <div className="ak-card" style={{ '--cc': '#8b5cf6', borderRadius: 6, marginBottom: 0 }}>
           <div className="ak-card-head">
             <div>

@@ -6,10 +6,16 @@
 /* ═══════════════ BAR ═══════════════ */
 .hd {
   min-height: 52px;
-  background: rgba(255, 255, 255, .9);
+  background: rgba(255, 255, 255, .92);
   -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
   box-shadow: 0 8px 24px -18px rgba(79, 70, 229, .5);
   animation: hdDrop .55s var(--ease) both;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), padding 250ms ease, box-shadow 250ms ease;
+  will-change: transform;
+}
+body.zd-scroll-hide .hd {
+  transform: translateY(-110%) !important;
+  box-shadow: none !important;
 }
 .hd::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none;
@@ -77,8 +83,15 @@
 /* ═══════════════ FULLSCREEN DIALOG ═══════════════ */
 .hd-dialog { background: #f8f9fd !important; }
 .hd-appbar {
+  position: sticky !important; top: 0; z-index: 45 !important;
   background: linear-gradient(120deg, #6366f1 0%, #8b5cf6 32%, #ec4899 66%, #f97316 100%) !important; background-size: 260% 260% !important;
   animation: dxGrad 16s ease-in-out infinite; color: #fff !important; box-shadow: 0 12px 26px -16px rgba(99, 102, 241, .8) !important;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease !important;
+}
+.hd-dialog.zd-dialog-scroll-hide .hd-appbar {
+  transform: translateY(-110%) !important;
+  opacity: 0;
+  pointer-events: none;
 }
 .hd-close { background: rgba(255, 255, 255, .2) !important; color: #fff !important; transition: transform .35s var(--ease), background .25s !important; }
 .hd-close svg { color: #fff; font-size: 17px; }

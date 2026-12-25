@@ -175,7 +175,7 @@ const ForgotPassword = () => {
 
   return (
     <section className="min-h-screen bg-[#f8fafc] w-full flex flex-col">
-      <header className="w-full fixed top-0 left-0 px-6 py-3 flex items-center justify-between z-50 bg-white/90 backdrop-blur border-b border-gray-100">
+      <header data-zd-top-bar="true" className="w-full fixed top-0 left-0 px-6 py-3 flex items-center justify-between z-50 bg-white/90 backdrop-blur border-b border-gray-100">
         <Link to="/">
           <img src={logo} alt="Logo" className="h-[34px] object-contain" />
         </Link>

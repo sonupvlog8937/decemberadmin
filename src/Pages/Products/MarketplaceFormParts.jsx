@@ -49,7 +49,8 @@ export const MARKETPLACE_FORM_CSS = `
 @keyframes ep-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,.5); } 50% { box-shadow: 0 0 0 6px rgba(245,158,11,0); } }
 
 .ep-head { position: sticky; top: 0; z-index: 12; padding: 12px 16px 10px;
-  background: rgba(255,255,255,.92); backdrop-filter: blur(10px); border-bottom: 1px solid #E2E8F0; }
+  background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border-bottom: 1px solid #E2E8F0;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease; will-change: transform; }
 .ep-hero-bar {
   border-radius: 5px; padding: 14px 18px; color: #fff; margin-bottom: 10px;
   background: linear-gradient(120deg, #4f46e5 0%, #7c3aed 38%, #ec4899 72%, #f97316 100%);

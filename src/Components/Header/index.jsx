@@ -269,36 +269,39 @@ const Header = () => {
   return (
     <>
       <header
-        className={`hd dx w-full h-[auto] py-0 ${context.isSidebarOpen === true ? "pl-[22%]" : "pl-5"} ${
-          context.isSidebarOpen === true && context?.windowWidth < 992 ? "!pl-80" : ""
-        } pr-6 flex items-center justify-between transition-all fixed top-0 left-0 z-[50]`}
+        className={`hd dx w-full h-[auto] py-0 ${
+          context.isSidebarOpen === true && context?.windowWidth >= 992
+            ? "pl-[22%] pr-5"
+            : "px-3 sm:px-5"
+        } flex items-center justify-between gap-2 fixed top-0 left-0 z-[50]`}
       >
-        <div className="part1 flex items-center gap-3">
-          {context.isSidebarOpen === false && context?.windowWidth > 992 && (
-            <div className="col" onClick={() => { context?.windowWidth < 992 && context?.setisSidebarOpen(false); }}>
+        <div className="part1 flex items-center gap-2 sm:gap-3 min-w-0">
+          {context.isSidebarOpen === false && context?.windowWidth >= 992 && (
+            <div className="col">
               <Link to="/">
-                <img src={localStorage.getItem("logo")} className="hd-logo w-[160px] md:w-[145px]" alt="logo" />
+                <img src={localStorage.getItem("logo")} className="hd-logo w-[145px]" alt="logo" />
               </Link>
             </div>
           )}
 
           <Button
-            className="hd-menu-btn !w-[34px] !h-[34px] !rounded-[6px] !min-w-[34px]"
+            className="hd-menu-btn !w-[34px] !h-[34px] !rounded-[4px] !min-w-[34px]"
             onClick={() => context.setisSidebarOpen(!context.isSidebarOpen)}
+            aria-label="Toggle menu"
           >
             <RiMenu2Line />
           </Button>
 
           <span
-            className="hidden sm:inline-flex items-center gap-2 px-2.5 py-1 rounded-[6px] text-[11.5px] font-bold"
+            className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-[4px] text-[11px] sm:text-[11.5px] font-bold max-w-[140px] sm:max-w-none truncate"
             style={{
               background: "linear-gradient(135deg,#eef2ff,#fdf2f8)",
               color: "#4338ca",
               border: "1px solid rgba(99,102,241,0.2)",
             }}
           >
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: "linear-gradient(135deg,#6366f1,#ec4899)" }} />
-            {currentSection}
+            <span style={{ width: 6, height: 6, borderRadius: "50%", flexShrink: 0, background: "linear-gradient(135deg,#6366f1,#ec4899)" }} />
+            <span className="truncate">{currentSection}</span>
           </span>
 
           {context.isLogin && (
@@ -314,16 +317,28 @@ const Header = () => {
           )}
         </div>
 
-        <div className="part2 flex items-center justify-end gap-2.5">
-          <PwaInstallButton className="hidden sm:inline-flex" />
+        <div className="part2 flex items-center justify-end gap-1.5 sm:gap-2.5 flex-shrink-0">
+          {context.isLogin && (
+            <button
+              type="button"
+              data-no-spin="true"
+              className="lg:hidden inline-flex items-center justify-center w-[32px] h-[32px] rounded-[4px] border border-slate-200 bg-slate-50 text-slate-600"
+              onClick={() => { setCmdOpen(true); setCmdQuery(""); setCmdIdx(0); }}
+              aria-label="Quick search"
+            >
+              <FiSearch size={14} />
+            </button>
+          )}
+          <PwaInstallButton className="inline-flex" />
           {canManageProducts && context.isLogin && (
             <button
               type="button"
-              className="hd-qbtn hidden sm:inline-flex"
+              className="hd-qbtn inline-flex items-center justify-center"
               onClick={() => context.setIsOpenFullScreenPanel({ open: true, model: "Add Product" })}
+              title={isRestaurantSeller ? "Add Dish" : "Add Product"}
             >
               <FiPlus size={14} />
-              <span>{isRestaurantSeller ? "Add Dish" : "Add Product"}</span>
+              <span className="hidden sm:inline">{isRestaurantSeller ? "Add Dish" : "Add Product"}</span>
             </button>
           )}
 
@@ -331,7 +346,7 @@ const Header = () => {
             href="https://www.zeedaddy.in"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:inline-flex items-center gap-1.5 px-3 h-[32px] rounded-[6px] text-[11px] font-bold no-underline"
+            className="hidden md:inline-flex items-center gap-1.5 px-3 h-[32px] rounded-[4px] text-[11px] font-bold no-underline"
             style={{ background: "#0f172a", color: "#fff", boxShadow: "0 4px 10px rgba(0,0,0,0.14)" }}
           >
             Visit Store ↗
@@ -481,7 +496,7 @@ const Header = () => {
         TransitionComponent={Transition}
         PaperProps={{ className: "dx hd-dialog" }}
       >
-        <AppBar className="hd-appbar" sx={{ position: "relative" }} elevation={0}>
+        <AppBar className="hd-appbar" sx={{ position: "sticky", top: 0 }} elevation={0}>
           <Toolbar sx={{ minHeight: "48px !important" }}>
             <IconButton edge="start" color="inherit" className="hd-close" onClick={closePanel} aria-label="close">
               <IoMdClose />

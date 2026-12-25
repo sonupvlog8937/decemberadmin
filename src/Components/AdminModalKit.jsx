@@ -89,6 +89,7 @@ export const ModalFormShell = ({
       {children}
 
       <div
+        className="ak-modal-footer"
         style={{
           position: 'fixed',
           left: 0,
@@ -98,7 +99,7 @@ export const ModalFormShell = ({
           background: 'rgba(255,255,255,0.96)',
           borderTop: '1px solid #e2e8f0',
           backdropFilter: 'blur(10px)',
-          padding: '10px 18px',
+          padding: '10px 14px calc(10px + env(safe-area-inset-bottom))',
           boxShadow: '0 -8px 24px -16px rgba(15,23,42,0.22)',
         }}
       >
@@ -113,10 +114,10 @@ export const ModalFormShell = ({
             flexWrap: 'wrap',
           }}
         >
-          <div style={{ fontSize: 11.5, fontWeight: 600, color: '#64748b' }}>
+          <div className="ak-modal-footer-info">
             {footerInfo || 'Changes validate instantly before saving.'}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div className="ak-modal-footer-actions" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {onReset && (
               <button
                 type="button"

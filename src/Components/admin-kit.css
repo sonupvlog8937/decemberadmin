@@ -449,12 +449,52 @@
 
 .ak-spin { animation: akSpin .8s linear infinite; }
 
+.ak-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.ak-modal-footer-info {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+@media (max-width: 860px) {
+  .ak-split-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
 @media (max-width: 640px) {
-  .ak-hero { padding: 15px 16px; border-radius: 6px; }
-  .ak-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ak-hero { padding: 13px 14px; border-radius: 6px; gap: 10px; }
+  .ak-hero-title { font-size: 17px; }
+  .ak-hero-sub { font-size: 11.5px; }
+  .ak-hero-actions { width: 100%; }
+  .ak-hbtn { flex: 1 1 auto; justify-content: center; padding: 7px 10px; font-size: 11.5px; }
+  .ak-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ak-kpi { padding: 10px 11px; gap: 9px; }
+  .ak-kpi-ico { width: 32px; height: 32px; font-size: 15px; }
+  .ak-kpi-val { font-size: 16.5px; }
+  .ak-card-head { padding: 10px 12px; gap: 8px; }
+  .ak-card-body { padding: 12px; }
+  .ak-toolbar { padding: 9px 11px; gap: 7px; }
+  .ak-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .ak-tabs::-webkit-scrollbar { display: none; }
+  .ak-tab { flex-shrink: 0; padding: 6px 11px; font-size: 11.5px; }
   .ak-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 10px; }
   .ak-gitem-img { height: 115px; }
-  .ak-search-wrap { max-width: none; width: 100%; }
+  .ak-search-wrap { max-width: none; width: 100%; min-width: 0; }
+  .ak-modal-footer-info { display: none; }
+  .ak-modal-footer-actions { width: 100%; justify-content: flex-end; }
+  .ak-modal-footer-actions .ak-btn.primary { flex: 1; min-width: 0 !important; }
+}
+
+@media (max-width: 420px) {
+  .ak-grid { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

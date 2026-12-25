@@ -89,7 +89,7 @@ const ChangePassword = () => {
 
   return (
     <section className="min-h-screen bg-white w-full">
-      <header className="w-full static lg:fixed top-0 left-0 px-4 py-3 flex items-center justify-center sm:justify-between z-50 border-b border-gray-100 bg-white/95 backdrop-blur">
+      <header data-zd-top-bar="true" className="w-full static lg:fixed top-0 left-0 px-4 py-3 flex items-center justify-center sm:justify-between z-50 border-b border-gray-100 bg-white/95 backdrop-blur">
         <Link to="/">
           <img src={localStorage.getItem("logo") || "/icon.svg"} alt="Logo" className="h-[34px] object-contain" />
         </Link>
